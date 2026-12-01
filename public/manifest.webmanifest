@@ -1,0 +1,23 @@
+{
+  "name": "Bloom",
+  "short_name": "bloom",
+  "description": "Pick a goal. Show up. See the change. A concept for Mosaic Wellness.",
+  "start_url": "/#/home",
+  "display": "standalone",
+  "background_color": "#f5f8f6",
+  "theme_color": "#1c7c32",
+  "icons": [
+    {
+      "src": "/brand/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/brand/icon-512-maskable.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ]
+}

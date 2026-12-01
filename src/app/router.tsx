@@ -26,6 +26,9 @@ const CheckupPage = lazy(() =>
 const RewardsPage = lazy(() =>
   import('@/features/rewards/RewardsPage').then((m) => ({ default: m.RewardsPage }))
 );
+const BrandSheetPage = lazy(() =>
+  import('@/features/brand/BrandSheetPage').then((m) => ({ default: m.BrandSheetPage }))
+);
 const CartPage = lazy(() =>
   import('@/features/cart/CartPage').then((m) => ({ default: m.CartPage }))
 );
@@ -141,6 +144,14 @@ export const router = createHashRouter([
         element: (
           <PageLoader>
             <CartPage />
+          </PageLoader>
+        )
+      },
+      {
+        path: 'brand',
+        element: (
+          <PageLoader>
+            <BrandSheetPage />
           </PageLoader>
         )
       },

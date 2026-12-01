@@ -12,6 +12,7 @@ import {
   Sun
 } from 'lucide-react';
 import { BRAND } from '@/brand/constants';
+import { Logo } from '@/brand/Logo';
 import { useActiveJourney, useJourneyStore } from '@/store/useJourneyStore';
 import { Toast } from '@/ui/Toast';
 
@@ -64,19 +65,10 @@ export function AppLayout() {
         <div className="w-full max-w-[1100px] mx-auto flex items-center justify-between gap-3">
           <NavLink
             to="/home"
-            className="inline-flex items-center gap-2.5 font-extrabold text-[1.08rem] text-[var(--ink)] min-h-[44px] px-1.5 rounded-[12px]"
+            aria-label={`${BRAND.name} Home`}
+            className="inline-flex items-center min-h-[44px] px-1.5 rounded-[12px]"
           >
-            <svg width="28" height="28" viewBox="0 0 28 28" fill="none" aria-hidden="true">
-              <rect width="28" height="28" rx="8" fill="#1c7c32" />
-              <path
-                d="M14 21V11M14 13C14 9.5 17 7 20 7C20 10.5 17.5 13 14 13ZM14 15C14 12 11 9.5 8 9.5C8 12.5 10.5 15 14 15Z"
-                stroke="#fff"
-                strokeWidth="2.2"
-                strokeLinecap="round"
-                strokeLinejoin="round"
-              />
-            </svg>
-            <span>{BRAND.wordmark}</span>
+            <Logo variant="horizontal" size="md" animated />
           </NavLink>
 
           <nav className="hidden md:flex items-center gap-1.5" aria-label="Primary">
@@ -149,8 +141,13 @@ export function AppLayout() {
       </main>
 
       <footer className="max-w-[1100px] w-full mx-auto px-4 py-5 mt-6 border-t-2 border-[var(--border)] flex flex-col md:flex-row md:items-center justify-between gap-3 text-sm text-[var(--ink-muted)] no-print">
-        <div>
-          <strong className="text-[var(--ink)]">{BRAND.footerLockup}</strong> · {BRAND.disclaimer}
+        <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
+          <span>
+            <strong className="text-[var(--ink)]">{BRAND.footerLockup}</strong> · {BRAND.disclaimer}
+          </span>
+          <NavLink to="/brand" className="underline hover:text-[var(--ink)]">
+            Brand sheet
+          </NavLink>
         </div>
         <div className="flex flex-wrap items-center gap-2">
           <button
