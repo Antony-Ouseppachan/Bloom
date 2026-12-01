@@ -406,7 +406,7 @@ export function BloomCube({
             const zOffset = assembling
               ? 'calc(var(--cube-half) + 260px)'
               : isHovered
-                ? 'calc(var(--cube-half) + 12px)'
+                ? 'calc(var(--cube-half) + 14px)'
                 : 'var(--cube-half)';
 
             return (
@@ -420,23 +420,25 @@ export function BloomCube({
                   if (dragRef.current?.moved) return;
                   onSelectFace(face);
                 }}
-                className="absolute inset-0 rounded-[24px] p-5 flex flex-col justify-between text-left border border-white/30 text-[#eef6f0] overflow-hidden cursor-pointer"
+                className="absolute inset-0 rounded-[26px] p-6 flex flex-col justify-between text-left border border-white/25 text-[#edf5ef] overflow-hidden cursor-pointer"
                 style={{
                   backfaceVisibility: 'hidden',
                   opacity: assembling ? 0 : 1,
                   transform: `${face.faceTransform} translateZ(${zOffset})`,
                   transition: assembling
                     ? 'none'
-                    : `transform 620ms cubic-bezier(.2,.85,.25,1) ${idx * 75}ms, opacity 420ms ease ${idx * 75}ms`,
+                    : `transform 620ms cubic-bezier(.2,.85,.25,1) ${idx * 75}ms, opacity 420ms ease ${idx * 75}ms, box-shadow 220ms ease`,
                   background: face.image
-                    ? '#0f2a1b'
-                    : `linear-gradient(145deg, ${face.accent}cc 0%, #0f2a1be6 100%)`,
+                    ? '#091c12'
+                    : `radial-gradient(circle at 25% 20%, rgba(111, 214, 155, 0.16), transparent 60%), linear-gradient(155deg, #163b26 0%, #091c12 100%)`,
                   boxShadow: face.image
-                    ? `0 0 28px ${face.accent}88, 0 0 52px rgba(111, 214, 127, 0.35), inset 0 0 22px rgba(255, 255, 255, 0.3)`
-                    : 'inset 0 1px 0 rgba(255,255,255,0.22)'
+                    ? isHovered
+                      ? `0 0 38px ${face.accent}aa, 0 0 70px rgba(111, 214, 155, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.45), inset 0 0 0 1px rgba(255, 255, 255, 0.16)`
+                      : `0 0 28px ${face.accent}66, 0 0 54px rgba(111, 214, 155, 0.25), inset 0 1px 0 rgba(255, 255, 255, 0.35), inset 0 0 0 1px rgba(255, 255, 255, 0.12)`
+                    : 'inset 0 1px 0 rgba(255, 255, 255, 0.32), inset 0 0 0 1px rgba(111, 214, 155, 0.18), 0 0 36px rgba(20, 92, 50, 0.35)'
                 }}
               >
-                {/* Brightened image + soft glow for side faces (no text overlay) */}
+                {/* Brightened image + crystal bevel sheen for side faces (no text overlay) */}
                 {face.image ? (
                   <>
                     <img
@@ -444,48 +446,53 @@ export function BloomCube({
                       alt=""
                       aria-hidden="true"
                       className="pointer-events-none absolute inset-0 w-full h-full object-cover"
-                      style={{ filter: 'brightness(1.14) contrast(1.05) saturate(1.1)' }}
+                      style={{ filter: 'brightness(1.14) contrast(1.06) saturate(1.08)' }}
                     />
+                    {/* Dynamic diagonal glass reflection */}
                     <div
                       aria-hidden="true"
                       className="pointer-events-none absolute inset-0"
                       style={{
-                        background: `radial-gradient(circle at ${50 + rot.yaw * 0.25}% ${30 - rot.pitch * 0.25}%, rgba(255, 255, 255, 0.28), transparent 62%)`,
-                        boxShadow: 'inset 0 0 26px rgba(111, 214, 127, 0.35)'
+                        background: `linear-gradient(${128 + rot.yaw * 0.35}deg, rgba(255, 255, 255, 0.24) 0%, transparent 42%, rgba(5, 15, 10, 0.22) 100%)`
+                      }}
+                    />
+                    {/* Soft emerald inner rim glow */}
+                    <div
+                      aria-hidden="true"
+                      className="pointer-events-none absolute inset-0 rounded-[26px]"
+                      style={{
+                        boxShadow: 'inset 0 0 24px rgba(111, 214, 155, 0.28)'
                       }}
                     />
                   </>
                 ) : (
                   <>
-                    {/* Specular sheen */}
+                    {/* Dynamic glass reflection on top/bottom faces */}
                     <div
                       aria-hidden="true"
-                      className="pointer-events-none absolute inset-0 opacity-35"
+                      className="pointer-events-none absolute inset-0"
                       style={{
-                        background: `radial-gradient(circle at ${50 + rot.yaw * 0.25}% ${30 - rot.pitch * 0.25}%, rgba(255,255,255,0.28), transparent 60%)`
+                        background: `linear-gradient(${132 + rot.yaw * 0.35}deg, rgba(255, 255, 255, 0.14) 0%, transparent 48%)`
                       }}
                     />
 
-                    <div className="relative flex items-start justify-between gap-2 w-full">
-                      <span
-                        className="inline-block w-8 h-1.5 rounded-full"
-                        style={{ backgroundColor: face.accent }}
-                      />
+                    <div className="relative flex items-center justify-between gap-2 w-full">
+                      <span className="inline-block w-8 h-1 rounded-full bg-[#6fd69b]/80" />
+                      <span className="w-2 h-2 rounded-full border border-[#6fd69b]/70" />
                     </div>
 
-                    <div className="relative">
+                    <div className="relative space-y-1.5">
                       {face.id === 'bloom' && activeJourney.profile && (
-                        <div className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-[#2fb34a]/25 border border-[#6fd67f]/50 text-xs font-bold text-[#6fd67f] mb-2">
-                          <span className="w-2 h-2 rounded-full bg-[#6fd67f] animate-pulse" />
+                        <div className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-[#2a9d5c]/25 border border-[#6fd69b]/50 text-xs font-bold text-[#7de0a6] mb-1">
+                          <span className="w-2 h-2 rounded-full bg-[#7de0a6] animate-pulse" />
                           {streakStats.doneCount} days · {streakStats.stageLabel}
                         </div>
                       )}
-                      <div className="text-2xl sm:text-3xl font-extrabold tracking-tight leading-tight">
+                      <div className="text-2xl sm:text-3xl font-extrabold tracking-[-0.02em] leading-tight">
                         {face.name}
                       </div>
-                      <div className="text-sm text-[#d2e4d8] mt-1 font-medium">
-                        {face.descriptor}
-                      </div>
+                      <div className="h-px w-10 bg-white/20" />
+                      <div className="text-sm text-[#b9d1c3] font-medium">{face.descriptor}</div>
                     </div>
                   </>
                 )}
@@ -495,15 +502,23 @@ export function BloomCube({
         </div>
       </div>
 
-      {/* Dynamic soft emerald floor shadow */}
+      {/* Double-layered studio floor reflection (tight contact core + emerald aura) */}
       <div
         aria-hidden="true"
-        className="mt-7 w-52 h-6 rounded-full blur-xl opacity-45 pointer-events-none"
+        className="mt-7 relative flex items-center justify-center pointer-events-none"
         style={{
-          background: 'radial-gradient(circle, #38bd72, transparent 72%)',
           transform: `translateX(${Math.max(-14, Math.min(14, rot.yaw * 0.08))}px) scaleX(${1 + Math.abs(Math.sin((rot.yaw * Math.PI) / 180)) * 0.14})`
         }}
-      />
+      >
+        <div
+          className="w-56 h-7 rounded-full blur-xl opacity-45"
+          style={{ background: 'radial-gradient(circle, #38bd72, transparent 72%)' }}
+        />
+        <div
+          className="absolute w-32 h-3 rounded-full blur-md opacity-70"
+          style={{ background: 'radial-gradient(circle, #030805, transparent 75%)' }}
+        />
+      </div>
     </div>
   );
 }
