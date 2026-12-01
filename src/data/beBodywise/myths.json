@@ -1,0 +1,44 @@
+[
+  {
+    "id": "myth-more-actives",
+    "track": "skin",
+    "statement": "Layering 3–4 strong actives at once clears marks faster.",
+    "isFact": false,
+    "explanation": "Stacking actives often irritates the skin barrier, causing redness and rebound breakouts. One targeted step plus SPF works better."
+  },
+  {
+    "id": "myth-spf-indoors",
+    "track": "skin",
+    "statement": "Sunscreen matters even on cloudy days or near windows.",
+    "isFact": true,
+    "explanation": "UVA rays pass through clouds and window glass and darken post-acne marks over time."
+  },
+  {
+    "id": "myth-oily-moisturiser",
+    "track": "skin",
+    "statement": "Oily or acne-prone skin should skip moisturiser completely.",
+    "isFact": false,
+    "explanation": "Dehydrated skin often produces more oil to compensate. A light, non-sticky gel keeps the barrier calm."
+  },
+  {
+    "id": "myth-hair-wash-fall",
+    "track": "hair",
+    "statement": "Washing hair more often causes permanent hair loss.",
+    "isFact": false,
+    "explanation": "Washing only releases hairs already at the end of their resting phase. Keeping the scalp clean supports a healthier environment."
+  },
+  {
+    "id": "myth-hair-timeline",
+    "track": "hair",
+    "statement": "Most hair routines need about 12 weeks before you can judge visible change.",
+    "isFact": true,
+    "explanation": "Hair growth cycles move slowly; weekly photos and steady check-ins prevent quitting too early."
+  },
+  {
+    "id": "myth-oiling-dandruff",
+    "track": "hair",
+    "statement": "Heavy overnight oiling always fixes flaky dandruff.",
+    "isFact": false,
+    "explanation": "Extra oil on a flaky scalp can feed yeast buildup. A gentle targeted wash and light leave-in tonic are calmer."
+  }
+]

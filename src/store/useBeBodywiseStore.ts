@@ -1,0 +1,194 @@
+import { create } from 'zustand';
+import { createJSONStorage, persist } from 'zustand/middleware';
+import { BW_CATALOG, BW_RULES, getQuizForTrack } from '@/data/beBodywise';
+import type { BwProduct, BwProfile, Track } from '@/data/beBodywise/schemas';
+import {
+  buildBwProfile,
+  recommendBwPlan,
+  type BwPlanResult,
+  type ShelfItem
+} from '@/domain/beBodywise/specialistEngine';
+import { earnSeeds } from '@/domain/rewards/rewardsEngine';
+import { restDayRule } from '@/domain/streak/streakEngine';
+import type { CheckupRecord, LogEntry } from '@/domain/types';
+import { systemClock, todayLocalISO, type Clock } from '@/lib/date';
+import { safeLocalStorage } from '@/lib/storage/localStorageAdapter';
+import { clearAllPhotos, savePhoto } from '@/lib/storage/photoStore';
+
+export interface BeBodywiseState {
+  isAdult: boolean | null;
+  track: Track | null;
+  quizStep: number;
+  quizAnswers: Record<string, string>;
+  profile: BwProfile | null;
+  plan: BwPlanResult | null;
+  shelf: ShelfItem[];
+  startDate: string | null;
+  log: LogEntry[];
+  petals: number;
+  checkups: CheckupRecord[];
+
+  setAdult: (isAdult: boolean) => void;
+  startTrack: (track: Track) => void;
+  setQuizAnswer: (qid: string, value: string) => void;
+  setQuizStep: (step: number) => void;
+  submitQuiz: (clock?: Clock) => BwPlanResult | null;
+
+  toggleCatalogOnShelf: (product: BwProduct) => void;
+  addCustomShelfItem: (name: string, step: BwProduct['step']) => void;
+  removeShelfItem: (id: string) => void;
+
+  logDoneToday: (clock?: Clock) => void;
+  logRestDay: (clock?: Clock) => void;
+  addWeeklyPhoto: (blob: Blob, rating: number, note?: string, clock?: Clock) => Promise<void>;
+  deleteAllBwPhotos: () => Promise<void>;
+  resetBeBodywise: () => Promise<void>;
+}
+
+const INITIAL_BW_STATE = {
+  isAdult: null as boolean | null,
+  track: null as Track | null,
+  quizStep: 0,
+  quizAnswers: {} as Record<string, string>,
+  profile: null as BwProfile | null,
+  plan: null as BwPlanResult | null,
+  shelf: [] as ShelfItem[],
+  startDate: null as string | null,
+  log: [] as LogEntry[],
+  petals: 0,
+  checkups: [] as CheckupRecord[]
+};
+
+export const useBeBodywiseStore = create<BeBodywiseState>()(
+  persist(
+    (set, get) => ({
+      ...INITIAL_BW_STATE,
+
+      setAdult: (isAdult) => set({ isAdult }),
+
+      startTrack: (track) =>
+        set({
+          track,
+          quizStep: 0,
+          quizAnswers: {},
+          profile: null,
+          plan: null
+        }),
+
+      setQuizAnswer: (qid, value) =>
+        set((s) => ({
+          quizAnswers: { ...s.quizAnswers, [qid]: value }
+        })),
+
+      setQuizStep: (step) => set({ quizStep: step }),
+
+      submitQuiz: (clock = systemClock) => {
+        const s = get();
+        const track = s.track ?? 'skin';
+        const questions = getQuizForTrack(track);
+        const profile = buildBwProfile(track, questions, s.quizAnswers);
+        const plan = recommendBwPlan(profile, BW_CATALOG, BW_RULES, s.shelf);
+        set({
+          profile,
+          plan,
+          startDate: s.startDate ?? todayLocalISO(clock)
+        });
+        return plan;
+      },
+
+      toggleCatalogOnShelf: (product) => {
+        const s = get();
+        const exists = s.shelf.some((item) => item.catalogId === product.id);
+        const nextShelf = exists
+          ? s.shelf.filter((item) => item.catalogId !== product.id)
+          : [
+              ...s.shelf,
+              {
+                id: `shelf-${product.id}`,
+                name: product.name,
+                step: product.step,
+                catalogId: product.id
+              }
+            ];
+        const nextPlan = s.profile
+          ? recommendBwPlan(s.profile, BW_CATALOG, BW_RULES, nextShelf)
+          : s.plan;
+        set({ shelf: nextShelf, plan: nextPlan });
+      },
+
+      addCustomShelfItem: (name, step) => {
+        const clean = name.trim();
+        if (!clean) return;
+        const s = get();
+        const nextShelf: ShelfItem[] = [
+          ...s.shelf,
+          { id: `custom-${Date.now()}`, name: clean, step }
+        ];
+        const nextPlan = s.profile
+          ? recommendBwPlan(s.profile, BW_CATALOG, BW_RULES, nextShelf)
+          : s.plan;
+        set({ shelf: nextShelf, plan: nextPlan });
+      },
+
+      removeShelfItem: (id) => {
+        const s = get();
+        const nextShelf = s.shelf.filter((item) => item.id !== id);
+        const nextPlan = s.profile
+          ? recommendBwPlan(s.profile, BW_CATALOG, BW_RULES, nextShelf)
+          : s.plan;
+        set({ shelf: nextShelf, plan: nextPlan });
+      },
+
+      logDoneToday: (clock = systemClock) => {
+        const s = get();
+        const today = todayLocalISO(clock);
+        if (s.log.some((e) => e.date === today)) return;
+        const nextLog = [...s.log, { date: today, done: true, rest: false }];
+        const doneCount = nextLog.filter((e) => e.done).length;
+        const { balance } = earnSeeds(s.petals, doneCount);
+        set({ log: nextLog, petals: balance });
+      },
+
+      logRestDay: (clock = systemClock) => {
+        const s = get();
+        const today = todayLocalISO(clock);
+        if (s.log.some((e) => e.date === today) || restDayRule(s.log, clock)) return;
+        set({ log: [...s.log, { date: today, done: false, rest: true }] });
+      },
+
+      addWeeklyPhoto: async (blob, rating, note = '', clock = systemClock) => {
+        const s = get();
+        const weekIndex = s.checkups.length;
+        const key = `bw-week-${weekIndex}-${Date.now()}`;
+        await savePhoto(key, blob, weekIndex);
+        set({
+          checkups: [
+            ...s.checkups,
+            {
+              month: weekIndex,
+              date: todayLocalISO(clock),
+              photoKey: key,
+              rating,
+              note: note.trim()
+            }
+          ]
+        });
+      },
+
+      deleteAllBwPhotos: async () => {
+        await clearAllPhotos();
+        set({ checkups: [] });
+      },
+
+      resetBeBodywise: async () => {
+        await clearAllPhotos();
+        set(INITIAL_BW_STATE);
+      }
+    }),
+    {
+      name: 'bloom-be-bodywise-v1',
+      version: 1,
+      storage: createJSONStorage(() => safeLocalStorage)
+    }
+  )
+);

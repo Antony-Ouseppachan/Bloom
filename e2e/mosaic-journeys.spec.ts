@@ -111,7 +111,37 @@ test.describe('Bloom Cube Home & Per-Brand Journeys E2E', () => {
     const loader = page.getByRole('button', { name: /Be Bodywise loading animation/i });
     await expect(loader).toBeVisible();
     await loader.click();
-    await expect(page.getByRole('heading', { level: 1, name: 'Be Bodywise' })).toBeVisible();
+    await expect(
+      page.getByRole('heading', { level: 1, name: /A routine you can actually tell is working/i })
+    ).toBeVisible();
+
+    // Complete 18+ gate -> Skin quiz -> Baseline skip -> Plan -> Shelf -> Today
+    await page.getByRole('button', { name: /I’m 18 or older/i }).click();
+    await page.getByRole('button', { name: /Start Skin quiz/i }).click();
+
+    for (let i = 0; i < 12; i++) {
+      // Handle optional Myth or fact micro-moment if shown
+      const mythHeading = page.getByText(/5-second Myth or fact/i);
+      if (await mythHeading.isVisible()) {
+        await page.getByRole('button', { name: /Skip|Continue quiz/i }).click();
+      }
+      await page.locator('main button.w-full').first().click();
+      const nextBtn = page.getByRole('button', { name: /^(Next|Continue)$/ });
+      if (await nextBtn.isVisible()) {
+        await nextBtn.click();
+      }
+    }
+
+    await expect(page.getByRole('button', { name: /Skip for now/i })).toBeVisible();
+    await page.getByRole('button', { name: /Skip for now/i }).click();
+
+    await expect(
+      page.getByRole('heading', { level: 1, name: /Your draft routine/i })
+    ).toBeVisible();
+    await page.getByRole('button', { name: /Start daily routine/i }).click();
+    await expect(page.getByRole('heading', { level: 1, name: /Today’s routine/i })).toBeVisible();
+    await page.getByRole('button', { name: /Done today/i }).click();
+    await expect(page.getByRole('button', { name: /Done for today/i })).toBeDisabled();
   });
 
   test('deep link to Root Labs plays loader and shows coming-soon page', async ({ page }) => {

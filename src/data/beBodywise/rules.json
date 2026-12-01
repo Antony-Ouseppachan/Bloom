@@ -1,0 +1,99 @@
+[
+  {
+    "id": "skin-minimal-acne",
+    "track": "skin",
+    "if": { "concern": "acne-marks", "preference": "minimal" },
+    "then": {
+      "tier": "Minimal",
+      "add": ["bw-gentle-cleanser", "bw-clarifying-serum", "bw-daily-spf"],
+      "reasons": {
+        "bw-gentle-cleanser": "Removes daily oil and sweat without stripping your barrier.",
+        "bw-clarifying-serum": "Single evening step aimed at calm tone and post-blemish marks.",
+        "bw-daily-spf": "Protects healing marks from darkening in daylight."
+      },
+      "warnings": [
+        "Introduce the evening serum 3 nights a week for the first 2 weeks if sensitive."
+      ],
+      "whyRule": "Acne & marks + minimal routine → 3-step cleanse, calm treat, and daily SPF."
+    }
+  },
+  {
+    "id": "skin-dry-sensitive",
+    "track": "skin",
+    "if": { "concern": "dryness-sensitivity" },
+    "then": {
+      "tier": "Balanced",
+      "add": ["bw-gentle-cleanser", "bw-barrier-gel", "bw-daily-spf"],
+      "reasons": {
+        "bw-gentle-cleanser": "Non-foaming wash that avoids tight, dry cheeks.",
+        "bw-barrier-gel": "Locks in hydration without heavy fragrance or occlusion.",
+        "bw-daily-spf": "Shields sensitive skin from UV irritation."
+      },
+      "warnings": ["Skipped strong exfoliating acids to protect your barrier."],
+      "whyRule": "Dryness & sensitivity → barrier-first 3-step plan with zero harsh actives."
+    }
+  },
+  {
+    "id": "skin-complete-default",
+    "track": "skin",
+    "if": {},
+    "then": {
+      "tier": "Complete",
+      "add": ["bw-gentle-cleanser", "bw-clarifying-serum", "bw-barrier-gel", "bw-daily-spf"],
+      "reasons": {
+        "bw-gentle-cleanser": "Morning and night clean slate.",
+        "bw-clarifying-serum": "Targeted evening step for tone and texture.",
+        "bw-barrier-gel": "Keeps hydration steady under actives.",
+        "bw-daily-spf": "Essential morning protection so progress holds."
+      },
+      "warnings": [],
+      "whyRule": "Balanced 4-step skin routine covering cleanse, treat, hydrate, and protect."
+    }
+  },
+  {
+    "id": "hair-dandruff",
+    "track": "hair",
+    "if": { "concern": "dandruff" },
+    "then": {
+      "tier": "Minimal",
+      "add": ["bw-scalp-wash", "bw-soothing-tonic"],
+      "reasons": {
+        "bw-scalp-wash": "Clears visible flakes gently on wash days.",
+        "bw-soothing-tonic": "Calms scalp itchiness without heavy oil."
+      },
+      "warnings": ["Avoid heavy overnight oiling while flakes are active."],
+      "whyRule": "Dandruff focus → wash-day cleanse + calming leave-in tonic."
+    }
+  },
+  {
+    "id": "hair-minimal",
+    "track": "hair",
+    "if": { "preference": "minimal" },
+    "then": {
+      "tier": "Minimal",
+      "add": ["bw-parting-serum", "bw-hair-gummies"],
+      "reasons": {
+        "bw-parting-serum": "Targeted evening roll-on along your parting.",
+        "bw-hair-gummies": "Easy morning habit anchor."
+      },
+      "warnings": [],
+      "whyRule": "Hair fall/thinning + minimal preference → 2-step AM/PM habit."
+    }
+  },
+  {
+    "id": "hair-default",
+    "track": "hair",
+    "if": {},
+    "then": {
+      "tier": "Complete",
+      "add": ["bw-scalp-wash", "bw-parting-serum", "bw-hair-gummies"],
+      "reasons": {
+        "bw-scalp-wash": "Keeps follicles clean without drying ends.",
+        "bw-parting-serum": "Evening leave-in step for parting density.",
+        "bw-hair-gummies": "Daily nutrition anchor."
+      },
+      "warnings": [],
+      "whyRule": "Complete hair routine → scalp wash + evening serum + morning nutrition."
+    }
+  }
+]

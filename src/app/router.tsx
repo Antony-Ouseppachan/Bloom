@@ -9,8 +9,32 @@ const CubeHomePage = lazy(() =>
 const ManMattersPage = lazy(() =>
   import('@/features/brands/ManMattersPage').then((m) => ({ default: m.ManMattersPage }))
 );
-const BeBodywisePage = lazy(() =>
-  import('@/features/brands/BeBodywisePage').then((m) => ({ default: m.BeBodywisePage }))
+const BeBodywiseLayout = lazy(() =>
+  import('@/features/beBodywise/BeBodywiseLayout').then((m) => ({ default: m.BeBodywiseLayout }))
+);
+const BwStartPage = lazy(() =>
+  import('@/features/beBodywise/BwStartPage').then((m) => ({ default: m.BwStartPage }))
+);
+const BwQuizPage = lazy(() =>
+  import('@/features/beBodywise/BwQuizPage').then((m) => ({ default: m.BwQuizPage }))
+);
+const BwBaselinePage = lazy(() =>
+  import('@/features/beBodywise/BwBaselinePage').then((m) => ({ default: m.BwBaselinePage }))
+);
+const BwPlanPage = lazy(() =>
+  import('@/features/beBodywise/BwPlanPage').then((m) => ({ default: m.BwPlanPage }))
+);
+const BwShelfPage = lazy(() =>
+  import('@/features/beBodywise/BwShelfPage').then((m) => ({ default: m.BwShelfPage }))
+);
+const BwTodayPage = lazy(() =>
+  import('@/features/beBodywise/BwTodayPage').then((m) => ({ default: m.BwTodayPage }))
+);
+const BwProgressPage = lazy(() =>
+  import('@/features/beBodywise/BwProgressPage').then((m) => ({ default: m.BwProgressPage }))
+);
+const BwLearnPage = lazy(() =>
+  import('@/features/beBodywise/BwLearnPage').then((m) => ({ default: m.BwLearnPage }))
 );
 const LittleJoysPage = lazy(() =>
   import('@/features/brands/LittleJoysPage').then((m) => ({ default: m.LittleJoysPage }))
@@ -79,10 +103,21 @@ export const router = createHashRouter([
         element: (
           <PageLoader>
             <BrandLoaderGate loaderId="be-bodywise">
-              <BeBodywisePage />
+              <BeBodywiseLayout />
             </BrandLoaderGate>
           </PageLoader>
-        )
+        ),
+        children: [
+          { index: true, element: <BwStartPage /> },
+          { path: 'start', element: <BwStartPage /> },
+          { path: 'quiz', element: <BwQuizPage /> },
+          { path: 'baseline', element: <BwBaselinePage /> },
+          { path: 'plan', element: <BwPlanPage /> },
+          { path: 'shelf', element: <BwShelfPage /> },
+          { path: 'today', element: <BwTodayPage /> },
+          { path: 'progress', element: <BwProgressPage /> },
+          { path: 'learn', element: <BwLearnPage /> }
+        ]
       },
       {
         path: 'little-joys',

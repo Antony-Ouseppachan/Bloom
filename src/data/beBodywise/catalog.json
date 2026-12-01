@@ -1,0 +1,82 @@
+[
+  {
+    "id": "bw-gentle-cleanser",
+    "track": "skin",
+    "step": "cleanse",
+    "name": "Sample Amino Gel Cleanser",
+    "price": 329,
+    "priceLabel": "₹329 (placeholder)",
+    "scheduleDefault": "AM + PM daily (60 sec)",
+    "when": "AM & PM"
+  },
+  {
+    "id": "bw-clarifying-serum",
+    "track": "skin",
+    "step": "treat",
+    "name": "Sample Calm-Tone Serum",
+    "price": 499,
+    "priceLabel": "₹499 (placeholder)",
+    "scheduleDefault": "PM daily (2–3 drops)",
+    "when": "PM"
+  },
+  {
+    "id": "bw-barrier-gel",
+    "track": "skin",
+    "step": "nourish",
+    "name": "Sample Barrier Light Gel",
+    "price": 449,
+    "priceLabel": "₹449 (placeholder)",
+    "scheduleDefault": "AM + PM after serum",
+    "when": "AM & PM"
+  },
+  {
+    "id": "bw-daily-spf",
+    "track": "skin",
+    "step": "protect",
+    "name": "Sample Fluid Daily SPF",
+    "price": 429,
+    "priceLabel": "₹429 (placeholder)",
+    "scheduleDefault": "AM daily (2-finger rule)",
+    "when": "AM"
+  },
+  {
+    "id": "bw-scalp-wash",
+    "track": "hair",
+    "step": "cleanse",
+    "name": "Sample Gentle Scalp Wash",
+    "price": 349,
+    "priceLabel": "₹349 (placeholder)",
+    "scheduleDefault": "2–3x a week in shower",
+    "when": "Wash day"
+  },
+  {
+    "id": "bw-parting-serum",
+    "track": "hair",
+    "step": "treat",
+    "name": "Sample Parting Roll-On Serum",
+    "price": 549,
+    "priceLabel": "₹549 (placeholder)",
+    "scheduleDefault": "PM daily along parting",
+    "when": "PM"
+  },
+  {
+    "id": "bw-hair-gummies",
+    "track": "hair",
+    "step": "nourish",
+    "name": "Sample Daily Nutrition Gummy",
+    "price": 479,
+    "priceLabel": "₹479 (placeholder)",
+    "scheduleDefault": "AM daily after breakfast",
+    "when": "AM"
+  },
+  {
+    "id": "bw-soothing-tonic",
+    "track": "hair",
+    "step": "protect",
+    "name": "Sample Calming Scalp Tonic",
+    "price": 399,
+    "priceLabel": "₹399 (placeholder)",
+    "scheduleDefault": "PM on wash days",
+    "when": "PM"
+  }
+]

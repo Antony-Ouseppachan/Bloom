@@ -1,0 +1,245 @@
+[
+  {
+    "id": "concern",
+    "track": "skin",
+    "prompt": "What is your main skin goal right now?",
+    "type": "choice",
+    "options": [
+      { "value": "acne-marks", "label": "Acne and post-blemish marks" },
+      { "value": "dullness-tone", "label": "Dullness and uneven tone" },
+      { "value": "dryness-sensitivity", "label": "Dryness and sensitivity" },
+      {
+        "value": "pcos-medical",
+        "label": "PCOS, hormonal cycle, or medical skin care",
+        "isRedFlag": true,
+        "flagLabel": "Hormonal / PCOS care requires doctor guidance first"
+      }
+    ]
+  },
+  {
+    "id": "duration",
+    "track": "skin",
+    "prompt": "How long have you noticed this?",
+    "type": "choice",
+    "options": [
+      { "value": "under-3m", "label": "Under 3 months" },
+      { "value": "3-12m", "label": "3 to 12 months" },
+      { "value": "over-1y", "label": "More than a year" }
+    ]
+  },
+  {
+    "id": "skinType",
+    "track": "skin",
+    "prompt": "How does your skin usually feel by midday?",
+    "type": "choice",
+    "options": [
+      { "value": "tight", "label": "Tight or flaky" },
+      { "value": "balanced", "label": "Mostly balanced" },
+      { "value": "oily", "label": "Shiny or oily all over" },
+      { "value": "mixed", "label": "Oily T-zone, dry cheeks" }
+    ]
+  },
+  {
+    "id": "sensitivity",
+    "track": "skin",
+    "prompt": "How easily does your skin sting or flush with new products?",
+    "type": "choice",
+    "options": [
+      { "value": "low", "label": "Rarely — tolerates most formulas" },
+      { "value": "moderate", "label": "Sometimes — needs gentle pacing" },
+      { "value": "high", "label": "Easily — stings or turns red quickly" }
+    ]
+  },
+  {
+    "id": "spfHabit",
+    "track": "skin",
+    "prompt": "How often do you wear sunscreen right now?",
+    "type": "choice",
+    "options": [
+      { "value": "daily", "label": "Every morning" },
+      { "value": "sometimes", "label": "Only when stepping out" },
+      { "value": "rarely", "label": "Rarely or never" }
+    ]
+  },
+  {
+    "id": "routineSize",
+    "track": "skin",
+    "prompt": "How many products are in your current routine?",
+    "type": "choice",
+    "options": [
+      { "value": "0-1", "label": "0–1 (just water or face wash)" },
+      { "value": "2-3", "label": "2–3 daily steps" },
+      { "value": "4-plus", "label": "4+ steps (feeling stacked)" }
+    ]
+  },
+  {
+    "id": "activesTried",
+    "track": "skin",
+    "prompt": "Have you tried strong actives (acids, retinoids) recently?",
+    "type": "choice",
+    "options": [
+      { "value": "none", "label": "No, keeping it simple" },
+      { "value": "gentle", "label": "Mild niacinamide or vitamin C" },
+      { "value": "strong", "label": "Yes, exfoliating acids or retinoids" }
+    ]
+  },
+  {
+    "id": "sleepStress",
+    "track": "skin",
+    "prompt": "How have sleep and stress felt over the past month?",
+    "type": "choice",
+    "options": [
+      { "value": "steady", "label": "Mostly rested" },
+      { "value": "busy", "label": "Busy, occasional late nights" },
+      { "value": "high", "label": "High stress or poor sleep" }
+    ]
+  },
+  {
+    "id": "concern",
+    "track": "hair",
+    "prompt": "What is your main hair goal right now?",
+    "type": "choice",
+    "options": [
+      { "value": "hair-fall", "label": "Reduce daily hair fall" },
+      { "value": "thinning", "label": "Support fuller parting & density" },
+      { "value": "dandruff", "label": "Calm flaky or itchy scalp" }
+    ]
+  },
+  {
+    "id": "onset",
+    "track": "hair",
+    "prompt": "How did the change start?",
+    "type": "choice",
+    "options": [
+      { "value": "gradual", "label": "Gradually over months" },
+      {
+        "value": "sudden-patchy",
+        "label": "Sudden shedding or patchy spots",
+        "isRedFlag": true,
+        "flagLabel": "Sudden or patchy hair loss needs a doctor check"
+      }
+    ]
+  },
+  {
+    "id": "scalpFeel",
+    "track": "hair",
+    "prompt": "How does your scalp feel 2 days after a wash?",
+    "type": "choice",
+    "options": [
+      { "value": "dry", "label": "Dry or tight" },
+      { "value": "balanced", "label": "Comfortable" },
+      { "value": "oily", "label": "Greasy at the roots" },
+      { "value": "flaky", "label": "Flaky or itchy" }
+    ]
+  },
+  {
+    "id": "washFreq",
+    "track": "hair",
+    "prompt": "How often do you wash your hair?",
+    "type": "choice",
+    "options": [
+      { "value": "once-week", "label": "Once a week" },
+      { "value": "2-3-week", "label": "2–3 times a week" },
+      { "value": "daily", "label": "Almost daily" }
+    ]
+  },
+  {
+    "id": "triggers",
+    "track": "hair",
+    "prompt": "Any recent triggers in the last 3–4 months?",
+    "type": "choice",
+    "options": [
+      { "value": "none", "label": "None in particular" },
+      { "value": "stress-illness", "label": "High stress, fever, or illness" },
+      { "value": "diet-shift", "label": "Major diet or weight change" }
+    ]
+  },
+  {
+    "id": "styling",
+    "track": "hair",
+    "prompt": "How often do you use heat styling or chemical colour?",
+    "type": "choice",
+    "options": [
+      { "value": "rarely", "label": "Rarely or never" },
+      { "value": "monthly", "label": "Occasionally" },
+      { "value": "weekly", "label": "Weekly heat or recent colour" }
+    ]
+  },
+  {
+    "id": "routineSize",
+    "track": "hair",
+    "prompt": "What does your current hair shelf look like?",
+    "type": "choice",
+    "options": [
+      { "value": "0-1", "label": "Just shampoo" },
+      { "value": "2-3", "label": "Shampoo + conditioner or oil" },
+      { "value": "4-plus", "label": "4+ serums, masks, and supplements" }
+    ]
+  },
+  {
+    "id": "preference",
+    "track": "both",
+    "prompt": "What kind of routine can you honestly stick to?",
+    "type": "choice",
+    "options": [
+      { "value": "minimal", "label": "Minimal (2–3 quick steps only)" },
+      { "value": "complete", "label": "Complete (full AM + PM care)" }
+    ]
+  },
+  {
+    "id": "timeAvailable",
+    "track": "both",
+    "prompt": "How much time do you have per routine?",
+    "type": "choice",
+    "options": [
+      { "value": "2m", "label": "About 2 minutes" },
+      { "value": "5m", "label": "About 5 minutes" },
+      { "value": "10m", "label": "Up to 10 minutes" }
+    ]
+  },
+  {
+    "id": "budget",
+    "track": "both",
+    "prompt": "Which monthly budget band feels comfortable?",
+    "type": "choice",
+    "options": [
+      { "value": "starter", "label": "Light (under ₹1,000 placeholder)" },
+      { "value": "balanced", "label": "Balanced (₹1,000–₹1,500 placeholder)" },
+      { "value": "complete", "label": "Complete (full kit)" }
+    ]
+  },
+  {
+    "id": "safetyMedical",
+    "track": "both",
+    "prompt": "Mandatory safety check — do any of these apply?",
+    "helper": "We never guess when medical care is needed.",
+    "type": "safety",
+    "options": [
+      { "value": "none", "label": "None of these apply" },
+      {
+        "value": "pregnant",
+        "label": "Pregnant, breastfeeding, or planning",
+        "isRedFlag": true,
+        "flagLabel": "Pregnancy or breastfeeding"
+      },
+      {
+        "value": "prescription",
+        "label": "On prescription treatment (acne, hair, thyroid, hormonal)",
+        "isRedFlag": true,
+        "flagLabel": "Currently on prescription treatment"
+      },
+      {
+        "value": "severe-painful",
+        "label": "Severe/painful cystic acne or recent procedure",
+        "isRedFlag": true,
+        "flagLabel": "Severe/painful symptoms or recent procedure"
+      },
+      {
+        "value": "allergy",
+        "label": "Known severe allergy to topical products",
+        "isRedFlag": true,
+        "flagLabel": "Known severe product allergy"
+      }
+    ]
+  }
+]

@@ -1,0 +1,145 @@
+import { useState } from 'react';
+import { useNavigate } from 'react-router-dom';
+import { BW_MYTHS, getQuizForTrack } from '@/data/beBodywise';
+import { useBeBodywiseStore } from '@/store/useBeBodywiseStore';
+import { Button, Card, Chip, Notice, ProgressBar } from '@/ui';
+
+export function BwQuizPage() {
+  const navigate = useNavigate();
+  const track = useBeBodywiseStore((s) => s.track) ?? 'skin';
+  const step = useBeBodywiseStore((s) => s.quizStep);
+  const answers = useBeBodywiseStore((s) => s.quizAnswers);
+  const setQuizAnswer = useBeBodywiseStore((s) => s.setQuizAnswer);
+  const setQuizStep = useBeBodywiseStore((s) => s.setQuizStep);
+  const submitQuiz = useBeBodywiseStore((s) => s.submitQuiz);
+
+  const questions = getQuizForTrack(track);
+  const current = questions[step] ?? questions[0]!;
+  const selected = answers[current.id];
+
+  // Show an optional Myth-or-Fact micro-moment after every 3rd question
+  const trackMyths = BW_MYTHS.filter((m) => m.track === track);
+  const [mythMomentIdx, setMythMomentIdx] = useState<number | null>(null);
+  const [mythGuess, setMythGuess] = useState<boolean | null>(null);
+
+  const pct = Math.round(((step + 1) / questions.length) * 100);
+
+  if (mythMomentIdx !== null) {
+    const myth = trackMyths[mythMomentIdx % trackMyths.length];
+    if (myth) {
+      return (
+        <div className="max-w-[640px] mx-auto space-y-4">
+          <Chip tone="green">5-second Myth or fact?</Chip>
+          <Card className="space-y-4">
+            <h1 className="text-2xl font-extrabold m-0">{myth.statement}</h1>
+            {mythGuess === null ? (
+              <div className="grid grid-cols-2 gap-3">
+                <Button type="button" variant="secondary" onClick={() => setMythGuess(false)}>
+                  Myth
+                </Button>
+                <Button type="button" variant="secondary" onClick={() => setMythGuess(true)}>
+                  Fact
+                </Button>
+              </div>
+            ) : (
+              <Notice tone={mythGuess === myth.isFact ? 'sky' : 'warn'}>
+                <strong>
+                  {myth.isFact ? 'Fact!' : 'Myth!'}{' '}
+                  {mythGuess === myth.isFact ? 'Spot on.' : 'Good to know.'}
+                </strong>{' '}
+                {myth.explanation}
+              </Notice>
+            )}
+            <div className="flex justify-end">
+              <Button
+                type="button"
+                onClick={() => {
+                  setMythMomentIdx(null);
+                  setMythGuess(null);
+                  setQuizStep(step + 1);
+                }}
+              >
+                {mythGuess === null ? 'Skip' : 'Continue quiz'}
+              </Button>
+            </div>
+          </Card>
+        </div>
+      );
+    }
+  }
+
+  const handleNext = () => {
+    if (step < questions.length - 1) {
+      if ((step + 1) % 3 === 0 && trackMyths.length > 0) {
+        setMythMomentIdx(Math.floor(step / 3));
+        setMythGuess(null);
+      } else {
+        setQuizStep(step + 1);
+      }
+    } else {
+      const plan = submitQuiz();
+      if (plan?.safetyGate.blocked) {
+        navigate('/be-bodywise/plan');
+      } else {
+        navigate('/be-bodywise/baseline');
+      }
+    }
+  };
+
+  return (
+    <div className="max-w-[640px] mx-auto space-y-4">
+      <div className="flex items-center justify-between gap-2">
+        <Chip tone="green">Be Bodywise · {track === 'skin' ? 'Skin' : 'Hair'} quiz</Chip>
+        <span className="text-sm text-[var(--ink-muted)]">
+          Question {step + 1} of {questions.length}
+        </span>
+      </div>
+
+      <ProgressBar value={pct} label="Be Bodywise quiz stem progress" />
+
+      <Card className="space-y-4">
+        <div>
+          <h1 className="text-2xl font-extrabold m-0">{current.prompt}</h1>
+          {current.helper && (
+            <p className="text-sm text-[var(--ink-muted)] mt-1 mb-0">{current.helper}</p>
+          )}
+        </div>
+
+        <div className="space-y-2.5">
+          {current.options.map((opt) => {
+            const isSelected = selected === opt.value;
+            return (
+              <button
+                key={opt.value}
+                type="button"
+                onClick={() => setQuizAnswer(current.id, opt.value)}
+                className={`w-full text-left rounded-[16px] px-4 py-3.5 min-h-[52px] border-2 font-semibold flex items-center justify-between gap-3 cursor-pointer transition-colors ${
+                  isSelected
+                    ? 'border-[var(--green)] bg-[var(--green-soft)]'
+                    : 'border-[var(--border)] bg-[var(--card)] hover:bg-[var(--card-muted)]'
+                }`}
+              >
+                <span>{opt.label}</span>
+                <span aria-hidden="true">{isSelected ? '✓' : '→'}</span>
+              </button>
+            );
+          })}
+        </div>
+
+        <div className="flex items-center justify-between pt-2">
+          <Button
+            type="button"
+            variant="secondary"
+            disabled={step === 0}
+            onClick={() => setQuizStep(Math.max(0, step - 1))}
+          >
+            Back
+          </Button>
+          <Button type="button" disabled={!selected} onClick={handleNext}>
+            {step === questions.length - 1 ? 'Continue' : 'Next'}
+          </Button>
+        </div>
+      </Card>
+    </div>
+  );
+}
