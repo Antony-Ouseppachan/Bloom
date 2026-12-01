@@ -201,10 +201,10 @@ export function BwSpecialistPage() {
   };
 
   return (
-    <div className="max-w-[680px] mx-auto">
-      <Card className="p-0 overflow-hidden flex flex-col">
+    <div className="max-w-[720px] mx-auto h-[calc(100dvh-148px)] min-h-[460px] max-h-[780px] flex flex-col">
+      <Card className="p-0 overflow-hidden flex flex-col flex-1 min-h-0">
         {/* Chat Top Bar */}
-        <header className="px-5 py-3.5 border-b border-[var(--border)] bg-[var(--card-muted)]/60 flex items-center justify-between gap-3">
+        <header className="shrink-0 px-5 py-3 border-b border-[var(--border)] bg-[var(--card-muted)]/60 flex items-center justify-between gap-3">
           <div className="flex items-center gap-3">
             <div className="relative">
               <span className="w-10 h-10 rounded-full bg-[var(--green-btn)] text-white text-xs font-extrabold flex items-center justify-center">
@@ -226,7 +226,7 @@ export function BwSpecialistPage() {
 
         {/* Chat Thread */}
         <div
-          className="p-4 sm:p-5 space-y-4 max-h-[58vh] overflow-y-auto bg-[var(--card)]"
+          className="flex-1 min-h-0 overflow-y-auto p-4 sm:p-5 space-y-3 bg-[var(--card)]"
           aria-live="polite"
         >
           {/* Message 1: Preset product set */}
@@ -410,7 +410,7 @@ export function BwSpecialistPage() {
         </div>
 
         {/* Bottom Interactive Composer / Quick Replies */}
-        <footer className="px-4 sm:px-5 py-4 border-t border-[var(--border)] bg-[var(--card-muted)]/50 space-y-3">
+        <footer className="shrink-0 px-4 sm:px-5 py-3.5 border-t border-[var(--border)] bg-[var(--card-muted)]/50 space-y-2.5">
           {stage === 'ask-owned' && !isTyping && (
             <div className="flex flex-wrap gap-2">
               <Button type="button" onClick={handleChooseOwnSome}>
