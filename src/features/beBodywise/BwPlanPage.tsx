@@ -114,9 +114,12 @@ export function BwPlanPage() {
     return slot === 'both' || slot === filter;
   };
 
-  const visibleOwned = plan.ownedItems.filter(filterItem);
-  const visibleSuggested = plan.intent === 'track' ? [] : plan.suggestedItems.filter(filterItem);
-  const isTrackOnly = plan.intent === 'track';
+  const ownedItems = plan.ownedItems ?? plan.items.filter((i) => i.ownedOnShelf);
+  const suggestedItems = plan.suggestedItems ?? plan.items.filter((i) => !i.ownedOnShelf);
+  const currentIntent = plan.intent ?? profile.intent ?? 'mix';
+  const visibleOwned = ownedItems.filter(filterItem);
+  const visibleSuggested = currentIntent === 'track' ? [] : suggestedItems.filter(filterItem);
+  const isTrackOnly = currentIntent === 'track';
 
   const handleApplyIntent = () => {
     if (!pendingIntent) return;
@@ -345,7 +348,7 @@ export function BwPlanPage() {
       <div className="flex flex-wrap items-center justify-between gap-3 px-1">
         <span className="text-sm font-bold text-[var(--ink)]">
           {plan.items.length} tailored steps
-          {plan.ownedItems.length > 0 ? ` · ${plan.ownedItems.length} already on shelf` : ''}
+          {ownedItems.length > 0 ? ` · ${ownedItems.length} already on shelf` : ''}
         </span>
 
         <div
@@ -421,7 +424,7 @@ export function BwPlanPage() {
                 ₹{plan.cartTotal}
               </span>
               <span className="text-xs text-[var(--ink-muted)]">
-                {plan.ownedItems.length > 0 ? 'excluding what you already own' : 'demo estimate'}
+                {ownedItems.length > 0 ? 'excluding what you already own' : 'demo estimate'}
               </span>
             </div>
           </div>

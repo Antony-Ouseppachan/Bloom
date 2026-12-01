@@ -396,11 +396,23 @@ export const useBeBodywiseStore = create<BeBodywiseState>()(
               suggestions: raw.profile.suggestions ?? 'on'
             }
           : null;
+        const plan = raw.plan
+          ? {
+              ...raw.plan,
+              intent: raw.plan.intent ?? profile?.intent ?? 'mix',
+              ownedItems: raw.plan.ownedItems ?? raw.plan.items.filter((i) => i.ownedOnShelf),
+              suggestedItems:
+                raw.plan.suggestedItems ?? raw.plan.items.filter((i) => !i.ownedOnShelf),
+              noNewProductsNeeded:
+                raw.plan.noNewProductsNeeded ?? raw.plan.items.every((i) => i.ownedOnShelf)
+            }
+          : null;
         return {
           ...INITIAL_BW_STATE,
           ...raw,
           shelf,
           profile,
+          plan,
           chat: raw.chat ?? { nodeId: 'ageGate', history: [] },
           dismissedRunwayIds: raw.dismissedRunwayIds ?? [],
           lastSuggestionDismissedAt: raw.lastSuggestionDismissedAt ?? null
