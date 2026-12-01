@@ -33,7 +33,7 @@ export function BwBaselinePage() {
 
   return (
     <div className="max-w-[640px] mx-auto space-y-4">
-      <Chip tone="green">Optional · Step 1 of tracking</Chip>
+      <Chip tone="green">Required · Step 1 of tracking</Chip>
       <Card className="space-y-4">
         <h1 className="text-2xl font-extrabold m-0">
           Take a Week 0 {track === 'skin' ? 'skin' : 'parting'} photo
@@ -44,7 +44,13 @@ export function BwBaselinePage() {
           every week.
         </div>
 
-        <input type="file" accept="image/*" capture="user" onChange={(e) => void handleFile(e)} />
+        <input
+          type="file"
+          accept="image/*"
+          capture="user"
+          aria-label="Take or upload Week 0 photo"
+          onChange={(e) => void handleFile(e)}
+        />
 
         {error && <Notice tone="berry">{error}</Notice>}
 
@@ -60,15 +66,12 @@ export function BwBaselinePage() {
                 <strong>Gentle check:</strong> {pending.warnings.join(' ')}
               </Notice>
             )}
-            <Button type="button" onClick={() => void handleSave()}>
-              Save Week 0 &amp; see my plan
-            </Button>
           </div>
         )}
 
-        <div className="pt-2 border-t border-[var(--border)]">
-          <Button type="button" variant="secondary" onClick={() => navigate('/be-bodywise/plan')}>
-            Skip for now — go to my plan
+        <div className="pt-2">
+          <Button type="button" disabled={!pending} onClick={() => void handleSave()}>
+            Save Week 0 &amp; see my plan
           </Button>
         </div>
       </Card>

@@ -134,8 +134,14 @@ test.describe('Bloom Cube Home & Per-Brand Journeys E2E', () => {
       }
     }
 
-    await expect(page.getByRole('button', { name: /Skip for now/i })).toBeVisible();
-    await page.getByRole('button', { name: /Skip for now/i }).click();
+    const pngBase64 =
+      'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNk+A8AAQUBAScY42YAAAAASUVORK5CYII=';
+    await page.getByLabel(/Take or upload Week 0 photo/i).setInputFiles({
+      name: 'week0.png',
+      mimeType: 'image/png',
+      buffer: Buffer.from(pngBase64, 'base64')
+    });
+    await page.getByRole('button', { name: /Save Week 0 & see my plan/i }).click();
 
     await expect(
       page.getByRole('heading', { level: 1, name: /Your draft routine/i })
