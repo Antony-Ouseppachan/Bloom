@@ -4,7 +4,7 @@ import { BRAND } from '@/brand/constants';
 import { BRANDS } from '@/data';
 import { computeStreak } from '@/domain/streak/streakEngine';
 import { useActiveJourney, useJourneyStore } from '@/store/useJourneyStore';
-import { Button, Card, Chip, PlantIllustration } from '@/ui';
+import { Button, Card, Chip, LivingBloom } from '@/ui';
 
 export function HomePage() {
   const active = useActiveJourney();
@@ -56,7 +56,7 @@ export function HomePage() {
             background: 'linear-gradient(160deg, var(--green-soft) 0%, var(--card) 100%)'
           }}
         >
-          <PlantIllustration stage={stats.stage} paused={stats.paused} size={150} />
+          <LivingBloom stage={stats.stage} paused={stats.paused} />
           <h2 className="text-lg font-bold mt-2.5 mb-1">
             {active.profile ? `${stats.stageLabel} stage · ${stats.doneCount} days` : 'Your bloom'}
           </h2>

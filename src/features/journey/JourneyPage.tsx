@@ -6,14 +6,14 @@ import { getBrandById } from '@/data';
 import { computeStreak } from '@/domain/streak/streakEngine';
 import { addDaysLocalISO, todayLocalISO } from '@/lib/date';
 import { useActiveJourney, useJourneyStore } from '@/store/useJourneyStore';
-import { Button, Card, Chip, Notice, PlantIllustration, ProgressBar } from '@/ui';
+import { Button, Card, Chip, Notice, PetalBurst, PlantIllustration, ProgressBar } from '@/ui';
 
 export function JourneyPage() {
   const active = useActiveJourney();
   const logDoneToday = useJourneyStore((s) => s.logDoneToday);
   const logRestDay = useJourneyStore((s) => s.logRestDay);
   const loadSampleJourney = useJourneyStore((s) => s.loadSampleJourney);
-  const [pulsePlant, setPulsePlant] = useState(false);
+  const [burstKey, setBurstKey] = useState(0);
 
   if (!active.profile) {
     return (
@@ -49,8 +49,7 @@ export function JourneyPage() {
 
   const handleDone = () => {
     logDoneToday();
-    setPulsePlant(true);
-    setTimeout(() => setPulsePlant(false), 500);
+    setBurstKey((k) => k + 1);
   };
 
   return (
@@ -82,9 +81,12 @@ export function JourneyPage() {
       )}
 
       <div className="grid gap-4 md:grid-cols-2">
-        <Card className="text-center flex flex-col items-center">
+        <Card className="text-center flex flex-col items-center relative">
+          <PetalBurst triggerKey={burstKey} />
           <motion.div
-            animate={pulsePlant ? { scale: [1, 1.08, 1], rotate: [0, -2, 0] } : {}}
+            key={stats.stage}
+            initial={{ scale: 0.94, opacity: 0.85 }}
+            animate={burstKey > 0 ? { scale: [1, 1.07, 1], opacity: 1 } : { scale: 1, opacity: 1 }}
             transition={{ duration: 0.45 }}
           >
             <PlantIllustration stage={stats.stage} paused={stats.paused} size={176} />
