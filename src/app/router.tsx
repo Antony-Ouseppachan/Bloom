@@ -21,6 +21,9 @@ const BwQuizPage = lazy(() =>
 const BwBaselinePage = lazy(() =>
   import('@/features/beBodywise/BwBaselinePage').then((m) => ({ default: m.BwBaselinePage }))
 );
+const BwSpecialistPage = lazy(() =>
+  import('@/features/beBodywise/BwSpecialistPage').then((m) => ({ default: m.BwSpecialistPage }))
+);
 const BwPlanPage = lazy(() =>
   import('@/features/beBodywise/BwPlanPage').then((m) => ({ default: m.BwPlanPage }))
 );
@@ -112,6 +115,7 @@ export const router = createHashRouter([
           { path: 'start', element: <BwStartPage /> },
           { path: 'quiz', element: <BwQuizPage /> },
           { path: 'baseline', element: <BwBaselinePage /> },
+          { path: 'specialist', element: <BwSpecialistPage /> },
           { path: 'plan', element: <BwPlanPage /> },
           { path: 'shelf', element: <BwShelfPage /> },
           { path: 'today', element: <BwTodayPage /> },

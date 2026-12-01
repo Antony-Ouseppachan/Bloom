@@ -141,7 +141,16 @@ test.describe('Bloom Cube Home & Per-Brand Journeys E2E', () => {
       mimeType: 'image/png',
       buffer: Buffer.from(pngBase64, 'base64')
     });
-    await page.getByRole('button', { name: /Save Week 0 & see my plan/i }).click();
+    await page.getByRole('button', { name: /Save Week 0 photo/i }).click();
+    await page.getByRole('button', { name: /Proceed to chat with specialist/i }).click();
+
+    await expect(
+      page.getByRole('heading', { level: 1, name: /Be Bodywise Specialist/i })
+    ).toBeVisible();
+    await page.getByRole('button', { name: /Yes, I own some/i }).click();
+    await page.getByLabel(/Product serial number/i).fill('BW-101');
+    await page.getByRole('button', { name: /Verify & update cart/i }).click();
+    await page.getByRole('button', { name: /View plan & cart/i }).click();
 
     await expect(
       page.getByRole('heading', { level: 1, name: /Your draft routine/i })

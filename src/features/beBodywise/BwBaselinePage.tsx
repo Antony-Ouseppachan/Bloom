@@ -128,6 +128,7 @@ export function BwBaselinePage() {
   const addWeeklyPhoto = useBeBodywiseStore((s) => s.addWeeklyPhoto);
 
   const [pending, setPending] = useState<ProcessedPhoto | null>(null);
+  const [saved, setSaved] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [cameraOpen, setCameraOpen] = useState(false);
 
@@ -220,7 +221,8 @@ export function BwBaselinePage() {
     if (!pending) return;
     await addWeeklyPhoto(pending.blob, 3, 'Week 0 baseline');
     URL.revokeObjectURL(pending.previewUrl);
-    navigate('/be-bodywise/plan');
+    setPending(null);
+    setSaved(true);
   };
 
   return (
@@ -298,11 +300,23 @@ export function BwBaselinePage() {
           </div>
         )}
 
-        <div className="pt-1">
-          <Button type="button" disabled={!pending} onClick={() => void handleSave()}>
-            Save Week 0 &amp; see my plan
-          </Button>
-        </div>
+        {saved ? (
+          <div className="space-y-4 pt-2">
+            <Notice>
+              <strong>Week 0 photo saved.</strong> Proceed to chat with a Be Bodywise specialist to
+              review your routine and verify any products you already own.
+            </Notice>
+            <Button type="button" onClick={() => navigate('/be-bodywise/specialist')}>
+              Proceed to chat with specialist →
+            </Button>
+          </div>
+        ) : (
+          <div className="pt-1">
+            <Button type="button" disabled={!pending} onClick={() => void handleSave()}>
+              Save Week 0 photo
+            </Button>
+          </div>
+        )}
       </Card>
     </div>
   );

@@ -12,7 +12,8 @@ export function BeBodywiseLayout() {
     pathname === '/be-bodywise' ||
     pathname === '/be-bodywise/start' ||
     pathname === '/be-bodywise/quiz' ||
-    pathname === '/be-bodywise/baseline';
+    pathname === '/be-bodywise/baseline' ||
+    pathname === '/be-bodywise/specialist';
 
   const tabClass = ({ isActive }: { isActive: boolean }) =>
     `flex flex-col items-center justify-center gap-0.5 min-h-[44px] rounded-full text-[11px] font-bold transition-all ${
