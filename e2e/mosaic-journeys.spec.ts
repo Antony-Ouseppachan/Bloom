@@ -26,6 +26,8 @@ test.describe('Bloom Cube Home & Per-Brand Journeys E2E', () => {
     await expect(page.getByRole('heading', { level: 1 })).toContainText(
       'Pick a goal. Show up. See the change.'
     );
+    // Allow staged header/tagline/footer generation (530ms) to settle before axe check
+    await page.waitForTimeout(700);
 
     // No horizontal overflow at 360px
     const overflow = await page.evaluate(
@@ -89,6 +91,8 @@ test.describe('Bloom Cube Home & Per-Brand Journeys E2E', () => {
     await expect(page.getByRole('heading', { level: 1 })).toContainText(
       'Pick a goal. Show up. See the change.'
     );
+    // Allow staged header/tagline/footer generation (530ms) to settle before axe check
+    await page.waitForTimeout(700);
 
     expect(externalRequests).toEqual([]);
   });

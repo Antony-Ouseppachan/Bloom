@@ -7,32 +7,34 @@ export interface IntroSequenceProps {
   onComplete: () => void;
 }
 
-const PETALS = [
-  { angle: 4, color: '#6fd67f' },
-  { angle: 64, color: '#4ec764' },
-  { angle: 124, color: '#2fb34a' },
-  { angle: 184, color: '#259e3f' },
-  { angle: 244, color: '#1e8a37' },
-  { angle: 304, color: '#3dc057' }
+const CUBE_BUILD_FACES = [
+  { id: 'front', transform: 'rotateY(0deg) translateZ(72px)', delay: 0.1, color: '#1f3a5f' },
+  { id: 'right', transform: 'rotateY(90deg) translateZ(72px)', delay: 0.22, color: '#3b8fd9' },
+  { id: 'back', transform: 'rotateY(180deg) translateZ(72px)', delay: 0.34, color: '#ffc531' },
+  { id: 'left', transform: 'rotateY(270deg) translateZ(72px)', delay: 0.46, color: '#1e5b3a' },
+  { id: 'top', transform: 'rotateX(90deg) translateZ(72px)', delay: 0.58, color: '#2fb34a' },
+  { id: 'bottom', transform: 'rotateX(-90deg) translateZ(72px)', delay: 0.7, color: '#1c7c32' }
 ] as const;
 
 export function IntroSequence({ isRepeat, onComplete }: IntroSequenceProps) {
   const prefersReduced = useReducedMotion();
-  const [phase, setPhase] = useState<'seed' | 'unfold' | 'fold'>(isRepeat ? 'fold' : 'seed');
+  const [stage, setStage] = useState<'blank' | 'wireframe' | 'assemble'>(
+    isRepeat ? 'assemble' : 'blank'
+  );
 
   useEffect(() => {
     if (prefersReduced) {
-      const t = setTimeout(onComplete, 400);
+      const t = setTimeout(onComplete, 350);
       return () => clearTimeout(t);
     }
     if (isRepeat) {
-      const t = setTimeout(onComplete, 700);
+      const t = setTimeout(onComplete, 650);
       return () => clearTimeout(t);
     }
 
-    const t1 = setTimeout(() => setPhase('unfold'), 1100);
-    const t2 = setTimeout(() => setPhase('fold'), 2400);
-    const t3 = setTimeout(onComplete, 3600);
+    const t1 = setTimeout(() => setStage('wireframe'), 420);
+    const t2 = setTimeout(() => setStage('assemble'), 980);
+    const t3 = setTimeout(onComplete, 2500);
     return () => {
       clearTimeout(t1);
       clearTimeout(t2);
@@ -69,78 +71,66 @@ export function IntroSequence({ isRepeat, onComplete }: IntroSequenceProps) {
         <motion.div
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
-          transition={{ duration: 0.35 }}
-          className="text-center"
-        >
-          <img src="/brand/logo-mark.svg" alt="Bloom" className="w-20 h-20 mx-auto" />
-        </motion.div>
+          transition={{ duration: 0.3 }}
+          className="w-24 h-24 rounded-[20px] border border-[#6fd67f]/50 bg-[#17251d]"
+        />
       ) : (
         <div
-          className="relative flex items-center justify-center w-48 h-48"
-          style={{ perspective: '800px' }}
+          className="relative flex items-center justify-center w-52 h-52"
+          style={{ perspective: '1000px' }}
         >
-          {/* Seed glow */}
-          <motion.div
-            animate={
-              phase === 'seed'
-                ? { scale: [0.85, 1.25, 1], opacity: [0.6, 1, 0.85] }
-                : { scale: 0.4, opacity: 0 }
-            }
-            transition={{ duration: 1.1, ease: 'easeInOut' }}
-            className="absolute w-6 h-6 rounded-full bg-[#6fd67f] shadow-[0_0_32px_#2fb34a]"
-          />
-
-          {/* Unfold -> Fold petals */}
-          {phase !== 'seed' && (
+          {/* Stage 1 -> 2: Blank canvas sparks a wireframe outline */}
+          {stage !== 'blank' && (
             <motion.div
-              animate={
-                phase === 'fold'
-                  ? { rotateX: -24, rotateY: 38, scale: 0.92 }
-                  : { rotateX: 0, rotateY: 0, scale: 1 }
-              }
-              transition={{ duration: 0.9, ease: [0.2, 0.8, 0.2, 1] }}
+              initial={{ scale: 0.25, opacity: 0, rotateX: -28, rotateY: -35 }}
+              animate={{
+                scale: stage === 'assemble' ? 1 : 0.88,
+                opacity: stage === 'assemble' ? 0.3 : 0.9,
+                rotateX: -12,
+                rotateY: stage === 'assemble' ? 22 : -14
+              }}
+              transition={{ duration: 0.55, ease: [0.2, 0.8, 0.2, 1] }}
+              className="absolute w-36 h-36 rounded-[20px] border-2 border-dashed border-[#6fd67f]"
+            />
+          )}
+
+          {/* Stage 3: 6 cube faces fly in and lock together in 3D */}
+          {stage === 'assemble' && (
+            <motion.div
+              initial={{ rotateX: -26, rotateY: -45, scale: 0.8 }}
+              animate={{ rotateX: -10, rotateY: -14, scale: 1 }}
+              transition={{ duration: 1.25, ease: [0.2, 0.8, 0.2, 1] }}
               style={{ transformStyle: 'preserve-3d' }}
-              className="relative w-32 h-32 flex items-center justify-center"
+              className="relative w-36 h-36"
             >
-              {PETALS.map((p, i) => (
+              {CUBE_BUILD_FACES.map((f) => (
                 <motion.div
-                  key={p.angle}
-                  initial={{ scale: 0.2, opacity: 0, rotate: p.angle - 20 }}
-                  animate={
-                    phase === 'fold'
-                      ? {
-                          scale: 1,
-                          opacity: 0.95,
-                          rotate: i * 90,
-                          rotateY: i % 2 === 0 ? 45 : -45,
-                          x: 0,
-                          y: 0
-                        }
-                      : {
-                          scale: 1,
-                          opacity: 1,
-                          rotate: p.angle,
-                          x: Math.sin((p.angle * Math.PI) / 180) * 34,
-                          y: -Math.cos((p.angle * Math.PI) / 180) * 34
-                        }
-                  }
-                  transition={{ ...SPRING_BLOOM, delay: phase === 'unfold' ? i * 0.06 : 0 }}
-                  className="absolute w-8 h-11 rounded-[10px]"
-                  style={{ backgroundColor: p.color }}
+                  key={f.id}
+                  initial={{ opacity: 0, scale: 0.35 }}
+                  animate={{ opacity: 0.92, scale: 1 }}
+                  transition={{ ...SPRING_BLOOM, delay: isRepeat ? 0 : f.delay }}
+                  className="absolute inset-0 rounded-[18px] border border-[#6fd67f]/60 shadow-[0_0_24px_rgba(111,214,127,0.28)]"
+                  style={{
+                    transform: f.transform,
+                    background: `linear-gradient(145deg, ${f.color}cc, #0f2a1be6)`
+                  }}
                 />
               ))}
-              <motion.div
-                initial={{ scale: 0 }}
-                animate={{ scale: phase === 'fold' ? 0 : 1 }}
-                transition={SPRING_BLOOM}
-                className="w-4 h-4 rounded-full bg-[#1e8a37] border-2 border-[#6fd67f]"
-              />
             </motion.div>
           )}
         </div>
       )}
 
-      <p className="mt-6 text-xs text-[#b0c4b6] tracking-wide">Tap or press Space to skip</p>
+      {stage !== 'blank' && (
+        <motion.p
+          initial={{ opacity: 0 }}
+          animate={{ opacity: 0.75 }}
+          transition={{ duration: 0.3 }}
+          className="mt-8 text-xs text-[#b0c4b6] tracking-wide"
+        >
+          Tap or press Space to skip
+        </motion.p>
+      )}
     </div>
   );
 }
