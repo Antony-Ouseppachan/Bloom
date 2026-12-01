@@ -1,6 +1,6 @@
 import { useEffect } from 'react';
 import { NavLink, Outlet } from 'react-router-dom';
-import { Moon, RotateCcw, Sparkles, Sun } from 'lucide-react';
+import { Moon, Sun } from 'lucide-react';
 import { BRAND } from '@/brand/constants';
 import { Logo } from '@/brand/Logo';
 import { computeStreak } from '@/domain/streak/streakEngine';
@@ -11,9 +11,7 @@ import { Toast } from '@/ui/Toast';
 export function AppLayout() {
   const theme = useJourneyStore((s) => s.theme);
   const toggleTheme = useJourneyStore((s) => s.toggleTheme);
-  const loadSampleJourney = useJourneyStore((s) => s.loadSampleJourney);
   const exitSampleJourney = useJourneyStore((s) => s.exitSampleJourney);
-  const resetEverything = useJourneyStore((s) => s.resetEverything);
   const isSample = useJourneyStore((s) => Boolean(s.sampleData));
   const active = useActiveJourney();
   const stats = computeStreak(active.profile?.startDate, active.log);
@@ -107,35 +105,6 @@ export function AppLayout() {
       >
         <Outlet />
       </main>
-
-      <footer className="max-w-[1100px] w-full mx-auto px-4 py-5 mt-6 border-t-2 border-[var(--border)] flex flex-col md:flex-row md:items-center justify-between gap-3 text-sm text-[var(--ink-muted)] no-print">
-        <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
-          <span>
-            <strong className="text-[var(--ink)]">{BRAND.footerLockup}.</strong> {BRAND.disclaimer}
-          </span>
-          <NavLink to="/brand" className="underline hover:text-[var(--ink)]">
-            Brand sheet
-          </NavLink>
-        </div>
-        <div className="flex flex-wrap items-center gap-2">
-          <button
-            type="button"
-            onClick={() => loadSampleJourney()}
-            className="inline-flex items-center gap-1.5 min-h-[44px] px-3 rounded-[12px] bg-[var(--card-muted)] border-2 border-[var(--border)] text-[var(--ink)] font-bold text-sm cursor-pointer"
-          >
-            <Sparkles className="w-4 h-4" aria-hidden="true" />
-            Try a sample journey
-          </button>
-          <button
-            type="button"
-            onClick={() => void resetEverything()}
-            className="inline-flex items-center gap-1.5 min-h-[44px] px-3 rounded-[12px] bg-[var(--card-muted)] border-2 border-[var(--border)] text-[var(--ink)] font-bold text-sm cursor-pointer"
-          >
-            <RotateCcw className="w-4 h-4" aria-hidden="true" />
-            Reset everything
-          </button>
-        </div>
-      </footer>
 
       <Toast />
     </div>
