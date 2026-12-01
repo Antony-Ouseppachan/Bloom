@@ -30,6 +30,8 @@ export interface BeBodywiseState {
   shelf: ShelfItem[];
   startDate: string | null;
   log: LogEntry[];
+  completedStepsDate: string | null;
+  completedStepIds: string[];
   petals: number;
   checkups: CheckupRecord[];
 
@@ -46,6 +48,7 @@ export interface BeBodywiseState {
   addCustomShelfItem: (name: string, step: BwProduct['step']) => void;
   removeShelfItem: (id: string) => void;
 
+  toggleTodayStep: (productId: string, clock?: Clock) => boolean;
   logDoneToday: (clock?: Clock) => void;
   logRestDay: (clock?: Clock) => void;
   addWeeklyPhoto: (
@@ -72,6 +75,8 @@ const INITIAL_BW_STATE = {
   shelf: [] as ShelfItem[],
   startDate: null as string | null,
   log: [] as LogEntry[],
+  completedStepsDate: null as string | null,
+  completedStepIds: [] as string[],
   petals: 0,
   checkups: [] as CheckupRecord[]
 };
@@ -157,6 +162,40 @@ export const useBeBodywiseStore = create<BeBodywiseState>()(
           ? recommendBwPlan(s.profile, BW_CATALOG, BW_RULES, nextShelf)
           : s.plan;
         set({ shelf: nextShelf, plan: nextPlan });
+      },
+
+      toggleTodayStep: (productId, clock = systemClock) => {
+        const s = get();
+        const today = todayLocalISO(clock);
+        if (s.log.some((e) => e.date === today)) return false;
+        const currentIds = s.completedStepsDate === today ? s.completedStepIds : [];
+        const exists = currentIds.includes(productId);
+        const nextIds = exists
+          ? currentIds.filter((id) => id !== productId)
+          : [...currentIds, productId];
+
+        const planItems = s.plan?.items ?? [];
+        const allDone =
+          planItems.length > 0 && planItems.every((item) => nextIds.includes(item.product.id));
+
+        if (allDone) {
+          const nextLog = [...s.log, { date: today, done: true, rest: false }];
+          const doneCount = nextLog.filter((e) => e.done).length;
+          const { balance } = earnSeeds(s.petals, doneCount);
+          set({
+            completedStepsDate: today,
+            completedStepIds: nextIds,
+            log: nextLog,
+            petals: balance
+          });
+          return true;
+        }
+
+        set({
+          completedStepsDate: today,
+          completedStepIds: nextIds
+        });
+        return false;
       },
 
       logDoneToday: (clock = systemClock) => {

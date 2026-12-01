@@ -1,8 +1,9 @@
 import { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import { Camera } from 'lucide-react';
+import { Camera, Check } from 'lucide-react';
 import { BRAND } from '@/brand/constants';
 import { computeStreak } from '@/domain/streak/streakEngine';
+import { todayLocalISO } from '@/lib/date';
 import { useBeBodywiseStore } from '@/store/useBeBodywiseStore';
 import { AnimatedNumber, Button, Card, Chip, Notice, PetalBurst, PlantIllustration } from '@/ui';
 
@@ -12,12 +13,16 @@ export function BwTodayPage() {
   const startDate = useBeBodywiseStore((s) => s.startDate);
   const log = useBeBodywiseStore((s) => s.log);
   const checkups = useBeBodywiseStore((s) => s.checkups);
+  const completedStepsDate = useBeBodywiseStore((s) => s.completedStepsDate);
+  const completedStepIds = useBeBodywiseStore((s) => s.completedStepIds);
   const petals = useBeBodywiseStore((s) => s.petals);
-  const logDoneToday = useBeBodywiseStore((s) => s.logDoneToday);
+  const toggleTodayStep = useBeBodywiseStore((s) => s.toggleTodayStep);
   const logRestDay = useBeBodywiseStore((s) => s.logRestDay);
 
   const [burstKey, setBurstKey] = useState(0);
   const stats = computeStreak(startDate, log);
+  const today = todayLocalISO();
+  const activeStepIds = completedStepsDate === today ? completedStepIds : [];
   const currentWeek = Math.floor(stats.totalDaysSinceStart / 7);
   const weeklyCount = checkups.filter((c) => c.kind !== 'snap').length;
   const weeklyDue = weeklyCount <= currentWeek;
@@ -32,6 +37,11 @@ export function BwTodayPage() {
       </Card>
     );
   }
+
+  const totalSteps = plan.items.length;
+  const tickedCount = stats.doneToday
+    ? totalSteps
+    : plan.items.filter((item) => activeStepIds.includes(item.product.id)).length;
 
   return (
     <div className="space-y-4">
@@ -74,16 +84,10 @@ export function BwTodayPage() {
             {stats.doneCount} days completed · {stats.consistencyPct}% consistency
           </p>
           <div className="w-full space-y-2.5">
-            <Button
-              type="button"
-              fullWidth
-              disabled={stats.doneToday}
-              onClick={() => {
-                logDoneToday();
-                setBurstKey((k) => k + 1);
-              }}
-            >
-              {stats.doneToday ? '✓ Done for today' : '✓ Done today (+10 Petals)'}
+            <Button type="button" fullWidth disabled>
+              {stats.doneToday
+                ? '✓ Done for today'
+                : `Tick all steps to complete (${tickedCount}/${totalSteps})`}
             </Button>
             <Button
               type="button"
@@ -109,20 +113,61 @@ export function BwTodayPage() {
         </Card>
 
         <Card className="space-y-3">
-          <h2 className="text-lg font-extrabold m-0">Your steps today</h2>
+          <div className="flex items-center justify-between gap-2">
+            <h2 className="text-lg font-extrabold m-0">Your steps today</h2>
+            <span className="text-xs font-bold text-[var(--ink-muted)]">
+              {tickedCount}/{totalSteps} ticked
+            </span>
+          </div>
           <div className="space-y-2">
-            {plan.items.map((item) => (
-              <div
-                key={item.product.id}
-                className="p-3 rounded-[14px] bg-[var(--card-muted)] border border-[var(--border)] flex items-center justify-between gap-2"
-              >
-                <div>
-                  <div className="font-bold text-sm">{item.product.name}</div>
-                  <div className="text-xs text-[var(--ink-muted)]">{item.schedule}</div>
-                </div>
-                <Chip tone="green">{item.product.when}</Chip>
-              </div>
-            ))}
+            {plan.items.map((item) => {
+              const checked = stats.doneToday || activeStepIds.includes(item.product.id);
+              return (
+                <button
+                  key={item.product.id}
+                  type="button"
+                  role="checkbox"
+                  aria-checked={checked}
+                  disabled={stats.doneToday}
+                  onClick={() => {
+                    const completedNow = toggleTodayStep(item.product.id);
+                    if (completedNow) {
+                      setBurstKey((k) => k + 1);
+                    }
+                  }}
+                  className={`w-full text-left p-3 rounded-[16px] border-[1.5px] flex items-center justify-between gap-3 transition-colors ${
+                    stats.doneToday ? 'cursor-default' : 'cursor-pointer'
+                  } ${
+                    checked
+                      ? 'border-[var(--green-btn)] bg-[var(--green-soft)]/55'
+                      : 'border-[var(--border)] bg-[var(--card-muted)] hover:border-[var(--green-btn)]/60'
+                  }`}
+                >
+                  <div className="flex items-center gap-3 min-w-0">
+                    <span
+                      className={`w-6 h-6 rounded-full border-2 flex items-center justify-center shrink-0 transition-colors ${
+                        checked
+                          ? 'border-[var(--green-btn)] bg-[var(--green-btn)] text-white'
+                          : 'border-[var(--border)] bg-[var(--card)]'
+                      }`}
+                    >
+                      {checked && <Check className="w-3.5 h-3.5" aria-hidden="true" />}
+                    </span>
+                    <div className="min-w-0">
+                      <div
+                        className={`font-bold text-sm truncate ${
+                          checked ? 'line-through text-[var(--ink-muted)]' : 'text-[var(--ink)]'
+                        }`}
+                      >
+                        {item.product.name}
+                      </div>
+                      <div className="text-xs text-[var(--ink-muted)]">{item.schedule}</div>
+                    </div>
+                  </div>
+                  <Chip tone="green">{item.product.when}</Chip>
+                </button>
+              );
+            })}
           </div>
         </Card>
       </div>
