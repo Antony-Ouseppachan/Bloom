@@ -100,9 +100,23 @@ test.describe('Mosaic Journeys E2E & Accessibility', () => {
     await page.emulateMedia({ reducedMotion: 'reduce' });
     await page.goto('/#/home');
 
+    // Verify Bloom branding & zero leftover old-name strings
+    await expect(page.locator('body')).not.toContainText('Mosaic Journeys');
+
     // Toggle dark mode
     await page.getByRole('button', { name: /Switch to dark mode/i }).click();
     await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
+
+    // Verify Brand Sheet page at #/brand in dark mode + 1440px desktop viewport
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await page.goto('/#/brand');
+    await expect(page.getByRole('heading', { name: /Bloom Identity Sheet/i })).toBeVisible();
+    const brandAxe = await new AxeBuilder({ page }).analyze();
+    expect(
+      brandAxe.violations.filter((v) => v.impact === 'serious' || v.impact === 'critical')
+    ).toEqual([]);
+    await page.setViewportSize({ width: 360, height: 800 });
+    await page.goto('/#/home');
 
     // Load 45-day sample journey
     await page.getByRole('button', { name: /Try a 45-day sample/i }).click();
