@@ -33,6 +33,8 @@ function supports3DAndCapable(): boolean {
   return true;
 }
 
+type PhysicsMode = 'idle' | 'dragging' | 'coasting' | 'spring' | 'settled';
+
 export function BloomCube({
   initialFace = 'man-matters',
   divingFace,
@@ -50,36 +52,97 @@ export function BloomCube({
   const [hoveredId, setHoveredId] = useState<CubeFaceId | null>(null);
   const [isDragging, setIsDragging] = useState(false);
 
+  const physRef = useRef({
+    mode: 'idle' as PhysicsMode,
+    yaw: initial.targetYaw - 14,
+    pitch: initial.targetPitch - 8,
+    vyaw: 0, // deg/s
+    vpitch: 0, // deg/s
+    targetYaw: initial.targetYaw,
+    targetPitch: initial.targetPitch
+  });
+
   const dragRef = useRef<{
     pointerId: number;
     startX: number;
     startY: number;
     lastX: number;
     lastY: number;
-    vx: number;
-    vy: number;
+    lastTime: number;
     moved: boolean;
   } | null>(null);
 
-  const interactedRef = useRef(false);
-  const rotRef = useRef(rot);
-  rotRef.current = rot;
-
-  // Idle slow rotation until first interaction
+  // Unified rAF physics loop: idle rotation -> inertia coasting -> damped spring snap
   useEffect(() => {
     if (!canUse3D || divingFace) return;
     let raf = 0;
     let last = performance.now();
 
     const tick = (now: number) => {
-      const dt = Math.min(0.05, (now - last) / 1000);
+      const dt = Math.min(0.032, Math.max(0.001, (now - last) / 1000));
       last = now;
-      if (!interactedRef.current && !dragRef.current && !document.hidden) {
-        const nextYaw = rotRef.current.yaw + dt * 10;
-        const nextPitch = rotRef.current.pitch;
-        setRot({ yaw: nextYaw, pitch: nextPitch });
-        setActiveId(nearestFace(nextYaw, nextPitch));
+      const p = physRef.current;
+
+      if (!document.hidden && p.mode !== 'dragging' && p.mode !== 'settled') {
+        if (p.mode === 'idle') {
+          p.yaw += dt * 11;
+          setRot({ yaw: p.yaw, pitch: p.pitch });
+          setActiveId(nearestFace(p.yaw, p.pitch));
+        } else if (p.mode === 'coasting') {
+          const friction = Math.exp(-5.4 * dt);
+          p.vyaw *= friction;
+          p.vpitch *= friction;
+          p.yaw += p.vyaw * dt;
+          p.pitch = clampPitch(p.pitch + p.vpitch * dt);
+
+          // Bounce softly off ±90 pitch bounds
+          if (p.pitch === 90 || p.pitch === -90) {
+            p.vpitch *= -0.25;
+          }
+
+          setRot({ yaw: p.yaw, pitch: p.pitch });
+          const faceId = nearestFace(p.yaw, p.pitch);
+          setActiveId(faceId);
+
+          if (Math.hypot(p.vyaw, p.vpitch) < 28) {
+            const target = getCubeFace(faceId);
+            p.targetYaw = p.yaw + shortestAngleDelta(p.yaw, target.targetYaw);
+            p.targetPitch = target.targetPitch;
+            p.mode = 'spring';
+          }
+        } else if (p.mode === 'spring') {
+          const stiffness = 210;
+          const damping = 22;
+          const dy = p.targetYaw - p.yaw;
+          const dp = p.targetPitch - p.pitch;
+
+          const ay = stiffness * dy - damping * p.vyaw;
+          const ap = stiffness * dp - damping * p.vpitch;
+
+          p.vyaw += ay * dt;
+          p.vpitch += ap * dt;
+          p.yaw += p.vyaw * dt;
+          p.pitch = clampPitch(p.pitch + p.vpitch * dt);
+
+          setRot({ yaw: p.yaw, pitch: p.pitch });
+
+          if (
+            Math.abs(dy) < 0.08 &&
+            Math.abs(dp) < 0.08 &&
+            Math.abs(p.vyaw) < 0.5 &&
+            Math.abs(p.vpitch) < 0.5
+          ) {
+            p.yaw = p.targetYaw;
+            p.pitch = p.targetPitch;
+            p.vyaw = 0;
+            p.vpitch = 0;
+            p.mode = 'settled';
+            setRot({ yaw: p.yaw, pitch: p.pitch });
+            setActiveId(nearestFace(p.yaw, p.pitch));
+          }
+        }
       }
+
       raf = requestAnimationFrame(tick);
     };
 
@@ -91,39 +154,40 @@ export function BloomCube({
   useEffect(() => {
     if (!divingFace) return;
     const face = getCubeFace(divingFace);
-    const dy = shortestAngleDelta(rotRef.current.yaw, face.targetYaw);
-    setRot({ yaw: rotRef.current.yaw + dy, pitch: face.targetPitch });
+    const p = physRef.current;
+    const dy = shortestAngleDelta(p.yaw, face.targetYaw);
+    p.yaw += dy;
+    p.pitch = face.targetPitch;
+    p.vyaw = 0;
+    p.vpitch = 0;
+    p.mode = 'settled';
+    setRot({ yaw: p.yaw, pitch: p.pitch });
     setActiveId(divingFace);
   }, [divingFace]);
 
-  const snapToNearest = useCallback((yaw: number, pitch: number) => {
-    const faceId = nearestFace(yaw, pitch);
+  const springToFace = useCallback((faceId: CubeFaceId) => {
     const target = getCubeFace(faceId);
-    const dy = shortestAngleDelta(yaw, target.targetYaw);
-    setRot({ yaw: yaw + dy, pitch: target.targetPitch });
-    setActiveId(faceId);
-  }, []);
-
-  const rotateToFace = useCallback((faceId: CubeFaceId) => {
-    interactedRef.current = true;
-    const target = getCubeFace(faceId);
-    const dy = shortestAngleDelta(rotRef.current.yaw, target.targetYaw);
-    setRot({ yaw: rotRef.current.yaw + dy, pitch: target.targetPitch });
+    const p = physRef.current;
+    p.targetYaw = p.yaw + shortestAngleDelta(p.yaw, target.targetYaw);
+    p.targetPitch = target.targetPitch;
+    p.mode = 'spring';
     setActiveId(faceId);
   }, []);
 
   const handlePointerDown = (e: PointerEvent<HTMLDivElement>) => {
     if (!canUse3D || divingFace) return;
-    interactedRef.current = true;
     e.currentTarget.setPointerCapture(e.pointerId);
+    const p = physRef.current;
+    p.mode = 'dragging';
+    p.vyaw = 0;
+    p.vpitch = 0;
     dragRef.current = {
       pointerId: e.pointerId,
       startX: e.clientX,
       startY: e.clientY,
       lastX: e.clientX,
       lastY: e.clientY,
-      vx: 0,
-      vy: 0,
+      lastTime: performance.now(),
       moved: false
     };
     setIsDragging(true);
@@ -132,31 +196,54 @@ export function BloomCube({
   const handlePointerMove = (e: PointerEvent<HTMLDivElement>) => {
     const d = dragRef.current;
     if (!d || d.pointerId !== e.pointerId) return;
+    const now = performance.now();
+    const dt = Math.max(0.004, (now - d.lastTime) / 1000);
     const dx = e.clientX - d.lastX;
     const dy = e.clientY - d.lastY;
+
     if (Math.hypot(e.clientX - d.startX, e.clientY - d.startY) > 6) {
       d.moved = true;
     }
+
+    const p = physRef.current;
+    const dYaw = dx * 0.42;
+    const dPitch = -dy * 0.42;
+
+    p.yaw += dYaw;
+    p.pitch = clampPitch(p.pitch + dPitch);
+
+    // Smooth EMA velocity in deg/s
+    const instVyaw = dYaw / dt;
+    const instVpitch = dPitch / dt;
+    p.vyaw = p.vyaw * 0.45 + Math.max(-720, Math.min(720, instVyaw)) * 0.55;
+    p.vpitch = p.vpitch * 0.45 + Math.max(-720, Math.min(720, instVpitch)) * 0.55;
+
     d.lastX = e.clientX;
     d.lastY = e.clientY;
-    d.vx = dx;
-    d.vy = dy;
+    d.lastTime = now;
 
-    const nextYaw = rotRef.current.yaw + dx * 0.45;
-    const nextPitch = clampPitch(rotRef.current.pitch - dy * 0.45);
-    setRot({ yaw: nextYaw, pitch: nextPitch });
-    setActiveId(nearestFace(nextYaw, nextPitch));
+    setRot({ yaw: p.yaw, pitch: p.pitch });
+    setActiveId(nearestFace(p.yaw, p.pitch));
   };
 
   const handlePointerUp = (e: PointerEvent<HTMLDivElement>) => {
     const d = dragRef.current;
     if (!d || d.pointerId !== e.pointerId) return;
+    const ageMs = performance.now() - d.lastTime;
     dragRef.current = null;
     setIsDragging(false);
+
+    const p = physRef.current;
+    // If pointer paused > 90ms before release, zero out residual flick velocity
+    if (ageMs > 90) {
+      p.vyaw = 0;
+      p.vpitch = 0;
+    }
+
     if (d.moved) {
-      const inertiaYaw = rotRef.current.yaw + d.vx * 2.2;
-      const inertiaPitch = clampPitch(rotRef.current.pitch - d.vy * 2.2);
-      snapToNearest(inertiaYaw, inertiaPitch);
+      p.mode = 'coasting';
+    } else {
+      p.mode = 'settled';
     }
   };
 
@@ -167,18 +254,18 @@ export function BloomCube({
     if (e.key === 'ArrowRight') {
       e.preventDefault();
       const next = sideOrder[(currentIdx + 1) % sideOrder.length] ?? 'man-matters';
-      rotateToFace(next);
+      springToFace(next);
     } else if (e.key === 'ArrowLeft') {
       e.preventDefault();
       const prev =
         sideOrder[(currentIdx - 1 + sideOrder.length) % sideOrder.length] ?? 'man-matters';
-      rotateToFace(prev);
+      springToFace(prev);
     } else if (e.key === 'ArrowUp') {
       e.preventDefault();
-      rotateToFace('bloom');
+      springToFace('bloom');
     } else if (e.key === 'ArrowDown') {
       e.preventDefault();
-      rotateToFace('how');
+      springToFace('how');
     } else if (e.key === 'Enter' || e.key === ' ') {
       e.preventDefault();
       onSelectFace(getCubeFace(activeId));
@@ -266,11 +353,7 @@ export function BloomCube({
             transform: divingFace
               ? `scale(2.6) rotateX(${rot.pitch}deg) rotateY(${rot.yaw}deg)`
               : `rotateX(${rot.pitch}deg) rotateY(${rot.yaw}deg)`,
-            transition: isDragging
-              ? 'none'
-              : divingFace
-                ? 'transform 580ms cubic-bezier(.2,.8,.2,1)'
-                : 'transform 520ms cubic-bezier(.2,.8,.2,1)',
+            transition: divingFace ? 'transform 560ms cubic-bezier(.2,.8,.2,1)' : 'none',
             ['--cube-half' as string]: 'calc(clamp(220px, 52vmin, 440px) / 2)'
           }}
         >
@@ -340,11 +423,14 @@ export function BloomCube({
         </div>
       </div>
 
-      {/* Soft green floor shadow */}
+      {/* Dynamic soft green floor shadow */}
       <div
         aria-hidden="true"
         className="mt-6 w-48 h-6 rounded-full blur-xl opacity-50 pointer-events-none"
-        style={{ background: 'radial-gradient(circle, #2fb34a, transparent 70%)' }}
+        style={{
+          background: 'radial-gradient(circle, #2fb34a, transparent 70%)',
+          transform: `translateX(${Math.max(-14, Math.min(14, rot.yaw * 0.08))}px) scaleX(${1 + Math.abs(Math.sin((rot.yaw * Math.PI) / 180)) * 0.14})`
+        }}
       />
     </div>
   );
