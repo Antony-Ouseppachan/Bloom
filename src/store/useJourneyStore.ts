@@ -1,5 +1,6 @@
 import { create } from 'zustand';
 import { createJSONStorage, persist } from 'zustand/middleware';
+import { useShallow } from 'zustand/react/shallow';
 import { getBrandById, REWARDS_CATALOG, RULES_BY_BRAND } from '@/data';
 import type { BrandConfig, Product } from '@/data/schemas';
 import { recommendPlan } from '@/domain/engine/planEngine';
@@ -366,4 +367,8 @@ export function selectActiveJourney(state: JourneyStoreState): Omit<PersistedSta
       cart: state.cart
     }
   );
+}
+
+export function useActiveJourney() {
+  return useJourneyStore(useShallow(selectActiveJourney));
 }

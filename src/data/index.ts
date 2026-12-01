@@ -20,7 +20,11 @@ import rootLabsRulesRaw from './rules/root-labs.json';
 
 import rewardsRaw from './rewards.json';
 
-export function validateWithContext<T>(schema: z.ZodType<T>, raw: unknown, fileName: string): T {
+export function validateWithContext<T>(
+  schema: z.ZodType<T, z.ZodTypeDef, unknown>,
+  raw: unknown,
+  fileName: string
+): T {
   const result = schema.safeParse(raw);
   if (!result.success) {
     const issue = result.error.issues[0];

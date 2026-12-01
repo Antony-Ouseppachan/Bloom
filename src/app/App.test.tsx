@@ -1,12 +1,14 @@
-import { render, screen } from '@testing-library/react';
+import { render, screen, waitFor } from '@testing-library/react';
 import { describe, it, expect } from 'vitest';
 import { App } from '@/app/App';
 
-describe('Phase 1 App scaffold', () => {
-  it('renders the hero headline', () => {
+describe('App', () => {
+  it('renders the hero headline on initial load', async () => {
     render(<App />);
-    expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent(
-      'Building habits that show.'
-    );
+    await waitFor(() => {
+      expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent(
+        'Building habits that show.'
+      );
+    });
   });
 });
