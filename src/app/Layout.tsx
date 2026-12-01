@@ -14,7 +14,6 @@ import {
 import { BRAND } from '@/brand/constants';
 import { Logo } from '@/brand/Logo';
 import { useActiveJourney, useJourneyStore } from '@/store/useJourneyStore';
-import { CustomCursor } from '@/ui/CustomCursor';
 import { Toast } from '@/ui/Toast';
 
 export function AppLayout() {
@@ -193,7 +192,6 @@ export function AppLayout() {
         </NavLink>
       </nav>
 
-      <CustomCursor />
       <Toast />
     </div>
   );
