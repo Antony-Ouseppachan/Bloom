@@ -50,6 +50,8 @@ export function BloomCube({
   const [rot, setRot] = useState({ yaw: initial.targetYaw - 14, pitch: initial.targetPitch - 8 });
   const [activeId, setActiveId] = useState<CubeFaceId>(initialFace);
   const [hoveredId, setHoveredId] = useState<CubeFaceId | null>(null);
+  const hoveredRef = useRef<CubeFaceId | null>(null);
+  hoveredRef.current = hoveredId;
   const [isDragging, setIsDragging] = useState(false);
 
   const physRef = useRef({
@@ -96,7 +98,7 @@ export function BloomCube({
       const p = physRef.current;
 
       if (!document.hidden && p.mode !== 'dragging' && p.mode !== 'settled') {
-        if (p.mode === 'idle') {
+        if (p.mode === 'idle' && !hoveredRef.current) {
           p.yaw += dt * 11;
           setRot({ yaw: p.yaw, pitch: p.pitch });
           setActiveId(nearestFace(p.yaw, p.pitch));
@@ -186,9 +188,11 @@ export function BloomCube({
     setActiveId(faceId);
   }, []);
 
+  const wasDraggedRef = useRef(false);
+
   const handlePointerDown = (e: PointerEvent<HTMLDivElement>) => {
     if (!canUse3D || divingFace) return;
-    e.currentTarget.setPointerCapture(e.pointerId);
+    wasDraggedRef.current = false;
     const p = physRef.current;
     p.mode = 'dragging';
     p.vyaw = 0;
@@ -213,8 +217,10 @@ export function BloomCube({
     const dx = e.clientX - d.lastX;
     const dy = e.clientY - d.lastY;
 
-    if (Math.hypot(e.clientX - d.startX, e.clientY - d.startY) > 6) {
+    if (!d.moved && Math.hypot(e.clientX - d.startX, e.clientY - d.startY) > 6) {
       d.moved = true;
+      wasDraggedRef.current = true;
+      e.currentTarget.setPointerCapture(e.pointerId);
     }
 
     const p = physRef.current;
@@ -417,7 +423,7 @@ export function BloomCube({
                 onPointerEnter={() => setHoveredId(face.id)}
                 onPointerLeave={() => setHoveredId(null)}
                 onClick={() => {
-                  if (dragRef.current?.moved) return;
+                  if (wasDraggedRef.current) return;
                   onSelectFace(face);
                 }}
                 className="absolute inset-0 rounded-[26px] p-6 flex flex-col justify-between text-left border border-white/25 text-[#edf5ef] overflow-hidden cursor-pointer"

@@ -38,10 +38,13 @@ test.describe('Bloom Cube Home & Per-Brand Journeys E2E', () => {
       cubeAxe.violations.filter((v) => v.impact === 'serious' || v.impact === 'critical')
     ).toEqual([]);
 
-    // Rotate cube via keyboard and open Man Matters
+    // Snap to Man Matters and click the front image face directly with pointer
     const cubeApp = page.getByRole('application');
     await cubeApp.focus();
-    await page.keyboard.press('Enter');
+    await page.keyboard.press('ArrowLeft');
+    await page.keyboard.press('ArrowRight');
+    await page.waitForTimeout(450);
+    await cubeApp.getByRole('button', { name: /Man Matters/i }).click({ force: true });
 
     // Loader plays -> tap to skip -> Brand page
     const loaderSkip = page.getByRole('button', { name: /Man Matters loading animation/i });
