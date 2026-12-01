@@ -127,7 +127,9 @@ test.describe('Bloom Cube Home & Per-Brand Journeys E2E', () => {
     await page.goto('/#/');
 
     // Intro crossfades in 400ms
-    await page.waitForTimeout(500);
+    await expect(page.getByRole('button', { name: /skip intro animation/i })).toHaveCount(0, {
+      timeout: 3000
+    });
     await expect(page.getByRole('button', { name: /Man Matters/i })).toBeVisible();
     await expect(page.getByRole('application')).toHaveCount(0);
 

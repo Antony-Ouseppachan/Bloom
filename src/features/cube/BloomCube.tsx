@@ -282,20 +282,34 @@ export function BloomCube({
               key={face.id}
               type="button"
               onClick={() => onSelectFace(face)}
-              className="text-left p-4 rounded-[18px] border border-white/15 bg-[#17251d]/90 text-[#eef6f0] hover:border-[var(--green-light)] transition-colors cursor-pointer min-h-[112px] flex flex-col justify-between"
+              className="relative overflow-hidden text-left p-4 rounded-[18px] border border-white/15 bg-[#17251d]/90 text-[#eef6f0] hover:border-[var(--green-light)] transition-colors cursor-pointer min-h-[112px] flex flex-col justify-between"
               style={{ borderTop: `4px solid ${face.accent}` }}
             >
-              <div>
+              {face.image && (
+                <>
+                  <img
+                    src={face.image}
+                    alt=""
+                    aria-hidden="true"
+                    className="pointer-events-none absolute inset-0 w-full h-full object-cover opacity-35"
+                  />
+                  <div
+                    aria-hidden="true"
+                    className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#0f2a1b]/95 via-[#0f2a1b]/70 to-transparent"
+                  />
+                </>
+              )}
+              <div className="relative">
                 <div className="text-base font-extrabold">{face.name}</div>
                 <div className="text-xs text-[#b0c4b6] mt-0.5">{face.descriptor}</div>
               </div>
               {face.id === 'bloom' && activeJourney.profile && (
-                <div className="text-xs font-bold text-[#6fd67f]">
+                <div className="relative text-xs font-bold text-[#6fd67f]">
                   {streakStats.doneCount} days · {streakStats.stageLabel}
                 </div>
               )}
               {face.status === 'coming-soon' && (
-                <div className="text-[11px] font-bold text-[#6fd67f]">Coming soon</div>
+                <div className="relative text-[11px] font-bold text-[#6fd67f]">Coming soon</div>
               )}
             </button>
           ))}
@@ -383,6 +397,25 @@ export function BloomCube({
                   boxShadow: 'inset 0 1px 0 rgba(255,255,255,0.22)'
                 }}
               >
+                {/* Background image for side faces + dark contrast scrim */}
+                {face.image && (
+                  <>
+                    <img
+                      src={face.image}
+                      alt=""
+                      aria-hidden="true"
+                      className="pointer-events-none absolute inset-0 w-full h-full object-cover"
+                    />
+                    <div
+                      aria-hidden="true"
+                      className="pointer-events-none absolute inset-0"
+                      style={{
+                        background: `linear-gradient(180deg, ${face.accent}66 0%, rgba(15, 42, 27, 0.86) 100%)`
+                      }}
+                    />
+                  </>
+                )}
+
                 {/* Specular sheen */}
                 <div
                   aria-hidden="true"

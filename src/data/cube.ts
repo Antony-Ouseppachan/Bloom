@@ -1,4 +1,8 @@
 import { z } from 'zod';
+import imgManMatters from '@/images/Gemini_Generated_Image_2ysrrt2ysrrt2ysr.png';
+import imgBeBodywise from '@/images/Gemini_Generated_Image_9sij3d9sij3d9sij.png';
+import imgLittleJoys from '@/images/Gemini_Generated_Image_b0brpbb0brpbb0br.png';
+import imgRootLabs from '@/images/Gemini_Generated_Image_p9i6m5p9i6m5p9i6.png';
 
 export const CubeFaceIdSchema = z.enum([
   'man-matters',
@@ -20,7 +24,8 @@ export const CubeFaceSchema = z.object({
   route: z.string().startsWith('/'),
   faceTransform: z.string().min(1),
   targetYaw: z.number(),
-  targetPitch: z.number()
+  targetPitch: z.number(),
+  image: z.string().optional()
 });
 
 export const CubeConfigSchema = z.array(CubeFaceSchema).length(6);
@@ -40,7 +45,8 @@ const RAW_CUBE_FACES: CubeFace[] = [
     route: '/man-matters',
     faceTransform: 'rotateY(0deg)',
     targetYaw: 0,
-    targetPitch: 0
+    targetPitch: 0,
+    image: imgManMatters
   },
   {
     id: 'be-bodywise',
@@ -53,7 +59,8 @@ const RAW_CUBE_FACES: CubeFace[] = [
     route: '/be-bodywise',
     faceTransform: 'rotateY(90deg)',
     targetYaw: -90,
-    targetPitch: 0
+    targetPitch: 0,
+    image: imgBeBodywise
   },
   {
     id: 'little-joys',
@@ -66,7 +73,8 @@ const RAW_CUBE_FACES: CubeFace[] = [
     route: '/little-joys',
     faceTransform: 'rotateY(180deg)',
     targetYaw: 180,
-    targetPitch: 0
+    targetPitch: 0,
+    image: imgLittleJoys
   },
   {
     id: 'root-labs',
@@ -79,7 +87,8 @@ const RAW_CUBE_FACES: CubeFace[] = [
     route: '/root-labs',
     faceTransform: 'rotateY(270deg)',
     targetYaw: 90,
-    targetPitch: 0
+    targetPitch: 0,
+    image: imgRootLabs
   },
   {
     id: 'bloom',

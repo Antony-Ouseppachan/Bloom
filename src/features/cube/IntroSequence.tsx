@@ -55,7 +55,7 @@ export function IntroSequence({ isRepeat, onComplete }: IntroSequenceProps) {
     <div
       role="button"
       tabIndex={0}
-      aria-label="Intro animation. Tap or press Space or Escape to skip."
+      aria-label="Tap or press Space to skip intro animation"
       onClick={onComplete}
       onKeyDown={(e) => {
         if (e.key === 'Enter' || e.key === ' ') {
