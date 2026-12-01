@@ -188,7 +188,7 @@ export function BrandStartPage({ brandId }: { brandId: JourneyBrandId }) {
 
                 <div className="relative rounded-[24px] border border-[var(--border)] bg-[var(--card-muted)]/60 min-h-[268px] flex flex-col items-center justify-center p-4 overflow-hidden">
                   <AnimatePresence mode="wait">
-                    <FullAvatar3D key={genderDraft} variant={genderDraft} />
+                    <FullAvatar3D key={genderDraft} variant={genderDraft} kid={isKids} />
                   </AnimatePresence>
                 </div>
               </div>
