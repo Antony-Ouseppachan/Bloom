@@ -116,7 +116,8 @@ test.describe('Bloom Cube Home & Per-Brand Journeys E2E', () => {
     ).toBeVisible();
 
     // Complete interactive onboarding (Gender -> Age 18+ -> Name -> Track)
-    await page.getByRole('button', { name: /Woman/i }).click();
+    await page.getByRole('radio', { name: /Woman/i }).click();
+    await page.getByRole('button', { name: /Continue/i }).click();
     await page.getByRole('button', { name: /Continue/i }).click();
     await page.getByLabel(/How do I call you\?/i).fill('Maya');
     await page.getByRole('button', { name: /Continue/i }).click();

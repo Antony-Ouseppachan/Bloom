@@ -234,3 +234,254 @@ export function Avatar3D({ variant, selected = false, size = 92 }: Avatar3DProps
     </motion.div>
   );
 }
+
+const FULL_OUTFITS: Record<
+  BwGender,
+  {
+    aura: string;
+    topLight: string;
+    topDark: string;
+    pantsLight: string;
+    pantsDark: string;
+    shoe: string;
+  }
+> = {
+  female: {
+    aura: 'rgba(25, 135, 84, 0.20)',
+    topLight: '#34a86e',
+    topDark: '#17663f',
+    pantsLight: '#283630',
+    pantsDark: '#161f1b',
+    shoe: '#f4f7f5'
+  },
+  male: {
+    aura: 'rgba(33, 87, 148, 0.20)',
+    topLight: '#2f6db3',
+    topDark: '#18406e',
+    pantsLight: '#262f3b',
+    pantsDark: '#151b23',
+    shoe: '#eef3f7'
+  },
+  'non-binary': {
+    aura: 'rgba(139, 92, 246, 0.18)',
+    topLight: '#6b8f7b',
+    topDark: '#3c5949',
+    pantsLight: '#2f293a',
+    pantsDark: '#1b1722',
+    shoe: '#f3f1f8'
+  }
+};
+
+export function FullAvatar3D({ variant }: { variant: BwGender }) {
+  const reduced = useReducedMotion();
+  const p = PALETTES[variant];
+  const o = FULL_OUTFITS[variant];
+  const uid = `full3d-${variant}`;
+
+  return (
+    <motion.div
+      className="relative flex items-center justify-center select-none"
+      style={{ width: 180, height: 240, perspective: 700 }}
+      initial={reduced ? undefined : { opacity: 0, scale: 0.9, rotateY: -18 }}
+      animate={reduced ? undefined : { opacity: 1, scale: 1, rotateY: 0 }}
+      exit={reduced ? undefined : { opacity: 0, scale: 0.9, rotateY: 18 }}
+      transition={{ type: 'spring', stiffness: 260, damping: 22 }}
+    >
+      {/* Ambient 3D Stage Glow */}
+      <div
+        className="absolute inset-4 rounded-full blur-2xl pointer-events-none"
+        style={{ background: o.aura }}
+        aria-hidden="true"
+      />
+
+      <motion.svg
+        width="180"
+        height="240"
+        viewBox="0 0 200 270"
+        fill="none"
+        aria-hidden="true"
+        className="relative overflow-visible drop-shadow-[0_18px_24px_rgba(12,30,22,0.18)]"
+        animate={reduced ? undefined : { y: [0, -6, 0] }}
+        transition={{ duration: 3.4, repeat: Infinity, ease: 'easeInOut' }}
+      >
+        <defs>
+          <radialGradient id={`${uid}-skin`} cx="38%" cy="30%" r="70%">
+            <stop offset="0%" stopColor={p.skinLight} />
+            <stop offset="100%" stopColor={p.skinDark} />
+          </radialGradient>
+          <linearGradient id={`${uid}-hair`} x1="20%" y1="10%" x2="80%" y2="90%">
+            <stop offset="0%" stopColor={p.hairLight} />
+            <stop offset="100%" stopColor={p.hairDark} />
+          </linearGradient>
+          <linearGradient id={`${uid}-top`} x1="25%" y1="0%" x2="75%" y2="100%">
+            <stop offset="0%" stopColor={o.topLight} />
+            <stop offset="100%" stopColor={o.topDark} />
+          </linearGradient>
+          <linearGradient id={`${uid}-pants`} x1="30%" y1="0%" x2="70%" y2="100%">
+            <stop offset="0%" stopColor={o.pantsLight} />
+            <stop offset="100%" stopColor={o.pantsDark} />
+          </linearGradient>
+        </defs>
+
+        {/* Ground Pedestal Shadow */}
+        <motion.ellipse
+          cx="100"
+          cy="252"
+          rx="44"
+          ry="8"
+          fill="currentColor"
+          className="text-black/15 dark:text-black/40"
+          animate={reduced ? undefined : { scaleX: [1, 0.88, 1], opacity: [0.9, 0.65, 0.9] }}
+          transition={{ duration: 3.4, repeat: Infinity, ease: 'easeInOut' }}
+          style={{ transformOrigin: '100px 252px' }}
+        />
+
+        {/* Back Hair */}
+        {variant === 'female' && (
+          <path
+            d="M68 50 C62 84, 65 112, 74 120 L126 120 C135 112, 138 84, 132 50 C128 24, 72 24, 68 50 Z"
+            fill={`url(#${uid}-hair)`}
+          />
+        )}
+        {variant === 'non-binary' && (
+          <path
+            d="M68 48 C65 76, 68 94, 78 100 L122 100 C132 94, 135 76, 132 48 C128 24, 72 24, 68 48 Z"
+            fill={`url(#${uid}-hair)`}
+          />
+        )}
+
+        {/* Legs / Trousers */}
+        <path
+          d="M78 164 L74 232 C74 236, 79 239, 85 239 C91 239, 95 236, 95 232 L98 182 L102 182 L105 232 C105 236, 109 239, 115 239 C121 239, 126 236, 126 232 L122 164 Z"
+          fill={`url(#${uid}-pants)`}
+        />
+
+        {/* Sneakers */}
+        <rect x="70" y="232" width="26" height="12" rx="6" fill={o.shoe} />
+        <rect x="104" y="232" width="26" height="12" rx="6" fill={o.shoe} />
+
+        {/* Left Arm (gentle sway) */}
+        <motion.g
+          animate={reduced ? undefined : { rotate: [2, -4, 2] }}
+          transition={{ duration: 3.2, repeat: Infinity, ease: 'easeInOut' }}
+          style={{ transformOrigin: '72px 104px' }}
+        >
+          <path
+            d="M72 102 C60 116, 56 138, 60 156 C62 162, 70 162, 72 155 C72 140, 74 124, 78 112 Z"
+            fill={`url(#${uid}-top)`}
+          />
+          <circle cx="65" cy="160" r="6.5" fill={`url(#${uid}-skin)`} />
+        </motion.g>
+
+        {/* Right Arm (friendly wave motion) */}
+        <motion.g
+          animate={reduced ? undefined : { rotate: [-4, 10, -4] }}
+          transition={{ duration: 2.6, repeat: Infinity, ease: 'easeInOut' }}
+          style={{ transformOrigin: '128px 104px' }}
+        >
+          <path
+            d="M128 102 C140 116, 144 138, 140 156 C138 162, 130 162, 128 155 C128 140, 126 124, 122 112 Z"
+            fill={`url(#${uid}-top)`}
+          />
+          <circle cx="135" cy="160" r="6.5" fill={`url(#${uid}-skin)`} />
+        </motion.g>
+
+        {/* Torso / Top */}
+        <path
+          d={
+            variant === 'female'
+              ? 'M73 100 C73 92, 86 88, 100 88 C114 88, 127 92, 127 100 L122 166 C115 170, 85 170, 78 166 Z'
+              : 'M70 100 C70 91, 84 88, 100 88 C116 88, 130 91, 130 100 L124 166 C116 170, 84 170, 76 166 Z'
+          }
+          fill={`url(#${uid}-top)`}
+        />
+        {/* 3D Specular Highlight on Torso */}
+        <ellipse
+          cx="90"
+          cy="118"
+          rx="10"
+          ry="18"
+          transform="rotate(-12 90 118)"
+          fill="white"
+          fillOpacity="0.14"
+        />
+
+        {/* Neck */}
+        <rect x="92" y="74" width="16" height="18" rx="8" fill={p.skinDark} />
+
+        {/* Head */}
+        <motion.g
+          animate={reduced ? undefined : { rotate: [-1.5, 1.5, -1.5] }}
+          transition={{ duration: 4, repeat: Infinity, ease: 'easeInOut' }}
+          style={{ transformOrigin: '100px 64px' }}
+        >
+          {/* Ears */}
+          <circle cx="74" cy="56" r="6" fill={p.skinDark} />
+          <circle cx="126" cy="56" r="6" fill={p.skinDark} />
+
+          {/* Face Sphere */}
+          <ellipse cx="100" cy="54" rx="25" ry="27" fill={`url(#${uid}-skin)`} />
+          <ellipse
+            cx="91"
+            cy="40"
+            rx="9"
+            ry="4.5"
+            transform="rotate(-15 91 40)"
+            fill="white"
+            fillOpacity="0.3"
+          />
+
+          {/* Cheeks */}
+          <circle cx="84" cy="60" r="4.5" fill={p.cheek} fillOpacity="0.35" />
+          <circle cx="116" cy="60" r="4.5" fill={p.cheek} fillOpacity="0.35" />
+
+          {/* Blinking Eyes */}
+          <motion.g
+            animate={reduced ? undefined : { scaleY: [1, 1, 0.1, 1, 1] }}
+            transition={{
+              duration: 4.2,
+              repeat: Infinity,
+              times: [0, 0.88, 0.92, 0.96, 1],
+              ease: 'easeInOut'
+            }}
+            style={{ transformOrigin: '100px 53px' }}
+          >
+            <circle cx="90" cy="53" r="3" fill="#1b221e" />
+            <circle cx="89" cy="52" r="1" fill="white" />
+            <circle cx="110" cy="53" r="3" fill="#1b221e" />
+            <circle cx="109" cy="52" r="1" fill="white" />
+          </motion.g>
+
+          {/* Smile */}
+          <path
+            d="M93 64 Q100 70 107 64"
+            stroke="#7c4a38"
+            strokeWidth="2.4"
+            strokeLinecap="round"
+            fill="none"
+          />
+
+          {/* Front Hair */}
+          {variant === 'female' && (
+            <path
+              d="M73 46 C74 28, 87 22, 102 23 C117 24, 127 33, 127 48 C120 37, 108 34, 96 36 C86 38, 79 42, 73 46 Z"
+              fill={`url(#${uid}-hair)`}
+            />
+          )}
+          {variant === 'male' && (
+            <path
+              d="M73 45 C73 28, 85 20, 100 20 C116 20, 127 29, 127 45 C121 36, 111 33, 98 34 C87 35, 79 38, 73 45 Z"
+              fill={`url(#${uid}-hair)`}
+            />
+          )}
+          {variant === 'non-binary' && (
+            <path
+              d="M73 48 C73 29, 86 21, 101 22 C117 22, 127 32, 127 47 C119 35, 103 37, 90 35 C81 34, 76 40, 73 48 Z"
+              fill={`url(#${uid}-hair)`}
+            />
+          )}
+        </motion.g>
+      </motion.svg>
+    </motion.div>
+  );
+}

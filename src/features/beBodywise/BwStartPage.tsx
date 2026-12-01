@@ -4,14 +4,14 @@ import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
 import { ArrowLeft, ArrowRight, Minus, Plus } from 'lucide-react';
 import { useBeBodywiseStore, type BwGender } from '@/store/useBeBodywiseStore';
 import { Button, Card, Chip, Notice } from '@/ui';
-import { Avatar3D } from './Avatar3D';
+import { Avatar3D, FullAvatar3D } from './Avatar3D';
 
 type StartStep = 'gender' | 'age' | 'name' | 'track';
 
-const GENDER_OPTIONS: { id: BwGender; label: string }[] = [
-  { id: 'female', label: 'Woman' },
-  { id: 'male', label: 'Man' },
-  { id: 'non-binary', label: 'Non-binary' }
+const GENDER_OPTIONS: { id: BwGender; label: string; hint: string }[] = [
+  { id: 'female', label: 'Woman', hint: 'Hormonal & barrier focus' },
+  { id: 'male', label: 'Man', hint: 'Scalp & oil balance focus' },
+  { id: 'non-binary', label: 'Non-binary', hint: 'Balanced skin & hair care' }
 ];
 
 const AGE_PRESETS: { label: string; value: number }[] = [
@@ -39,6 +39,7 @@ export function BwStartPage() {
   const [step, setStep] = useState<StartStep>(() =>
     isAdult === true && gender ? 'track' : 'gender'
   );
+  const [genderDraft, setGenderDraft] = useState<BwGender>(gender ?? 'female');
   const [ageDraft, setAgeDraft] = useState<number>(storedAge ?? 24);
   const [nameDraft, setNameDraft] = useState<string>(storedName);
 
@@ -75,8 +76,8 @@ export function BwStartPage() {
 
   const stepIndex = ['gender', 'age', 'name', 'track'].indexOf(step);
 
-  const handleSelectGender = (choice: BwGender) => {
-    setGender(choice);
+  const handleConfirmGender = () => {
+    setGender(genderDraft);
     setStep('age');
   };
 
@@ -124,36 +125,72 @@ export function BwStartPage() {
             animate={{ opacity: 1, y: 0 }}
             exit={reduced ? undefined : { opacity: 0, y: -12 }}
             transition={{ duration: 0.22 }}
-            className="space-y-4"
           >
-            <div className="space-y-1">
-              <h2 className="text-xl font-bold m-0">Who are we building this for?</h2>
-              <p className="text-sm text-[var(--ink-muted)] m-0">
-                Tap an avatar to personalise your plan.
-              </p>
-            </div>
+            <Card className="p-5 sm:p-7 overflow-hidden">
+              <div className="grid grid-cols-1 sm:grid-cols-[1.05fr_0.95fr] gap-6 items-center">
+                {/* Left: Vertical option selection */}
+                <div className="space-y-5">
+                  <div className="space-y-1">
+                    <h2 className="text-xl font-bold m-0">Who are we building this for?</h2>
+                    <p className="text-sm text-[var(--ink-muted)] m-0">
+                      Select an option to preview your avatar.
+                    </p>
+                  </div>
 
-            <div className="grid grid-cols-1 sm:grid-cols-3 gap-3.5">
-              {GENDER_OPTIONS.map((opt) => {
-                const selected = gender === opt.id;
-                return (
-                  <button
-                    key={opt.id}
-                    type="button"
-                    onClick={() => handleSelectGender(opt.id)}
-                    aria-pressed={selected}
-                    className={`group rounded-[24px] p-5 border-[1.5px] flex flex-col items-center gap-3 text-center transition-all cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--green-btn)] ${
-                      selected
-                        ? 'border-[var(--green-btn)] bg-[var(--green-soft)]/50 shadow-[var(--shadow-lifted)]'
-                        : 'border-[var(--border)] bg-[var(--card)] hover:border-[var(--green-btn)]/60 shadow-[var(--shadow)]'
-                    }`}
-                  >
-                    <Avatar3D variant={opt.id} selected={selected} size={96} />
-                    <span className="font-bold text-sm text-[var(--ink)]">{opt.label}</span>
-                  </button>
-                );
-              })}
-            </div>
+                  <div role="radiogroup" aria-label="Gender" className="flex flex-col gap-2.5">
+                    {GENDER_OPTIONS.map((opt) => {
+                      const active = genderDraft === opt.id;
+                      return (
+                        <button
+                          key={opt.id}
+                          type="button"
+                          role="radio"
+                          aria-checked={active}
+                          onClick={() => setGenderDraft(opt.id)}
+                          className={`relative w-full text-left px-4 py-3.5 rounded-[18px] border-[1.5px] transition-colors cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--green-btn)] ${
+                            active
+                              ? 'border-[var(--green-btn)] bg-[var(--green-soft)]/55 text-[var(--ink)]'
+                              : 'border-[var(--border)] bg-[var(--card-muted)]/60 text-[var(--ink-muted)] hover:text-[var(--ink)] hover:border-[var(--green-btn)]/50'
+                          }`}
+                        >
+                          <div className="flex items-center justify-between gap-3">
+                            <div>
+                              <span className="block font-bold text-sm text-[var(--ink)]">
+                                {opt.label}
+                              </span>
+                              <span className="block text-xs text-[var(--ink-muted)]">
+                                {opt.hint}
+                              </span>
+                            </div>
+                            <span
+                              className={`w-4 h-4 rounded-full border-2 flex items-center justify-center shrink-0 transition-colors ${
+                                active
+                                  ? 'border-[var(--green-btn)] bg-[var(--green-btn)]'
+                                  : 'border-[var(--border)]'
+                              }`}
+                            >
+                              {active && <span className="w-1.5 h-1.5 rounded-full bg-white" />}
+                            </span>
+                          </div>
+                        </button>
+                      );
+                    })}
+                  </div>
+
+                  <Button type="button" fullWidth onClick={handleConfirmGender}>
+                    Continue
+                    <ArrowRight className="w-4 h-4 ml-1" aria-hidden="true" />
+                  </Button>
+                </div>
+
+                {/* Right: Single stage frame with live morphing full-body 3D avatar */}
+                <div className="relative rounded-[24px] border border-[var(--border)] bg-[var(--card-muted)]/60 min-h-[268px] flex flex-col items-center justify-center p-4 overflow-hidden">
+                  <AnimatePresence mode="wait">
+                    <FullAvatar3D key={genderDraft} variant={genderDraft} />
+                  </AnimatePresence>
+                </div>
+              </div>
+            </Card>
           </motion.section>
         )}
 
