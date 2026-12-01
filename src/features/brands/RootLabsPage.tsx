@@ -17,7 +17,10 @@ export function RootLabsPage() {
         <h1 className="text-3xl sm:text-5xl font-extrabold tracking-tight m-0">Root Labs</h1>
         <p className="text-base text-[#b9d1c3] m-0">This journey is growing. Check back soon.</p>
       </div>
-      <div>
+      <div className="flex flex-wrap gap-3">
+        <Link to="/root-labs/start">
+          <Button type="button">Start Root Labs journey →</Button>
+        </Link>
         <Link to="/">
           <Button type="button" variant="secondary">
             Back to the cube

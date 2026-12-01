@@ -1,13 +1,44 @@
 import { lazy, Suspense } from 'react';
 import { createHashRouter, Navigate } from 'react-router-dom';
+import type { JourneyBrandId } from '@/data/brands/brandConfigs';
 import { BrandLoaderGate } from '@/features/loaders/BrandLoaderGate';
 import { AppLayout } from './Layout';
 
 const CubeHomePage = lazy(() =>
   import('@/features/cube/CubeHomePage').then((m) => ({ default: m.CubeHomePage }))
 );
-const ManMattersPage = lazy(() =>
-  import('@/features/brands/ManMattersPage').then((m) => ({ default: m.ManMattersPage }))
+const BrandLayout = lazy(() =>
+  import('@/features/brandJourney/BrandLayout').then((m) => ({ default: m.BrandLayout }))
+);
+const BrandStartPage = lazy(() =>
+  import('@/features/brandJourney/BrandStartPage').then((m) => ({ default: m.BrandStartPage }))
+);
+const BrandQuizPage = lazy(() =>
+  import('@/features/brandJourney/BrandQuizPage').then((m) => ({ default: m.BrandQuizPage }))
+);
+const BrandBaselinePage = lazy(() =>
+  import('@/features/brandJourney/BrandBaselinePage').then((m) => ({
+    default: m.BrandBaselinePage
+  }))
+);
+const BrandSpecialistPage = lazy(() =>
+  import('@/features/brandJourney/BrandSpecialistPage').then((m) => ({
+    default: m.BrandSpecialistPage
+  }))
+);
+const BrandPlanPage = lazy(() =>
+  import('@/features/brandJourney/BrandPlanPage').then((m) => ({ default: m.BrandPlanPage }))
+);
+const BrandShelfPage = lazy(() =>
+  import('@/features/brandJourney/BrandShelfPage').then((m) => ({ default: m.BrandShelfPage }))
+);
+const BrandTodayPage = lazy(() =>
+  import('@/features/brandJourney/BrandTodayPage').then((m) => ({ default: m.BrandTodayPage }))
+);
+const BrandProgressPage = lazy(() =>
+  import('@/features/brandJourney/BrandProgressPage').then((m) => ({
+    default: m.BrandProgressPage
+  }))
 );
 const BeBodywiseLayout = lazy(() =>
   import('@/features/beBodywise/BeBodywiseLayout').then((m) => ({ default: m.BeBodywiseLayout }))
@@ -39,12 +70,23 @@ const BwProgressPage = lazy(() =>
 const BwLearnPage = lazy(() =>
   import('@/features/beBodywise/BwLearnPage').then((m) => ({ default: m.BwLearnPage }))
 );
-const LittleJoysPage = lazy(() =>
-  import('@/features/brands/LittleJoysPage').then((m) => ({ default: m.LittleJoysPage }))
-);
 const RootLabsPage = lazy(() =>
   import('@/features/brands/RootLabsPage').then((m) => ({ default: m.RootLabsPage }))
 );
+
+function brandJourneyChildren(brandId: JourneyBrandId, rootElement?: React.ReactNode) {
+  return [
+    { index: true, element: rootElement ?? <BrandStartPage brandId={brandId} /> },
+    { path: 'start', element: <BrandStartPage brandId={brandId} /> },
+    { path: 'quiz', element: <BrandQuizPage brandId={brandId} /> },
+    { path: 'baseline', element: <BrandBaselinePage brandId={brandId} /> },
+    { path: 'specialist', element: <BrandSpecialistPage brandId={brandId} /> },
+    { path: 'plan', element: <BrandPlanPage brandId={brandId} /> },
+    { path: 'shelf', element: <BrandShelfPage brandId={brandId} /> },
+    { path: 'today', element: <BrandTodayPage brandId={brandId} /> },
+    { path: 'progress', element: <BrandProgressPage brandId={brandId} /> }
+  ];
+}
 const HowItWorksPage = lazy(() =>
   import('@/features/brands/HowItWorksPage').then((m) => ({ default: m.HowItWorksPage }))
 );
@@ -96,10 +138,11 @@ export const router = createHashRouter([
         element: (
           <PageLoader>
             <BrandLoaderGate loaderId="man-matters">
-              <ManMattersPage />
+              <BrandLayout brandId="man-matters" />
             </BrandLoaderGate>
           </PageLoader>
-        )
+        ),
+        children: brandJourneyChildren('man-matters')
       },
       {
         path: 'be-bodywise',
@@ -128,20 +171,22 @@ export const router = createHashRouter([
         element: (
           <PageLoader>
             <BrandLoaderGate loaderId="little-joys">
-              <LittleJoysPage />
+              <BrandLayout brandId="little-joys" />
             </BrandLoaderGate>
           </PageLoader>
-        )
+        ),
+        children: brandJourneyChildren('little-joys')
       },
       {
         path: 'root-labs',
         element: (
           <PageLoader>
             <BrandLoaderGate loaderId="root-labs">
-              <RootLabsPage />
+              <BrandLayout brandId="root-labs" />
             </BrandLoaderGate>
           </PageLoader>
-        )
+        ),
+        children: brandJourneyChildren('root-labs', <RootLabsPage />)
       },
       {
         path: 'bloom',

@@ -3,9 +3,11 @@ import { NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom';
 import { ArrowLeftRight, BookOpen, Moon, Sun, Trash2, X } from 'lucide-react';
 import { BRAND } from '@/brand/constants';
 import { Logo } from '@/brand/Logo';
+import type { JourneyBrandId } from '@/data/brands/brandConfigs';
 import type { CubeFace, CubeFaceId } from '@/data/cube';
 import { computeStreak } from '@/domain/streak/streakEngine';
 import { useBeBodywiseStore } from '@/store/useBeBodywiseStore';
+import { useBrandStore } from '@/store/useBrandStore';
 import { useActiveJourney, useJourneyStore } from '@/store/useJourneyStore';
 import { Button } from '@/ui/Button';
 import { Card } from '@/ui/Card';
@@ -17,6 +19,9 @@ const BloomCube = lazy(() =>
 );
 const MythFactModal = lazy(() =>
   import('@/features/beBodywise/MythFactModal').then((m) => ({ default: m.MythFactModal }))
+);
+const BrandMythModal = lazy(() =>
+  import('@/features/brandJourney/BrandMythModal').then((m) => ({ default: m.BrandMythModal }))
 );
 
 const BRAND_ROUTES_KEY = 'bloom-brand-routes-v1';
@@ -71,9 +76,22 @@ export function AppLayout() {
     Boolean(s.profile || s.gender || s.age !== null || s.isAdult !== null)
   );
   const resetBeBodywise = useBeBodywiseStore((s) => s.resetBeBodywise);
+  const brandSlices = useBrandStore((s) => s.brands);
+  const resetBrand = useBrandStore((s) => s.resetBrand);
 
   const currentBrand = SWITCH_BRANDS.find((b) => pathname.startsWith(b.basePath)) ?? null;
   const isBeBodywise = currentBrand?.id === 'be-bodywise';
+  const otherBrandId =
+    currentBrand && currentBrand.id !== 'be-bodywise' ? (currentBrand.id as JourneyBrandId) : null;
+  const otherHasProfile = otherBrandId
+    ? Boolean(
+        brandSlices[otherBrandId].profile ||
+        brandSlices[otherBrandId].gender ||
+        brandSlices[otherBrandId].age !== null ||
+        brandSlices[otherBrandId].isAdult !== null
+      )
+    : false;
+  const currentHasProfile = isBeBodywise ? bwHasProfile : otherHasProfile;
 
   useEffect(() => {
     document.documentElement.setAttribute('data-theme', theme);
@@ -117,9 +135,17 @@ export function AppLayout() {
   }, [deleteConfirmOpen]);
 
   const handleConfirmDelete = async () => {
-    await resetBeBodywise();
-    setDeleteConfirmOpen(false);
-    navigate('/be-bodywise/start');
+    if (isBeBodywise) {
+      await resetBeBodywise();
+      setDeleteConfirmOpen(false);
+      navigate('/be-bodywise/start');
+      return;
+    }
+    if (otherBrandId) {
+      await resetBrand(otherBrandId);
+      setDeleteConfirmOpen(false);
+      navigate(`${currentBrand!.basePath}/start`);
+    }
   };
 
   const handleSelectCubeFace = (face: CubeFace) => {
@@ -160,7 +186,7 @@ export function AppLayout() {
           </div>
 
           <div className="flex items-center gap-2">
-            {isBeBodywise && (
+            {currentBrand && (
               <>
                 <button
                   type="button"
@@ -171,7 +197,7 @@ export function AppLayout() {
                   <BookOpen className="w-3.5 h-3.5" aria-hidden="true" />
                   <span className="hidden sm:inline">Myth or fact</span>
                 </button>
-                {bwHasProfile && (
+                {currentHasProfile && (
                   <button
                     type="button"
                     aria-label="Delete profile"
@@ -184,7 +210,7 @@ export function AppLayout() {
                 )}
               </>
             )}
-            {active.profile && !isBeBodywise && (
+            {active.profile && !currentBrand && (
               <NavLink to="/bloom">
                 <Chip tone="green">
                   🌸 {stats.doneCount}d · {active.seeds.balance} {BRAND.currency.plural}
@@ -309,7 +335,15 @@ export function AppLayout() {
 
       {mythModalOpen && (
         <Suspense fallback={null}>
-          <MythFactModal open={mythModalOpen} onClose={() => setMythModalOpen(false)} />
+          {isBeBodywise ? (
+            <MythFactModal open={mythModalOpen} onClose={() => setMythModalOpen(false)} />
+          ) : otherBrandId ? (
+            <BrandMythModal
+              brandId={otherBrandId}
+              open={mythModalOpen}
+              onClose={() => setMythModalOpen(false)}
+            />
+          ) : null}
         </Suspense>
       )}
 

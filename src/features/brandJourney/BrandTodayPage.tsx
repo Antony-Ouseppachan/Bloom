@@ -1,0 +1,185 @@
+import { useState } from 'react';
+import { Link, useNavigate } from 'react-router-dom';
+import { Camera, Check } from 'lucide-react';
+import { BRAND } from '@/brand/constants';
+import { BRAND_JOURNEY_CONFIGS, type JourneyBrandId } from '@/data/brands/brandConfigs';
+import { computeStreak } from '@/domain/streak/streakEngine';
+import { todayLocalISO } from '@/lib/date';
+import { getMythLevelAndBadges } from '@/store/useBeBodywiseStore';
+import { useBrandStore } from '@/store/useBrandStore';
+import { AnimatedNumber, Button, Card, Chip, Notice, PetalBurst, PlantIllustration } from '@/ui';
+
+export function BrandTodayPage({ brandId }: { brandId: JourneyBrandId }) {
+  const cfg = BRAND_JOURNEY_CONFIGS[brandId];
+  const navigate = useNavigate();
+  const slice = useBrandStore((s) => s.brands[brandId]);
+  const toggleTodayStep = useBrandStore((s) => s.toggleTodayStep);
+  const logRestDay = useBrandStore((s) => s.logRestDay);
+
+  const [burstKey, setBurstKey] = useState(0);
+  const stats = computeStreak(slice.startDate, slice.log);
+  const today = todayLocalISO();
+  const activeStepIds = slice.completedStepsDate === today ? slice.completedStepIds : [];
+  const currentWeek = Math.floor(stats.totalDaysSinceStart / 7);
+  const weeklyCount = slice.checkups.filter((c) => c.kind !== 'snap').length;
+  const weeklyDue = weeklyCount <= currentWeek;
+  const dailyDoneCount = slice.mythDailyDate === today ? slice.mythDailyAnsweredIds.length : 0;
+  const { level: mythLevel, badges: mythBadges } = getMythLevelAndBadges(
+    slice.mythPoints,
+    slice.mythCorrectCount,
+    dailyDoneCount
+  );
+
+  if (!slice.plan || slice.plan.safetyGate.blocked) {
+    return (
+      <Card className="max-w-[600px] mx-auto text-center space-y-3">
+        <h1 className="text-2xl font-extrabold m-0">Start your {cfg.name} routine</h1>
+        <Link to={`${cfg.basePath}/start`} className="inline-block">
+          <Button type="button">Begin onboarding</Button>
+        </Link>
+      </Card>
+    );
+  }
+
+  const totalSteps = slice.plan.items.length;
+  const tickedCount = stats.doneToday
+    ? totalSteps
+    : slice.plan.items.filter((item) => activeStepIds.includes(item.product.id)).length;
+
+  return (
+    <div className="space-y-4">
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <h1 className="text-3xl font-extrabold m-0">Today’s routine</h1>
+        <div className="flex flex-wrap items-center gap-2">
+          {slice.mythPoints > 0 && (
+            <Chip className="text-xs px-3 py-1.5">
+              Lv {mythLevel.num} · {mythLevel.title} · {slice.mythPoints} pts
+              {mythBadges.length > 0 ? ` · ${mythBadges.length} badge(s)` : ''}
+            </Chip>
+          )}
+          <Chip tone="green" className="text-base px-4 py-2">
+            🌸 <AnimatedNumber value={slice.petals} /> {BRAND.currency.plural}
+          </Chip>
+        </div>
+      </div>
+
+      {weeklyDue && (
+        <Notice tone="warn">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <span>
+              <strong>Week {currentWeek} photo check-in is due</strong> (mandatory weekly check-in).
+            </span>
+            <Button
+              type="button"
+              variant="secondary"
+              onClick={() => navigate(`${cfg.basePath}/progress`)}
+            >
+              Log weekly photo
+            </Button>
+          </div>
+        </Notice>
+      )}
+
+      {stats.paused && (
+        <Notice tone="warn">
+          <strong>{BRAND.pausedMessage}</strong> Missed days only pause your bloom — never reset.
+        </Notice>
+      )}
+
+      <div className="grid gap-4 md:grid-cols-2">
+        <Card className="text-center flex flex-col items-center relative">
+          <PetalBurst triggerKey={burstKey} />
+          <PlantIllustration stage={stats.stage} paused={stats.paused} size={168} />
+          <h2 className="text-xl font-extrabold mt-2 mb-1">{stats.stageLabel} stage</h2>
+          <p className="text-sm text-[var(--ink-muted)] mb-4">
+            {stats.doneCount} days completed · {stats.consistencyPct}% consistency
+          </p>
+          <div className="w-full space-y-2.5">
+            <Button type="button" fullWidth disabled>
+              {stats.doneToday
+                ? '✓ Done for today'
+                : `Tick all steps to complete (${tickedCount}/${totalSteps})`}
+            </Button>
+            <Button
+              type="button"
+              variant="secondary"
+              fullWidth
+              disabled={stats.doneToday || stats.restUsedThisWeek}
+              onClick={() => logRestDay(brandId)}
+            >
+              {stats.restUsedThisWeek
+                ? 'Free rest day used this week'
+                : 'Take 1 free rest day this week'}
+            </Button>
+            <Button
+              type="button"
+              variant="secondary"
+              fullWidth
+              onClick={() => navigate(`${cfg.basePath}/progress`)}
+            >
+              <Camera className="w-4 h-4 mr-1.5" aria-hidden="true" />
+              {weeklyDue ? `Log Week ${currentWeek} photo` : 'Snap a photo anytime'}
+            </Button>
+          </div>
+        </Card>
+
+        <Card className="space-y-3">
+          <div className="flex items-center justify-between gap-2">
+            <h2 className="text-lg font-extrabold m-0">Your steps today</h2>
+            <span className="text-xs font-bold text-[var(--ink-muted)]">
+              {tickedCount}/{totalSteps} ticked
+            </span>
+          </div>
+          <div className="space-y-2">
+            {slice.plan.items.map((item) => {
+              const checked = stats.doneToday || activeStepIds.includes(item.product.id);
+              return (
+                <button
+                  key={item.product.id}
+                  type="button"
+                  role="checkbox"
+                  aria-checked={checked}
+                  disabled={stats.doneToday}
+                  onClick={() => {
+                    const completedNow = toggleTodayStep(brandId, item.product.id);
+                    if (completedNow) setBurstKey((k) => k + 1);
+                  }}
+                  className={`w-full text-left p-3 rounded-[16px] border-[1.5px] flex items-center justify-between gap-3 transition-colors ${
+                    stats.doneToday ? 'cursor-default' : 'cursor-pointer'
+                  } ${
+                    checked
+                      ? 'border-[var(--green-btn)] bg-[var(--green-soft)]/55'
+                      : 'border-[var(--border)] bg-[var(--card-muted)] hover:border-[var(--green-btn)]/60'
+                  }`}
+                >
+                  <div className="flex items-center gap-3 min-w-0">
+                    <span
+                      className={`w-6 h-6 rounded-full border-2 flex items-center justify-center shrink-0 transition-colors ${
+                        checked
+                          ? 'border-[var(--green-btn)] bg-[var(--green-btn)] text-white'
+                          : 'border-[var(--border)] bg-[var(--card)]'
+                      }`}
+                    >
+                      {checked && <Check className="w-3.5 h-3.5" aria-hidden="true" />}
+                    </span>
+                    <div className="min-w-0">
+                      <div
+                        className={`font-bold text-sm truncate ${
+                          checked ? 'line-through text-[var(--ink-muted)]' : 'text-[var(--ink)]'
+                        }`}
+                      >
+                        {item.product.name}
+                      </div>
+                      <div className="text-xs text-[var(--ink-muted)]">{item.schedule}</div>
+                    </div>
+                  </div>
+                  <Chip tone="green">{item.product.when}</Chip>
+                </button>
+              );
+            })}
+          </div>
+        </Card>
+      </div>
+    </div>
+  );
+}
