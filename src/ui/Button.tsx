@@ -13,7 +13,7 @@ export function Button({
   ...rest
 }: ButtonProps) {
   const base =
-    'inline-flex items-center justify-center gap-2 min-h-[48px] px-5 py-3 rounded-[14px] font-bold text-[0.96rem] tracking-[-0.01em] border-[1.5px] transition-all active:scale-[0.98] disabled:opacity-55 disabled:cursor-not-allowed disabled:active:scale-100 cursor-pointer';
+    'inline-flex items-center justify-center gap-2 min-h-[48px] px-5 py-3 rounded-full font-bold text-[0.95rem] tracking-[-0.01em] border-[1.5px] transition-all active:scale-[0.97] disabled:opacity-55 disabled:cursor-not-allowed disabled:active:scale-100 cursor-pointer';
 
   const variants: Record<NonNullable<ButtonProps['variant']>, string> = {
     primary:

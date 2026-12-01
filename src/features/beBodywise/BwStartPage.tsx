@@ -33,16 +33,19 @@ export function BwStartPage() {
   return (
     <div className="space-y-6 max-w-[820px] mx-auto">
       <section
-        className="rounded-[24px] p-6 sm:p-8 text-white border border-white/15"
-        style={{ background: 'linear-gradient(135deg, #2b6cb0 0%, #091c12 100%)' }}
+        className="rounded-[28px] p-7 sm:p-10 text-white border border-white/15 relative overflow-hidden shadow-[var(--shadow-lifted)]"
+        style={{
+          background:
+            'radial-gradient(circle at 85% 15%, rgba(111, 214, 155, 0.25), transparent 45%), linear-gradient(135deg, #215794 0%, #0d2b1c 75%, #07170f 100%)'
+        }}
       >
-        <span className="inline-block px-3 py-1 rounded-full text-xs font-bold bg-white/15 border border-white/25 mb-3">
-          Be Bodywise · Skin &amp; Hair
+        <span className="inline-block px-3.5 py-1 rounded-full text-xs font-bold bg-white/15 backdrop-blur-md border border-white/25 mb-4">
+          be bodywise · skin &amp; hair
         </span>
-        <h1 className="text-3xl sm:text-4xl font-extrabold tracking-tight mb-2">
+        <h1 className="text-3xl sm:text-5xl font-extrabold tracking-[-0.03em] leading-[1.06] mb-3">
           A routine you can actually tell is working.
         </h1>
-        <p className="text-white/85 max-w-prose m-0">
+        <p className="text-white/85 max-w-prose m-0 text-base">
           Answer a 2-minute check, bring what you already own on your shelf, and track weekly
           progress privately on your device.
         </p>

@@ -32,47 +32,53 @@ export function AppLayout() {
         Skip to main content
       </a>
 
-      <header className="w-full max-w-[1100px] mx-auto px-4 pt-4 pb-1 flex items-center justify-between gap-3 no-print">
-        <div className="flex items-center gap-3">
-          <NavLink
-            to="/"
-            aria-label="Back to 3D cube"
-            className="inline-flex items-center gap-2 min-h-[44px] px-3 rounded-[12px] bg-[var(--card-muted)] border-2 border-[var(--border)] text-[var(--ink)] font-bold text-sm hover:border-[var(--green)] transition-colors"
-          >
-            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true">
-              <path
-                d="M12 2L20 6.5V17.5L12 22L4 17.5V6.5L12 2Z"
-                stroke="currentColor"
-                strokeWidth="2"
-                strokeLinejoin="round"
-              />
-              <path d="M12 22V12M12 12L20 6.5M12 12L4 6.5" stroke="currentColor" strokeWidth="2" />
-            </svg>
-            <span>Cube</span>
-          </NavLink>
-          <Logo variant="horizontal" size="sm" />
-        </div>
-
-        <div className="flex items-center gap-2">
-          {active.profile && (
-            <NavLink to="/bloom">
-              <Chip tone="green">
-                🌸 {stats.doneCount}d · {active.seeds.balance} {BRAND.currency.plural}
-              </Chip>
+      <header className="sticky top-3 z-40 w-full max-w-[1060px] mx-auto px-4 no-print">
+        <div className="glass-nav border-[1.5px] border-[var(--border)] rounded-full px-3 py-1.5 shadow-[var(--shadow-card)] flex items-center justify-between gap-3">
+          <div className="flex items-center gap-2.5">
+            <NavLink
+              to="/"
+              aria-label="Back to 3D cube"
+              className="inline-flex items-center gap-1.5 min-h-[40px] px-3.5 rounded-full bg-[var(--card-muted)] border border-[var(--border)] text-[var(--ink)] font-bold text-xs hover:border-[var(--green)] transition-colors"
+            >
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                <path
+                  d="M12 2L20 6.5V17.5L12 22L4 17.5V6.5L12 2Z"
+                  stroke="currentColor"
+                  strokeWidth="2"
+                  strokeLinejoin="round"
+                />
+                <path
+                  d="M12 22V12M12 12L20 6.5M12 12L4 6.5"
+                  stroke="currentColor"
+                  strokeWidth="2"
+                />
+              </svg>
+              <span>cube</span>
             </NavLink>
-          )}
-          <button
-            type="button"
-            onClick={toggleTheme}
-            aria-label={theme === 'dark' ? 'Switch to light mode' : 'Switch to dark mode'}
-            className="inline-flex items-center justify-center min-w-[44px] min-h-[44px] px-3 rounded-[12px] bg-[var(--card-muted)] border-2 border-[var(--border)] text-[var(--ink)] cursor-pointer"
-          >
-            {theme === 'dark' ? (
-              <Sun className="w-4 h-4" aria-hidden="true" />
-            ) : (
-              <Moon className="w-4 h-4" aria-hidden="true" />
+            <Logo variant="horizontal" size="sm" />
+          </div>
+
+          <div className="flex items-center gap-2">
+            {active.profile && (
+              <NavLink to="/bloom">
+                <Chip tone="green">
+                  🌸 {stats.doneCount}d · {active.seeds.balance} {BRAND.currency.plural}
+                </Chip>
+              </NavLink>
             )}
-          </button>
+            <button
+              type="button"
+              onClick={toggleTheme}
+              aria-label={theme === 'dark' ? 'Switch to light mode' : 'Switch to dark mode'}
+              className="inline-flex items-center justify-center min-w-[40px] min-h-[40px] rounded-full bg-[var(--card-muted)] border border-[var(--border)] text-[var(--ink)] cursor-pointer hover:border-[var(--green)] transition-colors"
+            >
+              {theme === 'dark' ? (
+                <Sun className="w-4 h-4" aria-hidden="true" />
+              ) : (
+                <Moon className="w-4 h-4" aria-hidden="true" />
+              )}
+            </button>
+          </div>
         </div>
       </header>
 

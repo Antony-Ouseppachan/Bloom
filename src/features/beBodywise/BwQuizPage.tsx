@@ -113,10 +113,10 @@ export function BwQuizPage() {
                 key={opt.value}
                 type="button"
                 onClick={() => setQuizAnswer(current.id, opt.value)}
-                className={`w-full text-left rounded-[16px] px-4 py-3.5 min-h-[52px] border-2 font-semibold flex items-center justify-between gap-3 cursor-pointer transition-colors ${
+                className={`w-full text-left rounded-[20px] px-5 py-4 min-h-[54px] border-[1.5px] font-semibold flex items-center justify-between gap-3 cursor-pointer transition-all ${
                   isSelected
-                    ? 'border-[var(--green)] bg-[var(--green-soft)]'
-                    : 'border-[var(--border)] bg-[var(--card)] hover:bg-[var(--card-muted)]'
+                    ? 'border-[var(--green)] bg-[var(--green-soft)] shadow-[0_0_0_3px_rgba(42,157,92,0.18)]'
+                    : 'border-[var(--border)] bg-[var(--card)] hover:bg-[var(--card-muted)] hover:border-[var(--green-light)]'
                 }`}
               >
                 <span>{opt.label}</span>
