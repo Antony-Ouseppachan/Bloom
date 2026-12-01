@@ -23,7 +23,7 @@ export function BeBodywiseLayout() {
     }`;
 
   return (
-    <div className="space-y-6 pb-28">
+    <div className="space-y-6 pb-6">
       <div className="max-w-[680px] mx-auto px-1 text-xs flex items-center justify-end">
         <NavLink
           to="/be-bodywise/learn"
@@ -37,7 +37,7 @@ export function BeBodywiseLayout() {
       <Outlet />
 
       {showTabs && !isOnboarding && (
-        <div className="fixed bottom-3 left-0 right-0 z-40 px-4 pointer-events-none no-print">
+        <div className="sticky bottom-3 z-40 px-4 pt-2 pointer-events-none no-print">
           <nav
             aria-label="Be Bodywise journey"
             className="pointer-events-auto glass-nav border-[1.5px] border-[var(--border)] shadow-[var(--shadow-lifted)] rounded-full h-[54px] grid grid-cols-4 p-1 gap-1 max-w-[420px] mx-auto"
