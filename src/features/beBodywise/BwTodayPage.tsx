@@ -4,6 +4,7 @@ import { Camera, Check } from 'lucide-react';
 import { BRAND } from '@/brand/constants';
 import { computeStreak } from '@/domain/streak/streakEngine';
 import { todayLocalISO } from '@/lib/date';
+import { PetalsBalanceModal } from '@/features/brandJourney/PetalsBalanceModal';
 import { getMythLevelAndBadges, useBeBodywiseStore } from '@/store/useBeBodywiseStore';
 import { AnimatedNumber, Button, Card, Chip, Notice, PetalBurst, PlantIllustration } from '@/ui';
 
@@ -24,6 +25,7 @@ export function BwTodayPage() {
   const logRestDay = useBeBodywiseStore((s) => s.logRestDay);
 
   const [burstKey, setBurstKey] = useState(0);
+  const [petalsOpen, setPetalsOpen] = useState(false);
   const stats = computeStreak(startDate, log);
   const today = todayLocalISO();
   const dailyDoneCount = mythDailyDate === today ? mythDailyAnsweredIds.length : 0;
@@ -64,9 +66,16 @@ export function BwTodayPage() {
               {mythBadges.length > 0 ? ` · ${mythBadges.length} badge(s)` : ''}
             </Chip>
           )}
-          <Chip tone="green" className="text-base px-4 py-2">
-            🌸 <AnimatedNumber value={petals} /> {BRAND.currency.plural}
-          </Chip>
+          <button
+            type="button"
+            aria-label="View Petals balance"
+            onClick={() => setPetalsOpen(true)}
+            className="cursor-pointer rounded-full focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--green-btn)]"
+          >
+            <Chip tone="green" className="text-base px-4 py-2 hover:opacity-90 transition-opacity">
+              🌸 <AnimatedNumber value={petals} /> {BRAND.currency.plural}
+            </Chip>
+          </button>
         </div>
       </div>
 
@@ -189,6 +198,16 @@ export function BwTodayPage() {
           </div>
         </Card>
       </div>
+
+      <PetalsBalanceModal
+        open={petalsOpen}
+        onClose={() => setPetalsOpen(false)}
+        brandName="Be Bodywise"
+        petals={petals}
+        doneCount={stats.doneCount}
+        mythCorrectCount={mythCorrectCount}
+        stageLabel={stats.stageLabel}
+      />
     </div>
   );
 }

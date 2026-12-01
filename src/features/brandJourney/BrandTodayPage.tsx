@@ -8,6 +8,7 @@ import { todayLocalISO } from '@/lib/date';
 import { getMythLevelAndBadges } from '@/store/useBeBodywiseStore';
 import { useBrandStore } from '@/store/useBrandStore';
 import { AnimatedNumber, Button, Card, Chip, Notice, PetalBurst, PlantIllustration } from '@/ui';
+import { PetalsBalanceModal } from './PetalsBalanceModal';
 
 export function BrandTodayPage({ brandId }: { brandId: JourneyBrandId }) {
   const cfg = BRAND_JOURNEY_CONFIGS[brandId];
@@ -17,6 +18,7 @@ export function BrandTodayPage({ brandId }: { brandId: JourneyBrandId }) {
   const logRestDay = useBrandStore((s) => s.logRestDay);
 
   const [burstKey, setBurstKey] = useState(0);
+  const [petalsOpen, setPetalsOpen] = useState(false);
   const stats = computeStreak(slice.startDate, slice.log);
   const today = todayLocalISO();
   const activeStepIds = slice.completedStepsDate === today ? slice.completedStepIds : [];
@@ -57,9 +59,16 @@ export function BrandTodayPage({ brandId }: { brandId: JourneyBrandId }) {
               {mythBadges.length > 0 ? ` · ${mythBadges.length} badge(s)` : ''}
             </Chip>
           )}
-          <Chip tone="green" className="text-base px-4 py-2">
-            🌸 <AnimatedNumber value={slice.petals} /> {BRAND.currency.plural}
-          </Chip>
+          <button
+            type="button"
+            aria-label="View Petals balance"
+            onClick={() => setPetalsOpen(true)}
+            className="cursor-pointer rounded-full focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--green-btn)]"
+          >
+            <Chip tone="green" className="text-base px-4 py-2 hover:opacity-90 transition-opacity">
+              🌸 <AnimatedNumber value={slice.petals} /> {BRAND.currency.plural}
+            </Chip>
+          </button>
         </div>
       </div>
 
@@ -180,6 +189,16 @@ export function BrandTodayPage({ brandId }: { brandId: JourneyBrandId }) {
           </div>
         </Card>
       </div>
+
+      <PetalsBalanceModal
+        open={petalsOpen}
+        onClose={() => setPetalsOpen(false)}
+        brandName={cfg.name}
+        petals={slice.petals}
+        doneCount={stats.doneCount}
+        mythCorrectCount={slice.mythCorrectCount}
+        stageLabel={stats.stageLabel}
+      />
     </div>
   );
 }

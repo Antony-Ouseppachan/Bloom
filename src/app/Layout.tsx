@@ -23,6 +23,11 @@ const MythFactModal = lazy(() =>
 const BrandMythModal = lazy(() =>
   import('@/features/brandJourney/BrandMythModal').then((m) => ({ default: m.BrandMythModal }))
 );
+const PetalsBalanceModal = lazy(() =>
+  import('@/features/brandJourney/PetalsBalanceModal').then((m) => ({
+    default: m.PetalsBalanceModal
+  }))
+);
 
 const BRAND_ROUTES_KEY = 'bloom-brand-routes-v1';
 
@@ -69,13 +74,15 @@ export function AppLayout() {
   const navigate = useNavigate();
   const [cubeOverlayOpen, setCubeOverlayOpen] = useState(false);
   const [mythModalOpen, setMythModalOpen] = useState(false);
+  const [petalsModalOpen, setPetalsModalOpen] = useState(false);
   const [deleteConfirmOpen, setDeleteConfirmOpen] = useState(false);
   const [deleteCountdown, setDeleteCountdown] = useState(5);
 
-  const bwHasProfile = useBeBodywiseStore((s) =>
-    Boolean(s.profile || s.gender || s.age !== null || s.isAdult !== null)
+  const bwSlice = useBeBodywiseStore((s) => s);
+  const bwHasProfile = Boolean(
+    bwSlice.profile || bwSlice.gender || bwSlice.age !== null || bwSlice.isAdult !== null
   );
-  const resetBeBodywise = useBeBodywiseStore((s) => s.resetBeBodywise);
+  const resetBeBodywise = bwSlice.resetBeBodywise;
   const brandSlices = useBrandStore((s) => s.brands);
   const resetBrand = useBrandStore((s) => s.resetBrand);
 
@@ -83,15 +90,23 @@ export function AppLayout() {
   const isBeBodywise = currentBrand?.id === 'be-bodywise';
   const otherBrandId =
     currentBrand && currentBrand.id !== 'be-bodywise' ? (currentBrand.id as JourneyBrandId) : null;
-  const otherHasProfile = otherBrandId
+  const otherSlice = otherBrandId ? brandSlices[otherBrandId] : null;
+  const otherHasProfile = otherSlice
     ? Boolean(
-        brandSlices[otherBrandId].profile ||
-        brandSlices[otherBrandId].gender ||
-        brandSlices[otherBrandId].age !== null ||
-        brandSlices[otherBrandId].isAdult !== null
+        otherSlice.profile ||
+        otherSlice.gender ||
+        otherSlice.age !== null ||
+        otherSlice.isAdult !== null
       )
     : false;
   const currentHasProfile = isBeBodywise ? bwHasProfile : otherHasProfile;
+  const currentPetals = isBeBodywise ? bwSlice.petals : (otherSlice?.petals ?? 0);
+  const currentStats = isBeBodywise
+    ? computeStreak(bwSlice.startDate, bwSlice.log)
+    : computeStreak(otherSlice?.startDate, otherSlice?.log ?? []);
+  const currentMythCorrect = isBeBodywise
+    ? bwSlice.mythCorrectCount
+    : (otherSlice?.mythCorrectCount ?? 0);
 
   useEffect(() => {
     document.documentElement.setAttribute('data-theme', theme);
@@ -188,6 +203,16 @@ export function AppLayout() {
           <div className="flex items-center gap-2">
             {currentBrand && (
               <>
+                {currentHasProfile && (
+                  <button
+                    type="button"
+                    aria-label="View Petals balance"
+                    onClick={() => setPetalsModalOpen(true)}
+                    className="inline-flex items-center gap-1 min-h-[38px] px-3 rounded-full bg-[var(--green-soft)] border border-[var(--green)]/35 text-xs font-bold text-[var(--green-btn)] dark:text-[var(--green-light)] hover:border-[var(--green)] transition-colors cursor-pointer"
+                  >
+                    <span>🌸 {currentPetals}</span>
+                  </button>
+                )}
                 <button
                   type="button"
                   aria-label="Myth or fact"
@@ -344,6 +369,20 @@ export function AppLayout() {
               onClose={() => setMythModalOpen(false)}
             />
           ) : null}
+        </Suspense>
+      )}
+
+      {petalsModalOpen && currentBrand && (
+        <Suspense fallback={null}>
+          <PetalsBalanceModal
+            open={petalsModalOpen}
+            onClose={() => setPetalsModalOpen(false)}
+            brandName={currentBrand.name}
+            petals={currentPetals}
+            doneCount={currentStats.doneCount}
+            mythCorrectCount={currentMythCorrect}
+            stageLabel={currentStats.stageLabel}
+          />
         </Suspense>
       )}
 
