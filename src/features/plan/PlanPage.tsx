@@ -102,7 +102,17 @@ export function PlanPage() {
         {active.plan.items.map((item) => (
           <Card key={item.id} className="space-y-2.5">
             <div className="flex flex-wrap items-center justify-between gap-2">
-              <h2 className="text-lg font-bold m-0">{item.name}</h2>
+              <div className="flex items-center gap-3">
+                {item.imageUrl && (
+                  <img
+                    src={item.imageUrl}
+                    alt={item.name}
+                    className="w-12 h-12 rounded-xl object-cover border border-[var(--border)] bg-white shrink-0"
+                    loading="lazy"
+                  />
+                )}
+                <h2 className="text-lg font-bold m-0">{item.name}</h2>
+              </div>
               <Chip>{item.priceLabel}</Chip>
             </div>
             <p className="text-sm m-0">

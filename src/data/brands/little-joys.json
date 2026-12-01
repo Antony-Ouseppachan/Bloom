@@ -85,15 +85,17 @@
   "products": {
     "lj-gummies": {
       "id": "lj-gummies",
-      "name": "Sample Daily Kids Gummy",
+      "name": "Little Joys Multivitamin Gummies",
       "price": 399,
-      "priceLabel": "₹399 (placeholder)"
+      "priceLabel": "₹399",
+      "imageUrl": "/products/lj-multi.png"
     },
     "lj-mix": {
       "id": "lj-mix",
-      "name": "Sample Milk/Meal Mix",
+      "name": "Little Joys Nutrimix Nutrition Powder",
       "price": 499,
-      "priceLabel": "₹499 (placeholder)"
+      "priceLabel": "₹499",
+      "imageUrl": "/products/lj-nutrimix.jpg"
     }
   },
   "timeline": "Most parents review monthly signals over 3 months."

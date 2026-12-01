@@ -3,80 +3,88 @@
     "id": "bw-gentle-cleanser",
     "track": "skin",
     "step": "cleanse",
-    "name": "Sample Amino Gel Cleanser",
+    "name": "Be Bodywise 2% Salicylic Acid Face Wash",
     "price": 329,
-    "priceLabel": "₹329 (placeholder)",
+    "priceLabel": "₹329",
     "scheduleDefault": "AM + PM daily (60 sec)",
-    "when": "AM & PM"
+    "when": "AM & PM",
+    "imageUrl": "/products/bw-cleanser.jpg"
   },
   {
     "id": "bw-clarifying-serum",
     "track": "skin",
     "step": "treat",
-    "name": "Sample Calm-Tone Serum",
+    "name": "Be Bodywise 5% Niacinamide Serum",
     "price": 499,
-    "priceLabel": "₹499 (placeholder)",
+    "priceLabel": "₹499",
     "scheduleDefault": "PM daily (2–3 drops)",
-    "when": "PM"
+    "when": "PM",
+    "imageUrl": "/products/bw-serum.png"
   },
   {
     "id": "bw-barrier-gel",
     "track": "skin",
     "step": "nourish",
-    "name": "Sample Barrier Light Gel",
+    "name": "Be Bodywise Peptide & Ceramide Moisturizer",
     "price": 449,
-    "priceLabel": "₹449 (placeholder)",
+    "priceLabel": "₹449",
     "scheduleDefault": "AM + PM after serum",
-    "when": "AM & PM"
+    "when": "AM & PM",
+    "imageUrl": "/products/bw-barrier.jpg"
   },
   {
     "id": "bw-daily-spf",
     "track": "skin",
     "step": "protect",
-    "name": "Sample Fluid Daily SPF",
+    "name": "Be Bodywise Ultra Light Sunscreen SPF 50+",
     "price": 429,
-    "priceLabel": "₹429 (placeholder)",
+    "priceLabel": "₹429",
     "scheduleDefault": "AM daily (2-finger rule)",
-    "when": "AM"
+    "when": "AM",
+    "imageUrl": "/products/bw-spf.jpg"
   },
   {
     "id": "bw-scalp-wash",
     "track": "hair",
     "step": "cleanse",
-    "name": "Sample Gentle Scalp Wash",
+    "name": "Be Bodywise 1% ZPTO Anti-Dandruff Shampoo",
     "price": 349,
-    "priceLabel": "₹349 (placeholder)",
+    "priceLabel": "₹349",
     "scheduleDefault": "2–3x a week in shower",
-    "when": "Wash day"
+    "when": "Wash day",
+    "imageUrl": "/products/bw-scalp-wash.jpg"
   },
   {
     "id": "bw-parting-serum",
     "track": "hair",
     "step": "treat",
-    "name": "Sample Parting Roll-On Serum",
+    "name": "Be Bodywise Hair Growth Serum Roll-On",
     "price": 549,
-    "priceLabel": "₹549 (placeholder)",
+    "priceLabel": "₹549",
     "scheduleDefault": "PM daily along parting",
-    "when": "PM"
+    "when": "PM",
+    "imageUrl": "/products/bw-hair-serum.jpg"
   },
   {
     "id": "bw-hair-gummies",
     "track": "hair",
     "step": "nourish",
-    "name": "Sample Daily Nutrition Gummy",
+    "name": "Be Bodywise Biotin Hair Health Gummies",
     "price": 479,
-    "priceLabel": "₹479 (placeholder)",
+    "priceLabel": "₹479",
     "scheduleDefault": "AM daily after breakfast",
-    "when": "AM"
+    "when": "AM",
+    "imageUrl": "/products/bw-gummies.jpg"
   },
   {
     "id": "bw-soothing-tonic",
     "track": "hair",
     "step": "protect",
-    "name": "Sample Calming Scalp Tonic",
+    "name": "Be Bodywise 1% Ketoconazole Scalp Wash",
     "price": 399,
-    "priceLabel": "₹399 (placeholder)",
+    "priceLabel": "₹399",
     "scheduleDefault": "PM on wash days",
-    "when": "PM"
+    "when": "PM",
+    "imageUrl": "/products/bw-tonic.jpg"
   }
 ]

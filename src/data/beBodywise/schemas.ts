@@ -30,7 +30,8 @@ export const BwProductSchema = z.object({
   price: z.number().nonnegative(),
   priceLabel: z.string().min(1),
   scheduleDefault: z.string().min(1),
-  when: z.enum(['AM', 'PM', 'AM & PM', 'Wash day'])
+  when: z.enum(['AM', 'PM', 'AM & PM', 'Wash day']),
+  imageUrl: z.string().optional()
 });
 
 export const BwCatalogFileSchema = z.array(BwProductSchema).min(1);

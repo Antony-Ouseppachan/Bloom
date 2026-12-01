@@ -91,27 +91,31 @@
   "products": {
     "bw-serum": {
       "id": "bw-serum",
-      "name": "Sample Hair Roll-on Serum",
+      "name": "Be Bodywise Hair Growth Serum Roll-On",
       "price": 549,
-      "priceLabel": "₹549 (placeholder)"
+      "priceLabel": "₹549",
+      "imageUrl": "/products/bw-hair-serum.jpg"
     },
     "bw-gummies": {
       "id": "bw-gummies",
-      "name": "Sample Biotin-style Gummies",
+      "name": "Be Bodywise Biotin Hair Health Gummies",
       "price": 499,
-      "priceLabel": "₹499 (placeholder)"
+      "priceLabel": "₹499",
+      "imageUrl": "/products/bw-gummies.jpg"
     },
     "bw-cleanser": {
       "id": "bw-cleanser",
-      "name": "Sample Gentle Cleanser",
+      "name": "Be Bodywise 2% Salicylic Acid Face Wash",
       "price": 329,
-      "priceLabel": "₹329 (placeholder)"
+      "priceLabel": "₹329",
+      "imageUrl": "/products/bw-cleanser.jpg"
     },
     "bw-gel": {
       "id": "bw-gel",
-      "name": "Sample Calming Gel",
+      "name": "Be Bodywise Peptide & Ceramide Moisturizer",
       "price": 449,
-      "priceLabel": "₹449 (placeholder)"
+      "priceLabel": "₹449",
+      "imageUrl": "/products/bw-barrier.jpg"
     }
   },
   "timeline": "Most people judge results at about 3 months."

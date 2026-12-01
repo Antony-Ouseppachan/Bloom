@@ -24,7 +24,8 @@ export const ProductSchema = z.object({
   id: z.string().min(1),
   name: z.string().min(1),
   price: z.number().nonnegative(),
-  priceLabel: z.string().min(1)
+  priceLabel: z.string().min(1),
+  imageUrl: z.string().optional()
 });
 
 export const CheckupGuideSchema = z.object({

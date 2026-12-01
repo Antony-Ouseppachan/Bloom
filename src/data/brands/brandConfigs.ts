@@ -34,6 +34,7 @@ export interface BrandProduct {
   priceLabel: string;
   scheduleDefault: string;
   when: 'AM' | 'PM' | 'AM & PM' | 'Wash day';
+  imageUrl?: string;
 }
 
 export interface BrandMyth {
@@ -207,61 +208,67 @@ export const BRAND_JOURNEY_CONFIGS: Record<JourneyBrandId, BrandJourneyConfig> =
         id: 'mm-biotin-wash',
         track: 'hair-scalp',
         step: 'cleanse',
-        name: 'Sample Caffeine Scalp Wash',
+        name: 'Man Matters Anti-Dandruff Shampoo',
         price: 349,
         priceLabel: '₹349',
         scheduleDefault: '3x weekly wash',
-        when: 'Wash day'
+        when: 'Wash day',
+        imageUrl: '/products/mm-shampoo.jpg'
       },
       {
         id: 'mm-redensyl-tonic',
         track: 'hair-scalp',
         step: 'treat',
-        name: 'Sample Root Peptide Tonic',
+        name: 'Man Matters Advanced Hair Serum',
         price: 699,
         priceLabel: '₹699',
         scheduleDefault: 'PM daily (1 ml)',
-        when: 'PM'
+        when: 'PM',
+        imageUrl: '/products/mm-serum.png'
       },
       {
         id: 'mm-biotin-gummies',
         track: 'hair-scalp',
         step: 'nourish',
-        name: 'Sample Hair Nutrition Gummies',
+        name: 'Man Matters Biotin Hair Gummies',
         price: 499,
         priceLabel: '₹499',
         scheduleDefault: '1 gummy after breakfast',
-        when: 'AM'
+        when: 'AM',
+        imageUrl: '/products/mm-gummies.jpg'
       },
       {
         id: 'mm-salicylic-wash',
         track: 'beard-skin',
         step: 'cleanse',
-        name: 'Sample Charcoal Oil-Control Wash',
+        name: 'Man Matters 2% Salicylic Acid Face Wash',
         price: 299,
         priceLabel: '₹299',
         scheduleDefault: 'AM + PM daily',
-        when: 'AM & PM'
+        when: 'AM & PM',
+        imageUrl: '/products/mm-face-wash.png'
       },
       {
         id: 'mm-beard-serum',
         track: 'beard-skin',
         step: 'treat',
-        name: 'Sample Beard & Follicle Activator',
+        name: 'Man Matters BeardMax Growth Serum',
         price: 549,
         priceLabel: '₹549',
         scheduleDefault: 'PM daily along jawline',
-        when: 'PM'
+        when: 'PM',
+        imageUrl: '/products/mm-beard.jpg'
       },
       {
         id: 'mm-matte-spf',
         track: 'beard-skin',
         step: 'protect',
-        name: 'Sample Matte Daily SPF 50',
+        name: 'Man Matters Matte Sunscreen SPF 50+',
         price: 399,
         priceLabel: '₹399',
         scheduleDefault: 'AM daily',
-        when: 'AM'
+        when: 'AM',
+        imageUrl: '/products/mm-spf.jpg'
       }
     ],
     myths: [
@@ -442,41 +449,45 @@ export const BRAND_JOURNEY_CONFIGS: Record<JourneyBrandId, BrandJourneyConfig> =
         id: 'lj-multi-gummies',
         track: 'immunity-gut',
         step: 'nourish',
-        name: 'Sample Daily Multi Gummies',
+        name: 'Little Joys Multivitamin Gummies',
         price: 449,
         priceLabel: '₹449',
         scheduleDefault: 'AM after breakfast',
-        when: 'AM'
+        when: 'AM',
+        imageUrl: '/products/lj-multi.png'
       },
       {
         id: 'lj-gut-fiber',
         track: 'immunity-gut',
         step: 'treat',
-        name: 'Sample Prebiotic Tummy Mix',
+        name: 'Little Joys Nutrimix Nutrition Powder',
         price: 399,
         priceLabel: '₹399',
         scheduleDefault: 'Stirred into afternoon milk/water',
-        when: 'AM'
+        when: 'AM',
+        imageUrl: '/products/lj-nutrimix.jpg'
       },
       {
         id: 'lj-calm-gummies',
         track: 'focus-sleep',
         step: 'treat',
-        name: 'Sample Evening Calm Gummies',
+        name: 'Little Joys Calcium + Vitamin D3 Gummies',
         price: 479,
         priceLabel: '₹479',
         scheduleDefault: '30 min before bedtime',
-        when: 'PM'
+        when: 'PM',
+        imageUrl: '/products/lj-calcium.png'
       },
       {
         id: 'lj-dha-mix',
         track: 'focus-sleep',
         step: 'nourish',
-        name: 'Sample Cocoa Brain & Focus Mix',
+        name: 'Little Joys Brain & DHA Gummies',
         price: 549,
         priceLabel: '₹549',
         scheduleDefault: 'AM with breakfast',
-        when: 'AM'
+        when: 'AM',
+        imageUrl: '/products/lj-brain.png'
       }
     ],
     myths: [

@@ -95,39 +95,45 @@
   "products": {
     "mm-serum": {
       "id": "mm-serum",
-      "name": "Sample Scalp Serum",
+      "name": "Man Matters Advanced Hair Serum",
       "price": 599,
-      "priceLabel": "₹599 (placeholder)"
+      "priceLabel": "₹599",
+      "imageUrl": "/products/mm-serum.png"
     },
     "mm-gummies": {
       "id": "mm-gummies",
-      "name": "Sample Daily Nutrition Gummies",
+      "name": "Man Matters Biotin Hair Gummies",
       "price": 449,
-      "priceLabel": "₹449 (placeholder)"
+      "priceLabel": "₹449",
+      "imageUrl": "/products/mm-gummies.jpg"
     },
     "mm-shampoo": {
       "id": "mm-shampoo",
-      "name": "Sample Gentle Wash",
+      "name": "Man Matters Anti-Dandruff Shampoo",
       "price": 349,
-      "priceLabel": "₹349 (placeholder)"
+      "priceLabel": "₹349",
+      "imageUrl": "/products/mm-shampoo.jpg"
     },
     "mm-roller": {
       "id": "mm-roller",
-      "name": "Sample Scalp Massager Tool",
+      "name": "Man Matters Derma Roller (0.5mm)",
       "price": 299,
-      "priceLabel": "₹299 (placeholder)"
+      "priceLabel": "₹299",
+      "imageUrl": "/products/mm-roller.png"
     },
     "mm-beard-oil": {
       "id": "mm-beard-oil",
-      "name": "Sample Beard Nourish Oil",
+      "name": "Man Matters BeardMax Growth Serum",
       "price": 399,
-      "priceLabel": "₹399 (placeholder)"
+      "priceLabel": "₹399",
+      "imageUrl": "/products/mm-beard.jpg"
     },
     "mm-scalp-lotion": {
       "id": "mm-scalp-lotion",
-      "name": "Sample Soothing Scalp Lotion",
+      "name": "Man Matters Matte Sunscreen SPF 50+",
       "price": 429,
-      "priceLabel": "₹429 (placeholder)"
+      "priceLabel": "₹429",
+      "imageUrl": "/products/mm-spf.jpg"
     }
   },
   "timeline": "Most people judge results at about 3 months."

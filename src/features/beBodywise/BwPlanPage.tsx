@@ -169,7 +169,17 @@ export function BwPlanPage() {
               ) : null}
             </div>
 
-            <h2 className="text-lg font-extrabold tracking-tight m-0">{item.product.name}</h2>
+            <div className="flex items-center gap-3">
+              {item.product.imageUrl && (
+                <img
+                  src={item.product.imageUrl}
+                  alt={item.product.name}
+                  className="w-14 h-14 rounded-xl object-cover border border-[var(--border)] bg-white shrink-0"
+                  loading="lazy"
+                />
+              )}
+              <h2 className="text-lg font-extrabold tracking-tight m-0">{item.product.name}</h2>
+            </div>
 
             <p className="text-sm text-[var(--ink-muted)] m-0 leading-relaxed">{item.reason}</p>
           </div>

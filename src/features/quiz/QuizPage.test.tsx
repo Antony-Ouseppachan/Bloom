@@ -39,7 +39,7 @@ describe('Feature component flows', () => {
     expect(
       screen.getByText(/Draft protocol: to be validated by Mosaic doctors/i)
     ).toBeInTheDocument();
-    expect(screen.getByText(/Sample Scalp Serum/i)).toBeInTheDocument();
+    expect(screen.getByText(/Man Matters Advanced Hair Serum/i)).toBeInTheDocument();
   });
 
   it('allows daily check-in and reward redemption in sample mode', async () => {
