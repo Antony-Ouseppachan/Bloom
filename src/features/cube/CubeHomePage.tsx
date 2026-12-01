@@ -81,24 +81,28 @@ export function CubeHomePage() {
     <div
       onClick={!uiReady ? handleSkip : undefined}
       role="presentation"
-      className="min-h-screen bg-[#0f2a1b] text-[#eef6f0] flex flex-col justify-between relative overflow-hidden"
+      className="min-h-screen text-[#edf5ef] flex flex-col justify-between relative overflow-hidden"
+      style={{
+        background: 'radial-gradient(ellipse at 50% 44%, #133823 0%, #091c12 58%, #050f0a 100%)'
+      }}
     >
-      {/* Ambient blurred gradient orbs generate after cube locks & stretches */}
+      <div className="film-grain" aria-hidden="true" />
+      {/* Ambient studio emerald orbs generate after cube locks & stretches */}
       <motion.div
         aria-hidden="true"
         initial={false}
-        animate={{ opacity: uiReady ? 0.28 : 0 }}
-        transition={{ duration: prefersReduced ? 0.2 : 0.7 }}
-        className="pointer-events-none absolute -top-24 -left-24 w-96 h-96 rounded-full blur-3xl"
-        style={{ background: 'radial-gradient(circle, #6fd67f, transparent 70%)' }}
+        animate={{ opacity: uiReady ? 0.24 : 0 }}
+        transition={{ duration: prefersReduced ? 0.2 : 0.8 }}
+        className="pointer-events-none absolute -top-28 -left-24 w-[28rem] h-[28rem] rounded-full blur-3xl"
+        style={{ background: 'radial-gradient(circle, #6fd69b, transparent 70%)' }}
       />
       <motion.div
         aria-hidden="true"
         initial={false}
-        animate={{ opacity: uiReady ? 0.22 : 0 }}
-        transition={{ duration: prefersReduced ? 0.2 : 0.7, delay: prefersReduced ? 0 : 0.1 }}
-        className="pointer-events-none absolute -bottom-24 -right-24 w-96 h-96 rounded-full blur-3xl"
-        style={{ background: 'radial-gradient(circle, #2fb34a, transparent 70%)' }}
+        animate={{ opacity: uiReady ? 0.18 : 0 }}
+        transition={{ duration: prefersReduced ? 0.2 : 0.8, delay: prefersReduced ? 0 : 0.12 }}
+        className="pointer-events-none absolute -bottom-28 -right-24 w-[28rem] h-[28rem] rounded-full blur-3xl"
+        style={{ background: 'radial-gradient(circle, #2a9d5c, transparent 70%)' }}
       />
 
       {/* Dive colour wash */}

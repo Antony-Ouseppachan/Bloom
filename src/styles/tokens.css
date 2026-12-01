@@ -1,81 +1,81 @@
 :root {
-  /* Expanded Bloom Palette */
-  --bg: #f5f8f6;
-  --mist: #e8f3ec;
+  /* Premium Editorial Botanical Palette */
+  --bg: #f4f7f5;
+  --mist: #e3efe7;
   --card: #ffffff;
-  --card-muted: #eef4f0;
-  --border: #dce7df;
-  --ink: #23282f;
-  --ink-muted: #5d6672;
-  --slate: #4a4f57;
-  --deep: #0f2a1b;
+  --card-muted: #ebf2ed;
+  --border: #d5e2da;
+  --ink: #18221c;
+  --ink-muted: #516158;
+  --slate: #3d4a43;
+  --deep: #091a11;
 
-  /* Brand Green Core (WCAG AA compliant button green for #fff text) */
-  --green: #2fb34a;
-  --green-btn: #1c7c32;
-  --green-btn-hover: #176629;
-  --green-deep: #1e8a37;
-  --green-light: #6fd67f;
-  --green-soft: #e6f6ea;
+  /* Refined Emerald-Jade Greens (WCAG AA/AAA compliant) */
+  --green: #2a9d5c;
+  --green-btn: #145c32;
+  --green-btn-hover: #0f4927;
+  --green-deep: #0d4022;
+  --green-light: #6fd69b;
+  --green-soft: #e3f2e8;
 
   /* Semantic Alerts */
-  --berry: #c93b52;
+  --berry: #c2364d;
   --berry-soft: #fdecef;
-  --sky: #2573b8;
-  --sky-soft: #eaf4fc;
-  --warn-bg: #fff8e6;
-  --warn-border: #f0d58c;
-  --warn-ink: #6e4e00;
+  --sky: #2369a8;
+  --sky-soft: #eaf3fb;
+  --warn-bg: #fcf6e6;
+  --warn-border: #ead293;
+  --warn-ink: #634600;
 
   /* Brand Accents */
-  --accent-man-matters: #1e3a5f;
+  --accent-man-matters: #1c3554;
   --accent-be-bodywise: #2b6cb0;
-  --accent-little-joys: #d99b00;
-  --accent-root-labs: #184e32;
+  --accent-little-joys: #d49800;
+  --accent-root-labs: #15452b;
 
   /* Glass & Ambient Surfaces */
-  --glass-bg: rgba(255, 255, 255, 0.82);
+  --glass-bg: rgba(255, 255, 255, 0.84);
   --mesh-hero:
-    radial-gradient(circle at 12% 18%, rgba(111, 214, 127, 0.22), transparent 46%),
-    radial-gradient(circle at 88% 12%, rgba(232, 243, 236, 0.9), transparent 52%),
-    linear-gradient(180deg, #f5f8f6 0%, #ffffff 100%);
+    radial-gradient(circle at 14% 12%, rgba(111, 214, 155, 0.16), transparent 48%),
+    radial-gradient(circle at 86% 10%, rgba(227, 239, 231, 0.85), transparent 52%),
+    linear-gradient(180deg, #f4f7f5 0%, #fafcfa 100%);
 
-  /* Shape & Green-Tinted Shadows */
+  /* Shape & Soft Emerald Shadows */
   --radius-card: 22px;
   --radius-btn: 14px;
-  --shadow-card: 0 12px 32px -8px rgba(30, 138, 55, 0.08), 0 2px 6px rgba(15, 42, 27, 0.04);
-  --shadow-lifted: 0 20px 44px -12px rgba(30, 138, 55, 0.16);
-  --focus-ring: 0 0 0 3px rgba(47, 179, 74, 0.45);
+  --shadow-card: 0 14px 36px -12px rgba(20, 92, 50, 0.08), 0 2px 6px rgba(9, 26, 17, 0.04);
+  --shadow-lifted: 0 24px 50px -14px rgba(20, 92, 50, 0.16);
+  --focus-ring: 0 0 0 3px rgba(42, 157, 92, 0.45);
 }
 
 [data-theme='dark'] {
-  --bg: #0f1a14;
-  --mist: #15241c;
-  --card: #17251d;
-  --card-muted: #1e3026;
-  --border: #2a3d32;
-  --ink: #eef6f0;
-  --ink-muted: #b0c4b6;
-  --slate: #8fa396;
-  --deep: #09120d;
-  --green: #38c956;
-  --green-btn: #1e8436;
-  --green-btn-hover: #259c41;
-  --green-deep: #166528;
-  --green-light: #6fd67f;
-  --green-soft: #1a3322;
-  --berry: #c93b52;
+  --bg: #08130d;
+  --mist: #0f2117;
+  --card: #102118;
+  --card-muted: #162b20;
+  --border: #223b2d;
+  --ink: #edf5ef;
+  --ink-muted: #a6bdb0;
+  --slate: #839c8e;
+  --deep: #050d09;
+  --green: #38bd72;
+  --green-btn: #18703d;
+  --green-btn-hover: #1f854a;
+  --green-deep: #114d2a;
+  --green-light: #7de0a6;
+  --green-soft: #142c1e;
+  --berry: #c2364d;
   --berry-soft: #361920;
-  --sky: #2573b8;
+  --sky: #2369a8;
   --sky-soft: #162b3d;
-  --warn-bg: #2e2612;
+  --warn-bg: #2a2210;
   --warn-border: #66511a;
   --warn-ink: #f5d887;
-  --glass-bg: rgba(23, 37, 29, 0.84);
+  --glass-bg: rgba(16, 33, 24, 0.84);
   --mesh-hero:
-    radial-gradient(circle at 12% 18%, rgba(47, 179, 74, 0.14), transparent 46%),
-    radial-gradient(circle at 88% 12%, rgba(21, 36, 28, 0.9), transparent 52%),
-    linear-gradient(180deg, #0f1a14 0%, #111f17 100%);
-  --shadow-card: 0 12px 32px -8px rgba(0, 0, 0, 0.35);
-  --shadow-lifted: 0 20px 44px -12px rgba(0, 0, 0, 0.5);
+    radial-gradient(circle at 14% 12%, rgba(42, 157, 92, 0.14), transparent 48%),
+    radial-gradient(circle at 86% 10%, rgba(15, 33, 23, 0.9), transparent 52%),
+    linear-gradient(180deg, #08130d 0%, #0b1911 100%);
+  --shadow-card: 0 14px 36px -10px rgba(0, 0, 0, 0.45);
+  --shadow-lifted: 0 24px 50px -12px rgba(0, 0, 0, 0.6);
 }

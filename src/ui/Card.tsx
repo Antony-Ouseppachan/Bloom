@@ -14,9 +14,9 @@ export function Card({
 }: CardProps) {
   return (
     <div
-      className={`border-2 border-[var(--border)] shadow-[var(--shadow-card)] ${
+      className={`border-[1.5px] border-[var(--border)] shadow-[var(--shadow-card)] ${
         muted ? 'bg-[var(--card-muted)]' : 'bg-[var(--card)]'
-      } ${compact ? 'rounded-[14px] p-4' : 'rounded-[22px] p-5'} ${className}`}
+      } ${compact ? 'rounded-[16px] p-4' : 'rounded-[24px] p-6'} ${className}`}
       {...rest}
     >
       {children}

@@ -495,12 +495,12 @@ export function BloomCube({
         </div>
       </div>
 
-      {/* Dynamic soft green floor shadow */}
+      {/* Dynamic soft emerald floor shadow */}
       <div
         aria-hidden="true"
-        className="mt-6 w-48 h-6 rounded-full blur-xl opacity-50 pointer-events-none"
+        className="mt-7 w-52 h-6 rounded-full blur-xl opacity-45 pointer-events-none"
         style={{
-          background: 'radial-gradient(circle, #2fb34a, transparent 70%)',
+          background: 'radial-gradient(circle, #38bd72, transparent 72%)',
           transform: `translateX(${Math.max(-14, Math.min(14, rot.yaw * 0.08))}px) scaleX(${1 + Math.abs(Math.sin((rot.yaw * Math.PI) / 180)) * 0.14})`
         }}
       />
