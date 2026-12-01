@@ -6,8 +6,17 @@ import { AppLayout } from './Layout';
 const CubeHomePage = lazy(() =>
   import('@/features/cube/CubeHomePage').then((m) => ({ default: m.CubeHomePage }))
 );
-const BrandDetailPage = lazy(() =>
-  import('@/features/brands/BrandsPage').then((m) => ({ default: m.BrandDetailPage }))
+const ManMattersPage = lazy(() =>
+  import('@/features/brands/ManMattersPage').then((m) => ({ default: m.ManMattersPage }))
+);
+const BeBodywisePage = lazy(() =>
+  import('@/features/brands/BeBodywisePage').then((m) => ({ default: m.BeBodywisePage }))
+);
+const LittleJoysPage = lazy(() =>
+  import('@/features/brands/LittleJoysPage').then((m) => ({ default: m.LittleJoysPage }))
+);
+const RootLabsPage = lazy(() =>
+  import('@/features/brands/RootLabsPage').then((m) => ({ default: m.RootLabsPage }))
 );
 const HowItWorksPage = lazy(() =>
   import('@/features/brands/HowItWorksPage').then((m) => ({ default: m.HowItWorksPage }))
@@ -60,7 +69,7 @@ export const router = createHashRouter([
         element: (
           <PageLoader>
             <BrandLoaderGate loaderId="man-matters">
-              <BrandDetailPage brandId="man-matters" />
+              <ManMattersPage />
             </BrandLoaderGate>
           </PageLoader>
         )
@@ -70,7 +79,7 @@ export const router = createHashRouter([
         element: (
           <PageLoader>
             <BrandLoaderGate loaderId="be-bodywise">
-              <BrandDetailPage brandId="be-bodywise" />
+              <BeBodywisePage />
             </BrandLoaderGate>
           </PageLoader>
         )
@@ -80,7 +89,7 @@ export const router = createHashRouter([
         element: (
           <PageLoader>
             <BrandLoaderGate loaderId="little-joys">
-              <BrandDetailPage brandId="little-joys" />
+              <LittleJoysPage />
             </BrandLoaderGate>
           </PageLoader>
         )
@@ -90,7 +99,7 @@ export const router = createHashRouter([
         element: (
           <PageLoader>
             <BrandLoaderGate loaderId="root-labs">
-              <BrandDetailPage brandId="root-labs" />
+              <RootLabsPage />
             </BrandLoaderGate>
           </PageLoader>
         )

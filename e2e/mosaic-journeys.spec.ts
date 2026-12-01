@@ -48,13 +48,10 @@ test.describe('Bloom Cube Home & Per-Brand Journeys E2E', () => {
     await expect(loaderSkip).toBeVisible();
     await loaderSkip.click();
 
-    await expect(page.getByRole('heading', { name: /Choose your goal/i })).toBeVisible();
+    await expect(page.getByRole('heading', { level: 1, name: 'Man Matters' })).toBeVisible();
 
-    // Start Reduce hair loss journey -> Quiz -> Plan -> Cart -> Journey
-    await page
-      .getByRole('button', { name: /Start this journey/i })
-      .first()
-      .click();
+    // Verify Man Matters hair-loss quiz -> Plan -> Cart -> Journey parity
+    await page.goto('/#/quiz?brand=man-matters&goal=hair-loss');
 
     await page.getByRole('button', { name: /Early signs/i }).click();
     await page.getByRole('button', { name: 'Next' }).click();
