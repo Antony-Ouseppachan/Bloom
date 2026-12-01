@@ -1,0 +1,118 @@
+{
+  "id": "be-bodywise",
+  "name": "Be Bodywise",
+  "tone": "Warm, clear, reassuring",
+  "accent": "#2b6cb0",
+  "tagline": "Steady, gentle routines for hair, skin, and cycle care.",
+  "leadGoal": "Reduce hair fall",
+  "comingSoon": false,
+  "checkupType": "photo",
+  "checkupGuide": {
+    "title": "Parting or skin check-up",
+    "tips": [
+      "Use soft daylight facing a window — skip harsh flash.",
+      "Tie hair back or part in the exact same spot.",
+      "Keep the camera steady at arm’s length."
+    ],
+    "frameLabel": "Centre your parting or cheek inside the guide"
+  },
+  "goals": [
+    {
+      "id": "hair-fall",
+      "title": "Reduce hair fall",
+      "desc": "Track shedding and support healthier-looking volume.",
+      "sensitive": false
+    },
+    {
+      "id": "clear-skin",
+      "title": "Clearer skin",
+      "desc": "A calm, consistent routine without harsh layering.",
+      "sensitive": false
+    },
+    {
+      "id": "cycle-routine",
+      "title": "Cycle-friendly routine",
+      "desc": "Sensitive topic — gated behind doctor guidance first.",
+      "sensitive": true
+    }
+  ],
+  "quizQuestions": [
+    {
+      "id": "stage",
+      "prompt": "How does it feel right now?",
+      "type": "choice",
+      "options": [
+        { "value": "early", "label": "Just starting to notice it" },
+        { "value": "moderate", "label": "Steady for a few months" },
+        { "value": "advanced", "label": "Been bothering me for a long time" }
+      ]
+    },
+    {
+      "id": "duration",
+      "prompt": "How long has this been on your mind?",
+      "type": "choice",
+      "options": [
+        { "value": "under-3m", "label": "Under 3 months" },
+        { "value": "3-12m", "label": "3 to 12 months" },
+        { "value": "over-1y", "label": "Over a year" }
+      ]
+    },
+    {
+      "id": "preference",
+      "prompt": "How much time do you want to spend daily?",
+      "type": "choice",
+      "options": [
+        { "value": "simple", "label": "Simple (under 2 minutes)" },
+        { "value": "complete", "label": "Complete (morning + night care)" }
+      ]
+    },
+    {
+      "id": "budget",
+      "prompt": "Pick your comfort band:",
+      "type": "choice",
+      "options": [
+        { "value": "starter", "label": "Starter" },
+        { "value": "core", "label": "Core" },
+        { "value": "complete", "label": "Complete" }
+      ]
+    },
+    {
+      "id": "safety",
+      "prompt": "Quick safety check before we build your plan:",
+      "type": "safety",
+      "options": [
+        { "value": "none", "label": "None of these apply" },
+        { "value": "pregnant", "label": "Pregnant or breastfeeding", "isRedFlag": true },
+        { "value": "under-care", "label": "Under medical care for this", "isRedFlag": true },
+        { "value": "allergy", "label": "Severe product allergies", "isRedFlag": true }
+      ]
+    }
+  ],
+  "products": {
+    "bw-serum": {
+      "id": "bw-serum",
+      "name": "Sample Hair Roll-on Serum",
+      "price": 549,
+      "priceLabel": "₹549 (placeholder)"
+    },
+    "bw-gummies": {
+      "id": "bw-gummies",
+      "name": "Sample Biotin-style Gummies",
+      "price": 499,
+      "priceLabel": "₹499 (placeholder)"
+    },
+    "bw-cleanser": {
+      "id": "bw-cleanser",
+      "name": "Sample Gentle Cleanser",
+      "price": 329,
+      "priceLabel": "₹329 (placeholder)"
+    },
+    "bw-gel": {
+      "id": "bw-gel",
+      "name": "Sample Calming Gel",
+      "price": 449,
+      "priceLabel": "₹449 (placeholder)"
+    }
+  },
+  "timeline": "Most people judge results at about 3 months."
+}

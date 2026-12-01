@@ -1,0 +1,134 @@
+{
+  "id": "man-matters",
+  "name": "Man Matters",
+  "tone": "Direct, practical, results-focused",
+  "accent": "#1e3a5f",
+  "tagline": "Clear daily steps for hair, beard, and scalp.",
+  "leadGoal": "Reduce hair loss",
+  "comingSoon": false,
+  "checkupType": "photo",
+  "checkupGuide": {
+    "title": "Hairline + crown check-up",
+    "tips": [
+      "Stand near bright, even window light.",
+      "Keep your phone about 25 cm away at eye or crown level.",
+      "Use the same mirror and angle every 30 days."
+    ],
+    "frameLabel": "Align hairline or crown inside the dashed frame"
+  },
+  "goals": [
+    {
+      "id": "hair-loss",
+      "title": "Reduce hair loss",
+      "desc": "Slow shedding and support fuller density over 90 days.",
+      "sensitive": false
+    },
+    {
+      "id": "beard",
+      "title": "Fuller beard",
+      "desc": "Build a steady evening routine for patchy beard areas.",
+      "sensitive": false
+    },
+    {
+      "id": "scalp",
+      "title": "Calm scalp & dandruff",
+      "desc": "Clear flakes and soothe an itchy scalp.",
+      "sensitive": false
+    }
+  ],
+  "quizQuestions": [
+    {
+      "id": "stage",
+      "prompt": "How would you describe what you notice right now?",
+      "type": "choice",
+      "options": [
+        { "value": "early", "label": "Early signs (mild thinning or few flakes)" },
+        { "value": "moderate", "label": "Noticeable change over the last few months" },
+        { "value": "advanced", "label": "Ongoing for a while, want full support" }
+      ]
+    },
+    {
+      "id": "duration",
+      "prompt": "How long have you noticed this?",
+      "type": "choice",
+      "options": [
+        { "value": "under-3m", "label": "Less than 3 months" },
+        { "value": "3-12m", "label": "3 to 12 months" },
+        { "value": "over-1y", "label": "More than a year" }
+      ]
+    },
+    {
+      "id": "preference",
+      "prompt": "What kind of daily routine can you stick to?",
+      "type": "choice",
+      "options": [
+        { "value": "simple", "label": "Simple (1–2 quick steps a day)" },
+        { "value": "complete", "label": "Complete (3–4 steps, morning + night)" }
+      ]
+    },
+    {
+      "id": "budget",
+      "prompt": "Which monthly budget feels comfortable?",
+      "type": "choice",
+      "options": [
+        { "value": "starter", "label": "Starter (keep it light)" },
+        { "value": "core", "label": "Core (balanced plan)" },
+        { "value": "complete", "label": "Complete (full support)" }
+      ]
+    },
+    {
+      "id": "safety",
+      "prompt": "Any of these apply to you? (Safety check)",
+      "type": "safety",
+      "options": [
+        { "value": "none", "label": "None of these apply" },
+        {
+          "value": "sudden-patchy",
+          "label": "Sudden or coin-sized patchy loss",
+          "isRedFlag": true
+        },
+        { "value": "under-care", "label": "Under active medical care for this", "isRedFlag": true },
+        { "value": "allergy", "label": "Severe allergy or broken skin on scalp", "isRedFlag": true }
+      ]
+    }
+  ],
+  "products": {
+    "mm-serum": {
+      "id": "mm-serum",
+      "name": "Sample Scalp Serum",
+      "price": 599,
+      "priceLabel": "₹599 (placeholder)"
+    },
+    "mm-gummies": {
+      "id": "mm-gummies",
+      "name": "Sample Daily Nutrition Gummies",
+      "price": 449,
+      "priceLabel": "₹449 (placeholder)"
+    },
+    "mm-shampoo": {
+      "id": "mm-shampoo",
+      "name": "Sample Gentle Wash",
+      "price": 349,
+      "priceLabel": "₹349 (placeholder)"
+    },
+    "mm-roller": {
+      "id": "mm-roller",
+      "name": "Sample Scalp Massager Tool",
+      "price": 299,
+      "priceLabel": "₹299 (placeholder)"
+    },
+    "mm-beard-oil": {
+      "id": "mm-beard-oil",
+      "name": "Sample Beard Nourish Oil",
+      "price": 399,
+      "priceLabel": "₹399 (placeholder)"
+    },
+    "mm-scalp-lotion": {
+      "id": "mm-scalp-lotion",
+      "name": "Sample Soothing Scalp Lotion",
+      "price": 429,
+      "priceLabel": "₹429 (placeholder)"
+    }
+  },
+  "timeline": "Most people judge results at about 3 months."
+}

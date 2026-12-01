@@ -1,0 +1,30 @@
+{
+  "brandId": "little-joys",
+  "rules": [
+    {
+      "if": { "preference": "simple" },
+      "then": {
+        "tier": "Starter",
+        "add": ["lj-gummies"],
+        "schedule": { "lj-gummies": "AM daily (parent confirms 1 dose)" },
+        "reasons": {
+          "lj-gummies": "Single daily dose designed for busy mornings."
+        },
+        "whyRule": "Busy parent preference → single-dose Starter plan."
+      }
+    },
+    {
+      "if": {},
+      "then": {
+        "tier": "Core",
+        "add": ["lj-gummies", "lj-mix"],
+        "schedule": { "lj-gummies": "AM daily", "lj-mix": "With evening milk or snack" },
+        "reasons": {
+          "lj-gummies": "Morning habit anchor.",
+          "lj-mix": "Easy nutrition top-up at snack time."
+        },
+        "whyRule": "Standard Little Joys rule → 2-item Core plan."
+      }
+    }
+  ]
+}

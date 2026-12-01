@@ -1,0 +1,82 @@
+{
+  "brandId": "man-matters",
+  "rules": [
+    {
+      "if": { "goal": "hair-loss", "stage": "early", "preference": "simple" },
+      "then": {
+        "tier": "Starter",
+        "add": ["mm-serum", "mm-gummies"],
+        "schedule": { "mm-serum": "PM daily (2 mins)", "mm-gummies": "AM daily after breakfast" },
+        "reasons": {
+          "mm-serum": "Targeted leave-in step for early thinning.",
+          "mm-gummies": "Easy daily habit to support routine consistency."
+        },
+        "whyRule": "Early stage + simple routine → 2-step Starter plan so it’s easy to keep up for 90 days."
+      }
+    },
+    {
+      "if": { "goal": "hair-loss", "preference": "complete" },
+      "then": {
+        "tier": "Complete",
+        "add": ["mm-serum", "mm-gummies", "mm-shampoo", "mm-roller"],
+        "schedule": {
+          "mm-serum": "PM daily",
+          "mm-gummies": "AM daily",
+          "mm-shampoo": "3x a week in shower",
+          "mm-roller": "2x a week before serum"
+        },
+        "reasons": {
+          "mm-serum": "Core evening leave-in step.",
+          "mm-gummies": "Morning nutrition anchor.",
+          "mm-shampoo": "Keeps scalp clean without stripping.",
+          "mm-roller": "Gentle massage step for your evening routine."
+        },
+        "whyRule": "Complete routine preference → 4-step AM/PM + wash-day plan."
+      }
+    },
+    {
+      "if": { "goal": "hair-loss" },
+      "then": {
+        "tier": "Core",
+        "add": ["mm-serum", "mm-gummies", "mm-shampoo"],
+        "schedule": {
+          "mm-serum": "PM daily",
+          "mm-gummies": "AM daily",
+          "mm-shampoo": "3x a week"
+        },
+        "reasons": {
+          "mm-serum": "Evening leave-in step for the crown and hairline.",
+          "mm-gummies": "Simple morning habit anchor.",
+          "mm-shampoo": "Supports a clean scalp between applications."
+        },
+        "whyRule": "Balanced hair-loss rule → 3-step Core plan."
+      }
+    },
+    {
+      "if": { "goal": "beard" },
+      "then": {
+        "tier": "Starter",
+        "add": ["mm-beard-oil", "mm-gummies"],
+        "schedule": { "mm-beard-oil": "PM daily after wash", "mm-gummies": "AM daily" },
+        "reasons": {
+          "mm-beard-oil": "Softens skin and conditions facial hair.",
+          "mm-gummies": "Pairs with your morning routine."
+        },
+        "whyRule": "Beard goal → simple 2-step evening + morning habit."
+      }
+    },
+    {
+      "if": { "goal": "scalp" },
+      "then": {
+        "tier": "Starter",
+        "add": ["mm-shampoo", "mm-scalp-lotion"],
+        "schedule": { "mm-shampoo": "3x a week", "mm-scalp-lotion": "PM on wash days" },
+        "reasons": {
+          "mm-shampoo": "Clears buildup and flakes gently.",
+          "mm-scalp-lotion": "Calms dry, itchy spots overnight."
+        },
+        "whyRule": "Scalp comfort goal → wash-day focused 2-step plan."
+      }
+    }
+  ]
+}

@@ -1,0 +1,49 @@
+{
+  "brandId": "be-bodywise",
+  "rules": [
+    {
+      "if": { "goal": "hair-fall", "preference": "simple" },
+      "then": {
+        "tier": "Starter",
+        "add": ["bw-serum", "bw-gummies"],
+        "schedule": { "bw-serum": "PM daily on parting", "bw-gummies": "AM daily" },
+        "reasons": {
+          "bw-serum": "Easy roll-on step before sleep.",
+          "bw-gummies": "Daily morning anchor."
+        },
+        "whyRule": "Simple hair-fall preference → 2-step Starter plan."
+      }
+    },
+    {
+      "if": { "goal": "hair-fall" },
+      "then": {
+        "tier": "Core",
+        "add": ["bw-serum", "bw-gummies", "bw-cleanser"],
+        "schedule": {
+          "bw-serum": "PM daily",
+          "bw-gummies": "AM daily",
+          "bw-cleanser": "3x a week"
+        },
+        "reasons": {
+          "bw-serum": "Targeted parting application.",
+          "bw-gummies": "Supports daily consistency.",
+          "bw-cleanser": "Gentle wash without dryness."
+        },
+        "whyRule": "Standard hair-fall rule → 3-step Core plan."
+      }
+    },
+    {
+      "if": { "goal": "clear-skin" },
+      "then": {
+        "tier": "Starter",
+        "add": ["bw-cleanser", "bw-gel"],
+        "schedule": { "bw-cleanser": "AM + PM daily", "bw-gel": "PM after cleansing" },
+        "reasons": {
+          "bw-cleanser": "Removes daily buildup gently.",
+          "bw-gel": "Light, non-sticky evening layer."
+        },
+        "whyRule": "Clearer skin rule → gentle 2-step cleanse + calm plan."
+      }
+    }
+  ]
+}

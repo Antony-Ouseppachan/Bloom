@@ -1,0 +1,100 @@
+{
+  "id": "little-joys",
+  "name": "Little Joys",
+  "tone": "Parent-first, calm, one-handed",
+  "accent": "#d99b00",
+  "tagline": "Parent-led daily habits for growing kids. No child photos, no pressure.",
+  "leadGoal": "Fewer sick days",
+  "comingSoon": false,
+  "checkupType": "parent-checkin",
+  "checkupGuide": {
+    "title": "Monthly parent check-in",
+    "tips": [
+      "Log your child’s height and weekly signals (appetite, energy, sleep).",
+      "No child photos are ever requested or stored.",
+      "You stay in full control — kids never see streaks."
+    ]
+  },
+  "goals": [
+    {
+      "id": "fewer-sick-days",
+      "title": "Fewer sick days",
+      "desc": "One simple daily dose to support everyday resilience.",
+      "sensitive": false
+    },
+    {
+      "id": "better-appetite",
+      "title": "Better appetite",
+      "desc": "Gentle mealtime support for picky eaters.",
+      "sensitive": false
+    },
+    {
+      "id": "focus-brain",
+      "title": "Focus & brain support",
+      "desc": "Calm morning habit for school days.",
+      "sensitive": false
+    },
+    {
+      "id": "strong-bones",
+      "title": "Strong bones",
+      "desc": "Daily nutrition support for active growth.",
+      "sensitive": false
+    }
+  ],
+  "quizQuestions": [
+    {
+      "id": "ageBand",
+      "prompt": "Which age band is your child in?",
+      "type": "choice",
+      "options": [
+        { "value": "under-2", "label": "Under 2 years", "isRedFlag": true },
+        { "value": "2-5", "label": "2 to 5 years" },
+        { "value": "6-10", "label": "6 to 10 years" },
+        { "value": "11-plus", "label": "11+ years" }
+      ]
+    },
+    {
+      "id": "stage",
+      "prompt": "What prompted you to start now?",
+      "type": "choice",
+      "options": [
+        { "value": "early", "label": "Just building a good daily habit" },
+        { "value": "moderate", "label": "Noticed a dip over the last few months" }
+      ]
+    },
+    {
+      "id": "preference",
+      "prompt": "How busy are your mornings?",
+      "type": "choice",
+      "options": [
+        { "value": "simple", "label": "Very busy — 1-tap single dose only" },
+        { "value": "complete", "label": "We can do a morning + evening routine" }
+      ]
+    },
+    {
+      "id": "safety",
+      "prompt": "Parent safety check:",
+      "type": "safety",
+      "options": [
+        { "value": "none", "label": "None of these apply" },
+        { "value": "under-care", "label": "Child is under active medical care", "isRedFlag": true },
+        { "value": "allergy", "label": "Known food or supplement allergy", "isRedFlag": true }
+      ]
+    }
+  ],
+  "products": {
+    "lj-gummies": {
+      "id": "lj-gummies",
+      "name": "Sample Daily Kids Gummy",
+      "price": 399,
+      "priceLabel": "₹399 (placeholder)"
+    },
+    "lj-mix": {
+      "id": "lj-mix",
+      "name": "Sample Milk/Meal Mix",
+      "price": 499,
+      "priceLabel": "₹499 (placeholder)"
+    }
+  },
+  "timeline": "Most parents review monthly signals over 3 months."
+}
