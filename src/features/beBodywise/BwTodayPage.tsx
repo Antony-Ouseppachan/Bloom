@@ -66,18 +66,19 @@ export function BwTodayPage() {
     : plan.items.filter((item) => activeStepIds.includes(item.product.id)).length;
   const latestRating = checkups[checkups.length - 1]?.rating ?? null;
   const coachNote = adaptBwPlan(latestRating, stats.consistencyPct, profile?.intent);
-  const lowShelfMatch = shelf
-    .filter((item) => !dismissedRunwayIds.includes(item.id))
+  const lowShelfMatch = (shelf ?? [])
+    .filter((item) => !(dismissedRunwayIds ?? []).includes(item.id))
     .map((item) => ({ item, runway: estimateRunway(item) }))
     .find(({ runway }) => runway.isLow);
+  const suggestedItems = plan.suggestedItems ?? plan.items.filter((i) => !i.ownedOnShelf);
   const showWeeklySuggestion =
     Boolean(profile) &&
     profile?.intent !== 'track' &&
     !plan.noNewProductsNeeded &&
-    plan.suggestedItems.length > 0 &&
+    suggestedItems.length > 0 &&
     !lowShelfMatch &&
-    canShowWeeklySuggestion(profile!.suggestions, lastSuggestionDismissedAt, today);
-  const topSuggestion = showWeeklySuggestion ? plan.suggestedItems[0] : null;
+    canShowWeeklySuggestion(profile?.suggestions ?? 'on', lastSuggestionDismissedAt ?? null, today);
+  const topSuggestion = showWeeklySuggestion ? suggestedItems[0] : null;
 
   return (
     <div className="space-y-4">

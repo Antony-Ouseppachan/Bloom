@@ -380,7 +380,7 @@ export const useBeBodywiseStore = create<BeBodywiseState>()(
     }),
     {
       name: 'bloom-be-bodywise-v1',
-      version: 2,
+      version: 3,
       storage: createJSONStorage(() => safeLocalStorage),
       migrate: (persisted: unknown) => {
         const raw = (persisted ?? {}) as Partial<BeBodywiseState>;
