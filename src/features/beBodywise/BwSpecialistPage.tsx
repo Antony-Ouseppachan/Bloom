@@ -201,7 +201,7 @@ export function BwSpecialistPage() {
   };
 
   return (
-    <div className="max-w-[720px] mx-auto h-[calc(100dvh-148px)] min-h-[460px] max-h-[780px] flex flex-col">
+    <div className="max-w-[720px] mx-auto h-[calc(100dvh-112px)] min-h-[460px] max-h-[820px] flex flex-col">
       <Card className="p-0 overflow-hidden flex flex-col flex-1 min-h-0">
         {/* Chat Top Bar */}
         <header className="shrink-0 px-5 py-3 border-b border-[var(--border)] bg-[var(--card-muted)]/60 flex items-center justify-between gap-3">

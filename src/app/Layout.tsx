@@ -1,11 +1,14 @@
 import { lazy, Suspense, useEffect, useState } from 'react';
 import { NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom';
-import { ArrowLeftRight, Moon, Sun, X } from 'lucide-react';
+import { ArrowLeftRight, BookOpen, Moon, Sun, Trash2, X } from 'lucide-react';
 import { BRAND } from '@/brand/constants';
 import { Logo } from '@/brand/Logo';
 import type { CubeFace, CubeFaceId } from '@/data/cube';
 import { computeStreak } from '@/domain/streak/streakEngine';
+import { useBeBodywiseStore } from '@/store/useBeBodywiseStore';
 import { useActiveJourney, useJourneyStore } from '@/store/useJourneyStore';
+import { Button } from '@/ui/Button';
+import { Card } from '@/ui/Card';
 import { Chip } from '@/ui/Chip';
 import { Toast } from '@/ui/Toast';
 
@@ -57,8 +60,16 @@ export function AppLayout() {
   const { pathname } = useLocation();
   const navigate = useNavigate();
   const [cubeOverlayOpen, setCubeOverlayOpen] = useState(false);
+  const [deleteConfirmOpen, setDeleteConfirmOpen] = useState(false);
+  const [deleteCountdown, setDeleteCountdown] = useState(5);
+
+  const bwHasProfile = useBeBodywiseStore((s) =>
+    Boolean(s.profile || s.gender || s.age !== null || s.isAdult !== null)
+  );
+  const resetBeBodywise = useBeBodywiseStore((s) => s.resetBeBodywise);
 
   const currentBrand = SWITCH_BRANDS.find((b) => pathname.startsWith(b.basePath)) ?? null;
+  const isBeBodywise = currentBrand?.id === 'be-bodywise';
 
   useEffect(() => {
     document.documentElement.setAttribute('data-theme', theme);
@@ -78,6 +89,34 @@ export function AppLayout() {
     window.addEventListener('keydown', onKeyDown);
     return () => window.removeEventListener('keydown', onKeyDown);
   }, [cubeOverlayOpen]);
+
+  useEffect(() => {
+    if (!deleteConfirmOpen) return;
+    setDeleteCountdown(5);
+    const interval = window.setInterval(() => {
+      setDeleteCountdown((prev) => {
+        if (prev <= 1) {
+          window.clearInterval(interval);
+          return 0;
+        }
+        return prev - 1;
+      });
+    }, 1000);
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') setDeleteConfirmOpen(false);
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => {
+      window.clearInterval(interval);
+      window.removeEventListener('keydown', onKeyDown);
+    };
+  }, [deleteConfirmOpen]);
+
+  const handleConfirmDelete = async () => {
+    await resetBeBodywise();
+    setDeleteConfirmOpen(false);
+    navigate('/be-bodywise/start');
+  };
 
   const handleSelectCubeFace = (face: CubeFace) => {
     if (currentBrand && currentBrand.id !== face.id) {
@@ -117,7 +156,29 @@ export function AppLayout() {
           </div>
 
           <div className="flex items-center gap-2">
-            {active.profile && (
+            {isBeBodywise && (
+              <>
+                <NavLink
+                  to="/be-bodywise/learn"
+                  className="inline-flex items-center gap-1.5 min-h-[38px] px-3 rounded-full bg-[var(--card-muted)] border border-[var(--border)] text-xs font-bold text-[var(--green-btn)] dark:text-[var(--green-light)] hover:border-[var(--green)] transition-colors"
+                >
+                  <BookOpen className="w-3.5 h-3.5" aria-hidden="true" />
+                  <span className="hidden sm:inline">Myth or fact</span>
+                </NavLink>
+                {bwHasProfile && (
+                  <button
+                    type="button"
+                    aria-label="Delete profile"
+                    onClick={() => setDeleteConfirmOpen(true)}
+                    className="inline-flex items-center gap-1.5 min-h-[38px] px-3 rounded-full bg-[var(--card-muted)] border border-[var(--border)] text-xs font-bold text-[#c92a2a] dark:text-[#ff8787] hover:border-[#c92a2a]/60 transition-colors cursor-pointer"
+                  >
+                    <Trash2 className="w-3.5 h-3.5" aria-hidden="true" />
+                    <span className="hidden sm:inline">Delete profile</span>
+                  </button>
+                )}
+              </>
+            )}
+            {active.profile && !isBeBodywise && (
               <NavLink to="/bloom">
                 <Chip tone="green">
                   🌸 {stats.doneCount}d · {active.seeds.balance} {BRAND.currency.plural}
@@ -205,6 +266,38 @@ export function AppLayout() {
               Drag to rotate · Tap a face to switch (current progress is saved locally)
             </p>
           </div>
+        </div>
+      )}
+
+      {deleteConfirmOpen && (
+        <div
+          className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/45 backdrop-blur-xs no-print"
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="bw-delete-title"
+        >
+          <Card className="max-w-[420px] w-full p-6 space-y-4 shadow-[var(--shadow-lifted)]">
+            <h2 id="bw-delete-title" className="text-xl font-extrabold m-0">
+              Delete your profile?
+            </h2>
+            <p className="text-sm text-[var(--ink-muted)] m-0 leading-relaxed">
+              This will permanently remove your profile, quiz answers, routine, shelf, streak, and
+              all saved progress photos on this device.
+            </p>
+            <div className="flex flex-wrap items-center justify-end gap-2.5 pt-2">
+              <Button type="button" variant="secondary" onClick={() => setDeleteConfirmOpen(false)}>
+                Cancel
+              </Button>
+              <Button
+                type="button"
+                variant="danger"
+                disabled={deleteCountdown > 0}
+                onClick={() => void handleConfirmDelete()}
+              >
+                {deleteCountdown > 0 ? `Confirm delete (${deleteCountdown}s)` : 'Confirm delete'}
+              </Button>
+            </div>
+          </Card>
         </div>
       )}
 
