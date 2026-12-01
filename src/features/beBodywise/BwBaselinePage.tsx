@@ -36,7 +36,7 @@ export function BwBaselinePage() {
       <Chip tone="green">Optional · Step 1 of tracking</Chip>
       <Card className="space-y-4">
         <h1 className="text-2xl font-extrabold m-0">
-          Take a private Week 0 {track === 'skin' ? 'skin' : 'parting'} photo
+          Take a Week 0 {track === 'skin' ? 'skin' : 'parting'} photo
         </h1>
 
         <div className="border-2 border-dashed border-[var(--green)] rounded-[14px] p-4 bg-[var(--green-soft)] text-sm">
