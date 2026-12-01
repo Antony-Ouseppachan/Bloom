@@ -2,12 +2,16 @@ import { describe, it, expect } from 'vitest';
 import { computeStreak, plantStage, restDayRule } from './streakEngine';
 
 describe('streakEngine', () => {
-  it('maps doneCount to plant stages at 7/14/30/60/90 days', () => {
+  it('maps doneCount to 5 bloom stages at 7/14/30/60/90 days', () => {
     expect(plantStage(0)).toEqual({ stage: 'seed', stageLabel: 'Seed', nextMilestone: 7 });
     expect(plantStage(7)).toEqual({ stage: 'sprout', stageLabel: 'Sprout', nextMilestone: 14 });
-    expect(plantStage(14)).toEqual({ stage: 'leaves', stageLabel: 'Leaves', nextMilestone: 30 });
-    expect(plantStage(30)).toEqual({ stage: 'bloom', stageLabel: 'Bloom', nextMilestone: 60 });
-    expect(plantStage(60)).toEqual({ stage: 'bloom', stageLabel: 'Bloom', nextMilestone: 90 });
+    expect(plantStage(14)).toEqual({ stage: 'bud', stageLabel: 'Bud', nextMilestone: 30 });
+    expect(plantStage(30)).toEqual({ stage: 'opening', stageLabel: 'Opening', nextMilestone: 60 });
+    expect(plantStage(60)).toEqual({
+      stage: 'full-bloom',
+      stageLabel: 'Full bloom',
+      nextMilestone: 90
+    });
   });
 
   it('enforces 1 free rest day per 7-day window', () => {

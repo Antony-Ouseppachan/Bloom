@@ -1,5 +1,6 @@
 import { Link } from 'react-router-dom';
 import { motion } from 'motion/react';
+import { BRAND } from '@/brand/constants';
 import { BRANDS } from '@/data';
 import { computeStreak } from '@/domain/streak/streakEngine';
 import { useActiveJourney, useJourneyStore } from '@/store/useJourneyStore';
@@ -15,7 +16,7 @@ export function HomePage() {
       <section className="grid gap-6 md:grid-cols-[1.25fr_0.75fr] items-center py-2">
         <div>
           <Chip tone="green" className="mb-3.5">
-            Pick a goal. Get a plan. Stay consistent. See the change.
+            {BRAND.tagline}
           </Chip>
           <h1 className="text-[clamp(1.85rem,5vw,2.85rem)] font-extrabold leading-[1.15] tracking-tight mb-3">
             Building habits{' '}
@@ -57,22 +58,20 @@ export function HomePage() {
         >
           <PlantIllustration stage={stats.stage} paused={stats.paused} size={150} />
           <h2 className="text-lg font-bold mt-2.5 mb-1">
-            {active.profile
-              ? `${stats.stageLabel} stage · ${stats.doneCount} days`
-              : 'Your streak garden'}
+            {active.profile ? `${stats.stageLabel} stage · ${stats.doneCount} days` : 'Your bloom'}
           </h2>
           <p className="text-sm text-[var(--ink-muted)] mb-2.5">
             {active.profile
               ? stats.paused
-                ? 'Welcome back. Your plant is waiting.'
+                ? BRAND.pausedMessage
                 : `Next milestone: ${stats.nextMilestone} days`
-              : 'Grows from seed to bloom as you stay consistent. Rest days never hurt it.'}
+              : 'Grows from seed to full bloom as you stay consistent. Rest days never hurt it.'}
           </p>
           <Link
             to="/journey"
             className="text-sm font-bold text-[var(--green-btn)] dark:text-[var(--green-light)]"
           >
-            See your garden →
+            See {BRAND.bloomNoun} →
           </Link>
         </motion.div>
       </section>
@@ -118,7 +117,7 @@ export function HomePage() {
       </motion.section>
 
       <Card>
-        <h2 className="text-xl font-extrabold mb-3.5">How Mosaic Journeys works</h2>
+        <h2 className="text-xl font-extrabold mb-3.5">How {BRAND.name} works</h2>
         <div className="grid gap-4 md:grid-cols-3">
           <Card muted compact>
             <Chip tone="green" className="mb-2">
@@ -136,7 +135,7 @@ export function HomePage() {
             </Chip>
             <h3 className="font-bold mb-1">Tap “Done today”</h3>
             <p className="text-sm text-[var(--ink-muted)] m-0">
-              Grow your streak plant with kind rules: 1 free rest day a week, and a missed day only
+              Grow {BRAND.bloomNoun} with kind rules: 1 free rest day a week, and a missed day only
               pauses — never resets.
             </p>
           </Card>

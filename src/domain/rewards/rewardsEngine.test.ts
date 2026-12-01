@@ -14,7 +14,7 @@ describe('rewardsEngine', () => {
     expect(res.ok).toBe(true);
     if (res.ok) {
       expect(res.balance).toBe(60);
-      expect(res.record.code).toBe('SEED5-ABCD');
+      expect(res.record.code).toBe('PETAL5-ABCD');
       const second = redeemReward(res.balance, res.redeemed, reward, 'EFGH');
       expect(second.ok).toBe(false);
     }

@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { motion } from 'motion/react';
+import { BRAND } from '@/brand/constants';
 import { getBrandById } from '@/data';
 import { computeStreak } from '@/domain/streak/streakEngine';
 import { addDaysLocalISO, todayLocalISO } from '@/lib/date';
@@ -62,21 +63,21 @@ export function JourneyPage() {
           <h1 className="text-3xl font-extrabold m-0">Your daily journey</h1>
         </div>
         <Chip tone="green" className="text-base px-4 py-2">
-          🌱 {active.seeds.balance} Seeds
+          🌸 {active.seeds.balance} {BRAND.currency.plural}
         </Chip>
       </div>
 
       {isKids && (
         <Notice tone="sky">
-          <strong>Parent-controlled mode:</strong> Your child never sees streaks or points. You
-          confirm the single daily dose below.
+          <strong>Parent-controlled mode:</strong> Your child never sees streaks or{' '}
+          {BRAND.currency.lowerPlural}. You confirm the single daily dose below.
         </Notice>
       )}
 
       {stats.paused && (
         <Notice tone="warn">
-          <strong>Welcome back. Your plant is waiting.</strong> A missed day only pauses growth — it
-          never resets your progress.
+          <strong>{BRAND.pausedMessage}</strong> A missed day only pauses growth — it never resets
+          your progress.
         </Notice>
       )}
 
@@ -99,7 +100,7 @@ export function JourneyPage() {
                 ? '✓ Logged for today'
                 : isKids
                   ? '✓ Parent confirms today’s dose'
-                  : '✓ Done today (+10 Seeds)'}
+                  : '✓ Done today (+10 Petals)'}
             </Button>
             <Button
               type="button"

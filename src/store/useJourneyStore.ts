@@ -152,8 +152,8 @@ export const useJourneyStore = create<JourneyStoreState>()(
         const nextSeeds = { ...active.seeds, balance };
         const msg =
           milestoneBonus > 0
-            ? `+${earned} Seeds (includes +${milestoneBonus} milestone bonus)!`
-            : `+${earned} Seeds! Your plant grew a little today.`;
+            ? `+${earned} Petals (includes +${milestoneBonus} milestone bonus)!`
+            : `+${earned} Petals! Your bloom grew a little today.`;
 
         if (state.sampleData) {
           set({
@@ -172,7 +172,7 @@ export const useJourneyStore = create<JourneyStoreState>()(
         if (active.log.some((e) => e.date === today) || restDayRule(active.log, clock)) return;
 
         const nextLog: LogEntry[] = [...active.log, { date: today, done: false, rest: true }];
-        const msg = 'Rest day logged. Your plant is safe and waiting.';
+        const msg = 'Rest day logged. Your bloom is safe and waiting.';
         if (state.sampleData) {
           set({ sampleData: { ...state.sampleData, log: nextLog }, toastMessage: msg });
         } else {

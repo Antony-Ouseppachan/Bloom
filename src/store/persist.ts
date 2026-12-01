@@ -1,3 +1,4 @@
+import { BRAND } from '@/brand/constants';
 import type { BrandConfig, Product } from '@/data/schemas';
 import type {
   CheckupRecord,
@@ -7,8 +8,9 @@ import type {
   RedeemedReward
 } from '@/domain/types';
 
-export const STORE_VERSION = 2;
-export const STORE_STORAGE_KEY = 'mosaic-journeys-store';
+export const STORE_VERSION = 3;
+export const STORE_STORAGE_KEY = BRAND.storageKey;
+export const LEGACY_STORAGE_KEY = BRAND.legacyStorageKey;
 
 export interface PersistedState {
   profile: {
@@ -45,8 +47,7 @@ export function migratePersistedState(persisted: unknown, version: number): Pers
 
   const state = { ...(persisted as Record<string, unknown>) };
 
-  // v0/v1 -> v2: ensure cart array and seeds structure exist
-  if (version < 2) {
+  if (version < 3) {
     if (!Array.isArray(state.cart)) state.cart = [];
     if (!state.seeds || typeof state.seeds !== 'object') {
       state.seeds = { balance: 0, redeemed: [] };
@@ -60,4 +61,25 @@ export function migratePersistedState(persisted: unknown, version: number): Pers
     ...INITIAL_PERSISTED_STATE,
     ...(state as Partial<PersistedState>)
   };
+}
+
+/**
+ * Migrates data from the legacy `mosaic-journeys-store` localStorage key
+ * to `bloom-v1` and removes the legacy key.
+ */
+export function migrateLegacyStorageKey(storage: Storage): boolean {
+  try {
+    const current = storage.getItem(STORE_STORAGE_KEY);
+    if (current) return false;
+    const legacy = storage.getItem(LEGACY_STORAGE_KEY);
+    if (!legacy) return false;
+
+    const parsed = JSON.parse(legacy) as { state?: unknown; version?: number };
+    const migrated = migratePersistedState(parsed.state ?? parsed, parsed.version ?? 2);
+    storage.setItem(STORE_STORAGE_KEY, JSON.stringify({ state: migrated, version: STORE_VERSION }));
+    storage.removeItem(LEGACY_STORAGE_KEY);
+    return true;
+  } catch {
+    return false;
+  }
 }

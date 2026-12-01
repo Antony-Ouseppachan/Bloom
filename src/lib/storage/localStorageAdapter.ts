@@ -1,8 +1,13 @@
 import type { StateStorage } from 'zustand/middleware';
+import { BRAND } from '@/brand/constants';
+import { migrateLegacyStorageKey } from '@/store/persist';
 
 export const safeLocalStorage: StateStorage = {
   getItem: (name: string): string | null => {
     try {
+      if (name === BRAND.storageKey) {
+        migrateLegacyStorageKey(window.localStorage);
+      }
       return window.localStorage.getItem(name);
     } catch {
       return null;

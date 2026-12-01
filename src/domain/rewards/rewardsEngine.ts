@@ -35,7 +35,7 @@ export function redeemReward(
     return { ok: false, reason: 'Reward already redeemed (single-use).' };
   }
   if (balance < reward.cost) {
-    return { ok: false, reason: `Need ${reward.cost - balance} more Seeds.` };
+    return { ok: false, reason: `Need ${reward.cost - balance} more Petals.` };
   }
 
   const record: RedeemedReward = {

@@ -1,4 +1,4 @@
-export type PlantStage = 'seed' | 'sprout' | 'leaves' | 'bloom';
+import type { PlantStage } from '@/domain/types';
 
 export interface PlantIllustrationProps {
   stage: PlantStage;
@@ -13,7 +13,7 @@ export function PlantIllustration({
   size = 160,
   className = ''
 }: PlantIllustrationProps) {
-  const label = `Streak plant at ${stage} stage${paused ? ', currently paused' : ''}`;
+  const label = `Your bloom at ${stage} stage${paused ? ', currently resting' : ''}`;
 
   return (
     <svg
@@ -71,17 +71,28 @@ export function PlantIllustration({
         </>
       )}
 
-      {stage === 'leaves' && (
+      {stage === 'bud' && (
         <>
-          <path d="M80 120 L80 54" stroke="#1e8a37" strokeWidth="6" strokeLinecap="round" />
-          <path d="M80 98 C60 92, 52 76, 62 68 C72 62, 80 80, 80 98Z" fill="#1c7c32" />
-          <path d="M80 88 C100 82, 108 66, 98 58 C88 52, 80 70, 80 88Z" fill="#2fb34a" />
-          <path d="M80 68 C64 58, 60 44, 70 38 C78 34, 80 52, 80 68Z" fill="#6fd67f" />
-          <path d="M80 62 C96 52, 100 38, 90 32 C82 28, 80 46, 80 62Z" fill="#2fb34a" />
+          <path d="M80 120 L80 58" stroke="#1e8a37" strokeWidth="5.5" strokeLinecap="round" />
+          <path d="M80 96 C60 90, 52 74, 62 66 C72 60, 80 78, 80 96Z" fill="#1c7c32" />
+          <path d="M80 86 C100 80, 108 64, 98 56 C88 50, 80 68, 80 86Z" fill="#2fb34a" />
+          <path d="M80 42 C72 52, 74 62, 80 64 C86 62, 88 52, 80 42Z" fill="#6fd67f" />
         </>
       )}
 
-      {stage === 'bloom' && (
+      {stage === 'opening' && (
+        <>
+          <path d="M80 120 L80 52" stroke="#1e8a37" strokeWidth="6" strokeLinecap="round" />
+          <path d="M80 98 C58 92, 50 74, 62 66 C72 60, 80 80, 80 98Z" fill="#1c7c32" />
+          <path d="M80 88 C102 82, 110 64, 98 56 C88 50, 80 70, 80 88Z" fill="#2fb34a" />
+          <circle cx="71" cy="46" r="9" fill="#6fd67f" />
+          <circle cx="89" cy="46" r="9" fill="#2fb34a" />
+          <circle cx="80" cy="36" r="10" fill="#6fd67f" />
+          <circle cx="80" cy="44" r="5" fill="#f7c948" />
+        </>
+      )}
+
+      {stage === 'full-bloom' && (
         <>
           <path d="M80 120 L80 50" stroke="#1e8a37" strokeWidth="6" strokeLinecap="round" />
           <path d="M80 98 C58 92, 50 74, 62 66 C72 60, 80 80, 80 98Z" fill="#1c7c32" />
@@ -90,6 +101,8 @@ export function PlantIllustration({
           <circle cx="66" cy="46" r="10" fill="#2fb34a" />
           <circle cx="94" cy="46" r="10" fill="#2fb34a" />
           <circle cx="80" cy="30" r="10" fill="#2fb34a" />
+          <circle cx="69" cy="34" r="8" fill="#6fd67f" />
+          <circle cx="91" cy="34" r="8" fill="#6fd67f" />
           <circle cx="80" cy="42" r="7" fill="#f7c948" />
         </>
       )}

@@ -1,9 +1,9 @@
 {
-  "name": "mosaic-journeys",
+  "name": "bloom",
   "version": "1.0.0",
   "private": true,
   "type": "module",
-  "description": "Goal-first wellness journeys concept for Mosaic Wellness",
+  "description": "Bloom — Pick a goal. Show up. See the change. A concept for Mosaic Wellness",
   "scripts": {
     "dev": "vite",
     "build": "tsc -b && vite build",

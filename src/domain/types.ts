@@ -25,7 +25,7 @@ export interface LogEntry {
   rest: boolean;
 }
 
-export type PlantStage = 'seed' | 'sprout' | 'leaves' | 'bloom';
+export type PlantStage = 'seed' | 'sprout' | 'bud' | 'opening' | 'full-bloom';
 
 export interface StreakSummary {
   doneCount: number;

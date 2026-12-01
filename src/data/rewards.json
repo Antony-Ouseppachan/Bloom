@@ -4,7 +4,7 @@
     "days": 14,
     "cost": 140,
     "title": "5% off next refill",
-    "codePrefix": "SEED5",
+    "codePrefix": "PETAL5",
     "desc": "Earned at 14 days of steady check-ins."
   },
   {
@@ -12,7 +12,7 @@
     "days": 30,
     "cost": 300,
     "title": "10% off next refill",
-    "codePrefix": "STEADY10",
+    "codePrefix": "BLOOM10",
     "desc": "Earned at 30 days — your first check-up milestone."
   },
   {

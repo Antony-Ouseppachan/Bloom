@@ -11,6 +11,7 @@ import {
   Sprout,
   Sun
 } from 'lucide-react';
+import { BRAND } from '@/brand/constants';
 import { useActiveJourney, useJourneyStore } from '@/store/useJourneyStore';
 import { Toast } from '@/ui/Toast';
 
@@ -75,7 +76,7 @@ export function AppLayout() {
                 strokeLinejoin="round"
               />
             </svg>
-            <span>Mosaic Journeys</span>
+            <span>{BRAND.wordmark}</span>
           </NavLink>
 
           <nav className="hidden md:flex items-center gap-1.5" aria-label="Primary">
@@ -149,8 +150,7 @@ export function AppLayout() {
 
       <footer className="max-w-[1100px] w-full mx-auto px-4 py-5 mt-6 border-t-2 border-[var(--border)] flex flex-col md:flex-row md:items-center justify-between gap-3 text-sm text-[var(--ink-muted)] no-print">
         <div>
-          <strong className="text-[var(--ink)]">Mosaic Journeys</strong> — A concept built for a
-          fellowship application. Sample protocols, not medical advice.
+          <strong className="text-[var(--ink)]">{BRAND.footerLockup}</strong> · {BRAND.disclaimer}
         </div>
         <div className="flex flex-wrap items-center gap-2">
           <button

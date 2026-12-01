@@ -12,15 +12,14 @@ export function plantStage(doneCount: number): {
   stageLabel: string;
   nextMilestone: number;
 } {
+  if (doneCount >= 60) {
+    return { stage: 'full-bloom', stageLabel: 'Full bloom', nextMilestone: 90 };
+  }
   if (doneCount >= 30) {
-    return {
-      stage: 'bloom',
-      stageLabel: 'Bloom',
-      nextMilestone: doneCount >= 60 ? 90 : 60
-    };
+    return { stage: 'opening', stageLabel: 'Opening', nextMilestone: 60 };
   }
   if (doneCount >= 14) {
-    return { stage: 'leaves', stageLabel: 'Leaves', nextMilestone: 30 };
+    return { stage: 'bud', stageLabel: 'Bud', nextMilestone: 30 };
   }
   if (doneCount >= 7) {
     return { stage: 'sprout', stageLabel: 'Sprout', nextMilestone: 14 };
