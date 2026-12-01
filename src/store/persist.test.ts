@@ -6,6 +6,7 @@ import {
   migratePersistedState,
   STORE_STORAGE_KEY
 } from './persist';
+import { useBeBodywiseStore } from './useBeBodywiseStore';
 
 describe('persist migration', () => {
   beforeEach(() => {
@@ -47,5 +48,31 @@ describe('persist migration', () => {
 
     const rawNew = window.localStorage.getItem(STORE_STORAGE_KEY);
     expect(rawNew).toContain('"balance":120');
+  });
+
+  it('migrates Be Bodywise v1 store state to v2 with intent, suggestions, and shelf metadata defaults', () => {
+    const migrate = useBeBodywiseStore.persist.getOptions().migrate;
+    expect(migrate).toBeTypeOf('function');
+    const v1 = {
+      profile: {
+        track: 'skin',
+        concern: 'acne-marks',
+        preference: 'minimal',
+        safetyMedical: 'none'
+      },
+      shelf: [{ id: 's1', name: 'Cleanser', step: 'cleanse' }]
+    };
+    const migrated = migrate!(v1, 1) as {
+      profile: { intent: string; suggestions: string };
+      shelf: Array<{ usage: string; level: string }>;
+      dismissedRunwayIds: string[];
+      chat: { nodeId: string; history: unknown[] };
+    };
+    expect(migrated.profile.intent).toBe('mix');
+    expect(migrated.profile.suggestions).toBe('on');
+    expect(migrated.shelf[0]!.usage).toBe('both');
+    expect(migrated.shelf[0]!.level).toBe('full');
+    expect(migrated.dismissedRunwayIds).toEqual([]);
+    expect(migrated.chat.nodeId).toBe('ageGate');
   });
 });

@@ -60,8 +60,55 @@ export const BwMythSchema = z.object({
 
 export const BwMythsFileSchema = z.array(BwMythSchema).min(1);
 
+export const IntentModeSchema = z.enum(['plan', 'have', 'track', 'mix']);
+export type IntentMode = z.infer<typeof IntentModeSchema>;
+
+export const SuggestionsPrefSchema = z.enum(['on', 'off']);
+export type SuggestionsPref = z.infer<typeof SuggestionsPrefSchema>;
+
+export const ShelfUsageSchema = z.enum(['am', 'pm', 'both', 'sometimes']);
+export type ShelfUsage = z.infer<typeof ShelfUsageSchema>;
+
+export const ShelfLevelSchema = z.enum(['full', 'half', 'low']);
+export type ShelfLevel = z.infer<typeof ShelfLevelSchema>;
+
+export const DialogueExpectsSchema = z.enum([
+  'chips',
+  'text',
+  'number',
+  'multiselect',
+  'shelf-add'
+]);
+export type DialogueExpects = z.infer<typeof DialogueExpectsSchema>;
+
+export const DialogueChipSchema = z.object({
+  value: z.string().min(1),
+  label: z.string().min(1),
+  isRedFlag: z.boolean().optional(),
+  flagLabel: z.string().optional()
+});
+
+export const DialogueNodeSchema = z.object({
+  id: z.string().min(1),
+  say: z.array(z.string().min(1)).min(1),
+  expects: DialogueExpectsSchema,
+  writes: z.string().optional(),
+  options: z.array(DialogueChipSchema).default([]),
+  next: z.union([z.string().min(1), z.record(z.string(), z.string().min(1)), z.null()])
+});
+
+export const DialogueGraphSchema = z.object({
+  startNodeId: z.string().min(1),
+  nodes: z.record(z.string(), DialogueNodeSchema)
+});
+
+export type DialogueNode = z.infer<typeof DialogueNodeSchema>;
+export type DialogueGraph = z.infer<typeof DialogueGraphSchema>;
+
 export const BwProfileSchema = z.object({
   track: TrackSchema,
+  intent: IntentModeSchema.default('mix'),
+  suggestions: SuggestionsPrefSchema.default('on'),
   concerns: z.array(z.string()),
   skinOrScalpType: z.string(),
   sensitivity: z.string(),

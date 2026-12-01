@@ -206,7 +206,7 @@ export function AppLayout() {
                 {currentHasProfile && (
                   <button
                     type="button"
-                    aria-label="View Petals balance"
+                    aria-label={`${currentPetals} Petals — View Petals balance`}
                     onClick={() => setPetalsModalOpen(true)}
                     className="inline-flex items-center gap-1 min-h-[38px] px-3 rounded-full bg-[var(--green-soft)] border border-[var(--green)]/35 text-xs font-bold text-[var(--green-btn)] dark:text-[var(--green-light)] hover:border-[var(--green)] transition-colors cursor-pointer"
                   >

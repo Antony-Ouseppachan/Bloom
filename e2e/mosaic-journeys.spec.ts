@@ -120,23 +120,15 @@ test.describe('Bloom Cube Home & Per-Brand Journeys E2E', () => {
     await page.getByRole('button', { name: /Continue/i }).click();
     await page.getByRole('button', { name: /Start Skin quiz/i }).click();
 
-    for (let i = 0; i < 6; i++) {
-      // Handle optional Myth or fact micro-moment if shown
-      const mythHeading = page.getByText(/5-second Myth or fact/i);
-      if (await mythHeading.isVisible()) {
-        await page.getByRole('button', { name: /Skip|Continue quiz/i }).click();
-      }
-      const textBox = page.locator('main textarea');
-      if (await textBox.isVisible()) {
-        await textBox.fill('Mild breakouts in humid weather');
-      } else {
-        await page.locator('main button.w-full').first().click();
-      }
-      const nextBtn = page.getByRole('button', { name: /^(Next|Continue)$/ });
-      if (await nextBtn.isVisible()) {
-        await nextBtn.click();
-      }
-    }
+    // Conversational intake (scripted dialogue graph; age & track already set in BwStartPage)
+    await page.getByRole('button', { name: /Acne and post-blemish marks/i }).click();
+    await page.getByRole('button', { name: /None of these apply/i }).click();
+    await page.getByRole('button', { name: /I already have products/i }).click();
+    await page.getByRole('button', { name: /Shiny or oily all over/i }).click();
+    await page.getByRole('button', { name: /Rarely — tolerates most formulas/i }).click();
+    await page.getByRole('button', { name: /Minimal/i }).click();
+    await page.getByRole('button', { name: /That’s all/i }).click();
+    await page.getByRole('button', { name: /Continue/i }).click();
 
     const pngBase64 =
       'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNk+A8AAQUBAScY42YAAAAASUVORK5CYII=';
@@ -159,7 +151,12 @@ test.describe('Bloom Cube Home & Per-Brand Journeys E2E', () => {
     await expect(
       page.getByRole('heading', { level: 1, name: /Your draft routine/i })
     ).toBeVisible();
-    await page.getByRole('button', { name: /Start daily routine/i }).click();
+    await page.getByRole('button', { name: /Change my mind/i }).click();
+    await page.getByRole('button', { name: /^Mix/i }).click();
+    await expect(page.getByText(/Preview changes before applying/i)).toBeVisible();
+    await page.getByRole('button', { name: /Cancel/i }).click();
+
+    await page.getByRole('button', { name: /Start my routine with what I have/i }).click();
     await expect(page.getByRole('heading', { level: 1, name: /Today’s routine/i })).toBeVisible();
     await page.evaluate(() => window.scrollTo(0, document.body.scrollHeight));
     const steps = page.getByRole('checkbox');
@@ -168,6 +165,58 @@ test.describe('Bloom Cube Home & Per-Brand Journeys E2E', () => {
       await steps.nth(s).click();
     }
     await expect(page.getByRole('button', { name: /Done for today/i })).toBeDisabled();
+  });
+
+  test('Be Bodywise track-only mode shows zero product suggestions or cart and handles runs-low', async ({
+    page
+  }) => {
+    await page.goto('/#/be-bodywise/quiz');
+
+    await page.getByRole('button', { name: /I’m 18 or older/i }).click();
+    await page.getByRole('button', { name: /Skin clarity & barrier/i }).click();
+    await page.getByRole('button', { name: /Acne and post-blemish marks/i }).click();
+    await page.getByRole('button', { name: /None of these apply/i }).click();
+    await page.getByRole('button', { name: /Just track my routine/i }).click();
+    await page.getByRole('button', { name: /Shiny or oily all over/i }).click();
+    await page.getByRole('button', { name: /Rarely — tolerates most formulas/i }).click();
+    await page.getByRole('button', { name: /Minimal/i }).click();
+
+    // Add a low product on shelf
+    await page.getByLabel(/Owned product name/i).fill('My Gentle Wash');
+    await page.getByLabel(/How much is left/i).selectOption('low');
+    await page.getByRole('button', { name: /Add to shelf/i }).click();
+    await page.getByRole('button', { name: /That’s all/i }).click();
+    await page.getByRole('button', { name: /Continue/i }).click();
+
+    // Skip/upload Week 0 check-in
+    const pngBase64 =
+      'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNk+A8AAQUBAScY42YAAAAASUVORK5CYII=';
+    await page.getByLabel(/Take or upload Week 0 photo/i).setInputFiles({
+      name: 'week0.png',
+      mimeType: 'image/png',
+      buffer: Buffer.from(pngBase64, 'base64')
+    });
+    await page.getByRole('button', { name: /Save Week 0 photo/i }).click();
+
+    await page.goto('/#/be-bodywise/plan');
+    await expect(
+      page.getByRole('heading', { level: 1, name: /Your draft routine/i })
+    ).toBeVisible();
+    await expect(
+      page.getByRole('button', { name: /Add the suggested items to my cart/i })
+    ).toHaveCount(0);
+    await expect(page.getByText(/Optional suggested items total/i)).toHaveCount(0);
+
+    await page.getByRole('button', { name: /Just track my streak/i }).click();
+    await expect(page.getByRole('heading', { level: 1, name: /Today’s routine/i })).toBeVisible();
+    await expect(page.getByText(/My Gentle Wash may run out/i)).toBeVisible();
+    await page.getByRole('button', { name: /I’m done with this product/i }).click();
+    await expect(page.getByText(/My Gentle Wash may run out/i)).toHaveCount(0);
+
+    const todayAxe = await new AxeBuilder({ page }).analyze();
+    expect(
+      todayAxe.violations.filter((v) => v.impact === 'serious' || v.impact === 'critical')
+    ).toEqual([]);
   });
 
   test('deep link to Root Labs plays loader and shows coming-soon page', async ({ page }) => {

@@ -1,7 +1,15 @@
 import { create } from 'zustand';
 import { createJSONStorage, persist } from 'zustand/middleware';
 import { BW_CATALOG, BW_RULES, getQuizForTrack } from '@/data/beBodywise';
-import type { BwProduct, BwProfile, Track } from '@/data/beBodywise/schemas';
+import type {
+  BwProduct,
+  BwProfile,
+  IntentMode,
+  ShelfLevel,
+  ShelfUsage,
+  SuggestionsPref,
+  Track
+} from '@/data/beBodywise/schemas';
 import {
   buildBwProfile,
   recommendBwPlan,
@@ -17,6 +25,18 @@ import { clearAllPhotos, savePhoto } from '@/lib/storage/photoStore';
 
 export type BwGender = 'female' | 'male' | 'non-binary';
 
+export interface ChatHistoryEntry {
+  nodeId: string;
+  answer: string;
+  label: string;
+  writes?: string;
+}
+
+export interface BeBodywiseChatState {
+  nodeId: string;
+  history: ChatHistoryEntry[];
+}
+
 export interface BeBodywiseState {
   gender: BwGender | null;
   age: number | null;
@@ -25,6 +45,7 @@ export interface BeBodywiseState {
   track: Track | null;
   quizStep: number;
   quizAnswers: Record<string, string>;
+  chat: BeBodywiseChatState;
   profile: BwProfile | null;
   plan: BwPlanResult | null;
   shelf: ShelfItem[];
@@ -38,6 +59,8 @@ export interface BeBodywiseState {
   mythDailyAnsweredIds: string[];
   mythCorrectCount: number;
   checkups: CheckupRecord[];
+  dismissedRunwayIds: string[];
+  lastSuggestionDismissedAt: string | null;
 
   setGender: (gender: BwGender) => void;
   setAge: (age: number) => void;
@@ -46,11 +69,21 @@ export interface BeBodywiseState {
   startTrack: (track: Track) => void;
   setQuizAnswer: (qid: string, value: string) => void;
   setQuizStep: (step: number) => void;
+  setChatState: (nodeId: string, history: ChatHistoryEntry[]) => void;
+  setIntent: (intent: IntentMode) => void;
+  setSuggestions: (suggestions: SuggestionsPref) => void;
   submitQuiz: (clock?: Clock) => BwPlanResult | null;
 
   toggleCatalogOnShelf: (product: BwProduct) => void;
-  addCustomShelfItem: (name: string, step: BwProduct['step']) => void;
+  addCustomShelfItem: (
+    name: string,
+    step: BwProduct['step'],
+    meta?: { usage?: ShelfUsage; level?: ShelfLevel; sizeMl?: number; openedOn?: string }
+  ) => void;
   removeShelfItem: (id: string) => void;
+  retireShelfItem: (id: string) => void;
+  dismissRunwayItem: (id: string) => void;
+  dismissWeeklySuggestion: (clock?: Clock) => void;
 
   toggleTodayStep: (productId: string, clock?: Clock) => boolean;
   logDoneToday: (clock?: Clock) => void;
@@ -75,6 +108,7 @@ const INITIAL_BW_STATE = {
   track: null as Track | null,
   quizStep: 0,
   quizAnswers: {} as Record<string, string>,
+  chat: { nodeId: 'ageGate', history: [] } as BeBodywiseChatState,
   profile: null as BwProfile | null,
   plan: null as BwPlanResult | null,
   shelf: [] as ShelfItem[],
@@ -87,7 +121,9 @@ const INITIAL_BW_STATE = {
   mythDailyDate: null as string | null,
   mythDailyAnsweredIds: [] as string[],
   mythCorrectCount: 0,
-  checkups: [] as CheckupRecord[]
+  checkups: [] as CheckupRecord[],
+  dismissedRunwayIds: [] as string[],
+  lastSuggestionDismissedAt: null as string | null
 };
 
 export function getMythLevelAndBadges(
@@ -139,6 +175,26 @@ export const useBeBodywiseStore = create<BeBodywiseState>()(
 
       setQuizStep: (step) => set({ quizStep: step }),
 
+      setChatState: (nodeId, history) => set({ chat: { nodeId, history } }),
+
+      setIntent: (intent) => {
+        const s = get();
+        if (!s.profile) return;
+        const nextProfile: BwProfile = { ...s.profile, intent };
+        const nextPlan = recommendBwPlan(nextProfile, BW_CATALOG, BW_RULES, s.shelf, intent);
+        set({
+          profile: nextProfile,
+          plan: nextPlan,
+          quizAnswers: { ...s.quizAnswers, intent }
+        });
+      },
+
+      setSuggestions: (suggestions) => {
+        const s = get();
+        if (!s.profile) return;
+        set({ profile: { ...s.profile, suggestions } });
+      },
+
       submitQuiz: (clock = systemClock) => {
         const s = get();
         const track = s.track ?? 'skin';
@@ -173,13 +229,21 @@ export const useBeBodywiseStore = create<BeBodywiseState>()(
         set({ shelf: nextShelf, plan: nextPlan });
       },
 
-      addCustomShelfItem: (name, step) => {
+      addCustomShelfItem: (name, step, meta) => {
         const clean = name.trim();
         if (!clean) return;
         const s = get();
         const nextShelf: ShelfItem[] = [
           ...s.shelf,
-          { id: `custom-${Date.now()}`, name: clean, step }
+          {
+            id: `custom-${Date.now()}`,
+            name: clean,
+            step,
+            usage: meta?.usage ?? 'both',
+            level: meta?.level ?? 'full',
+            sizeMl: meta?.sizeMl,
+            openedOn: meta?.openedOn
+          }
         ];
         const nextPlan = s.profile
           ? recommendBwPlan(s.profile, BW_CATALOG, BW_RULES, nextShelf)
@@ -195,6 +259,27 @@ export const useBeBodywiseStore = create<BeBodywiseState>()(
           : s.plan;
         set({ shelf: nextShelf, plan: nextPlan });
       },
+
+      retireShelfItem: (id) => {
+        const s = get();
+        const nextShelf = s.shelf.filter((item) => item.id !== id && item.catalogId !== id);
+        const nextPlan = s.profile
+          ? recommendBwPlan(s.profile, BW_CATALOG, BW_RULES, nextShelf)
+          : s.plan;
+        set({
+          shelf: nextShelf,
+          plan: nextPlan,
+          dismissedRunwayIds: s.dismissedRunwayIds.filter((d) => d !== id)
+        });
+      },
+
+      dismissRunwayItem: (id) =>
+        set((s) => ({
+          dismissedRunwayIds: Array.from(new Set([...s.dismissedRunwayIds, id]))
+        })),
+
+      dismissWeeklySuggestion: (clock = systemClock) =>
+        set({ lastSuggestionDismissedAt: todayLocalISO(clock) }),
 
       toggleTodayStep: (productId, clock = systemClock) => {
         const s = get();
@@ -295,8 +380,32 @@ export const useBeBodywiseStore = create<BeBodywiseState>()(
     }),
     {
       name: 'bloom-be-bodywise-v1',
-      version: 1,
-      storage: createJSONStorage(() => safeLocalStorage)
+      version: 2,
+      storage: createJSONStorage(() => safeLocalStorage),
+      migrate: (persisted: unknown) => {
+        const raw = (persisted ?? {}) as Partial<BeBodywiseState>;
+        const shelf = (raw.shelf ?? []).map((item) => ({
+          ...item,
+          usage: item.usage ?? 'both',
+          level: item.level ?? 'full'
+        }));
+        const profile = raw.profile
+          ? {
+              ...raw.profile,
+              intent: raw.profile.intent ?? 'mix',
+              suggestions: raw.profile.suggestions ?? 'on'
+            }
+          : null;
+        return {
+          ...INITIAL_BW_STATE,
+          ...raw,
+          shelf,
+          profile,
+          chat: raw.chat ?? { nodeId: 'ageGate', history: [] },
+          dismissedRunwayIds: raw.dismissedRunwayIds ?? [],
+          lastSuggestionDismissedAt: raw.lastSuggestionDismissedAt ?? null
+        };
+      }
     }
   )
 );

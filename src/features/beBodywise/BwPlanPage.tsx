@@ -1,12 +1,34 @@
-import { useState } from 'react';
+import { useMemo, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { motion, useReducedMotion } from 'motion/react';
-import { Check, Clock, Moon, Printer, Sparkles, Sun } from 'lucide-react';
+import { ArrowLeftRight, Check, Clock, Moon, Printer, Sparkles, Sun } from 'lucide-react';
+import { BW_CATALOG, BW_RULES } from '@/data/beBodywise';
+import type { IntentMode } from '@/data/beBodywise/schemas';
+import {
+  computePlanDiff,
+  recommendBwPlan,
+  type BwPlanItem
+} from '@/domain/beBodywise/specialistEngine';
 import { useBeBodywiseStore } from '@/store/useBeBodywiseStore';
 import { Button, Card, Chip, Notice } from '@/ui';
 import { Avatar3D } from './Avatar3D';
 
 type TimeFilter = 'all' | 'am' | 'pm';
+
+const INTENT_OPTIONS: { id: IntentMode; label: string; desc: string }[] = [
+  { id: 'plan', label: 'Build me a plan', desc: 'Full tailored kit minus what you already own.' },
+  {
+    id: 'have',
+    label: 'I already have products',
+    desc: 'Owned-first routine with optional gap ideas.'
+  },
+  { id: 'mix', label: 'Mix', desc: 'Use what you own, plus up to one idea per gap.' },
+  {
+    id: 'track',
+    label: 'Just track my routine',
+    desc: 'Consistency & streak only. Zero product pitches.'
+  }
+];
 
 function getTimeSlot(schedule: string): 'am' | 'pm' | 'both' {
   const s = schedule.toLowerCase();
@@ -20,21 +42,35 @@ function getTimeSlot(schedule: string): 'am' | 'pm' | 'both' {
 export function BwPlanPage() {
   const plan = useBeBodywiseStore((s) => s.plan);
   const profile = useBeBodywiseStore((s) => s.profile);
+  const shelf = useBeBodywiseStore((s) => s.shelf);
+  const setIntent = useBeBodywiseStore((s) => s.setIntent);
   const gender = useBeBodywiseStore((s) => s.gender);
   const name = useBeBodywiseStore((s) => s.name);
   const navigate = useNavigate();
   const reduced = useReducedMotion();
   const [filter, setFilter] = useState<TimeFilter>('all');
+  const [changingMode, setChangingMode] = useState(false);
+  const [pendingIntent, setPendingIntent] = useState<IntentMode | null>(null);
+  const [cartAdded, setCartAdded] = useState(false);
+
+  const previewDiff = useMemo(() => {
+    if (!plan || !profile || !pendingIntent || pendingIntent === plan.intent) return null;
+    const nextPlan = recommendBwPlan(profile, BW_CATALOG, BW_RULES, shelf, pendingIntent);
+    return {
+      nextPlan,
+      diff: computePlanDiff(plan, nextPlan)
+    };
+  }, [plan, profile, shelf, pendingIntent]);
 
   if (!plan || !profile) {
     return (
       <Card className="max-w-[600px] mx-auto text-center space-y-3">
         <h1 className="text-2xl font-extrabold m-0">No Be Bodywise plan yet</h1>
         <p className="text-sm text-[var(--ink-muted)] m-0">
-          Complete the quick Skin or Hair quiz to generate your draft protocol.
+          Complete the quick Skin or Hair intake to generate your draft protocol.
         </p>
         <Link to="/be-bodywise/start" className="inline-block">
-          <Button type="button">Start Be Bodywise quiz</Button>
+          <Button type="button">Start Be Bodywise intake</Button>
         </Link>
       </Card>
     );
@@ -57,6 +93,9 @@ export function BwPlanPage() {
             ))}
           </ul>
         </Notice>
+        <p className="text-xs text-[var(--ink-muted)] m-0">
+          Draft protocol, to be validated by Be Bodywise specialists. Not medical advice.
+        </p>
         <div className="flex flex-wrap gap-3">
           <Button type="button" onClick={() => navigate('/be-bodywise/learn')}>
             Read Myth or Fact while you wait
@@ -69,12 +108,86 @@ export function BwPlanPage() {
     );
   }
 
-  const ownedCount = plan.items.filter((i) => i.ownedOnShelf).length;
-  const visibleItems = plan.items.filter((item) => {
+  const filterItem = (item: BwPlanItem) => {
     if (filter === 'all') return true;
     const slot = getTimeSlot(item.schedule);
     return slot === 'both' || slot === filter;
-  });
+  };
+
+  const visibleOwned = plan.ownedItems.filter(filterItem);
+  const visibleSuggested = plan.intent === 'track' ? [] : plan.suggestedItems.filter(filterItem);
+  const isTrackOnly = plan.intent === 'track';
+
+  const handleApplyIntent = () => {
+    if (!pendingIntent) return;
+    setIntent(pendingIntent);
+    setPendingIntent(null);
+    setChangingMode(false);
+    setCartAdded(false);
+  };
+
+  const handleTrackStreakOnly = () => {
+    if (plan.intent !== 'track') {
+      setIntent('track');
+    }
+    navigate('/be-bodywise/today');
+  };
+
+  const renderStepCard = (item: BwPlanItem, idx: number, isOptional: boolean) => {
+    const slot = getTimeSlot(item.schedule);
+    return (
+      <motion.div
+        key={`${item.product.id}-${isOptional ? 'opt' : 'own'}`}
+        initial={reduced ? undefined : { opacity: 0, y: 10 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{ duration: 0.22, delay: reduced ? 0 : idx * 0.04 }}
+      >
+        <Card className="h-full flex flex-col justify-between gap-4 hover:shadow-[var(--shadow-lifted)]">
+          <div className="space-y-3">
+            <div className="flex items-center justify-between gap-2">
+              <div className="flex items-center gap-2">
+                <span className="inline-flex items-center justify-center w-7 h-7 rounded-full text-xs font-extrabold bg-[var(--green-soft)] text-[var(--green-btn)] dark:text-[var(--green-light)]">
+                  {String(idx + 1).padStart(2, '0')}
+                </span>
+                <span className="text-[11px] font-bold uppercase tracking-wider text-[var(--ink-muted)]">
+                  {item.product.step}
+                </span>
+              </div>
+
+              {item.ownedOnShelf ? (
+                <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-bold bg-[var(--green-soft)] text-[var(--green-btn)] dark:text-[var(--green-light)]">
+                  <Check className="w-3 h-3" aria-hidden="true" />
+                  You have this
+                </span>
+              ) : isOptional ? (
+                <Chip>
+                  {item.product.priceLabel ? `Optional · ${item.product.priceLabel}` : 'Optional'}
+                </Chip>
+              ) : null}
+            </div>
+
+            <h2 className="text-lg font-extrabold tracking-tight m-0">{item.product.name}</h2>
+
+            <p className="text-sm text-[var(--ink-muted)] m-0 leading-relaxed">{item.reason}</p>
+          </div>
+
+          <div className="pt-3 border-t border-[var(--border)] flex items-center justify-between gap-2 text-xs">
+            <span className="inline-flex items-center gap-1.5 font-semibold text-[var(--ink)]">
+              {slot === 'pm' ? (
+                <Moon className="w-3.5 h-3.5 text-[var(--ink-muted)]" aria-hidden="true" />
+              ) : (
+                <Sun className="w-3.5 h-3.5 text-[var(--ink-muted)]" aria-hidden="true" />
+              )}
+              {item.schedule}
+            </span>
+            {isOptional && (
+              <span className="text-[var(--ink-muted)] font-medium">Skip it anytime</span>
+            )}
+          </div>
+        </Card>
+      </motion.div>
+    );
+  };
 
   return (
     <div className="max-w-[780px] mx-auto space-y-6">
@@ -95,16 +208,105 @@ export function BwPlanPage() {
             </div>
           </div>
 
-          <Button
-            type="button"
-            variant="secondary"
-            onClick={() => window.print()}
-            className="no-print"
-          >
-            <Printer className="w-4 h-4 mr-1.5" aria-hidden="true" />
-            Print plan
-          </Button>
+          <div className="flex flex-wrap items-center gap-2 no-print">
+            <Button
+              type="button"
+              variant="secondary"
+              onClick={() => {
+                setChangingMode((v) => !v);
+                setPendingIntent(plan.intent);
+              }}
+            >
+              <ArrowLeftRight className="w-4 h-4 mr-1.5" aria-hidden="true" />
+              Change my mind
+            </Button>
+            <Button type="button" variant="secondary" onClick={() => window.print()}>
+              <Printer className="w-4 h-4 mr-1.5" aria-hidden="true" />
+              Print plan
+            </Button>
+          </div>
         </div>
+
+        {/* Mode Switcher with live diff preview */}
+        {changingMode && (
+          <div className="rounded-[18px] border border-[var(--border)] bg-[var(--card-muted)]/60 p-4 space-y-3">
+            <div className="flex items-center justify-between gap-2">
+              <span className="text-xs font-bold uppercase tracking-wider text-[var(--ink-muted)]">
+                Switch journey mode
+              </span>
+              <span className="text-xs text-[var(--ink-muted)]">
+                No pressure to buy. Your streak counts the same either way.
+              </span>
+            </div>
+
+            <div className="grid gap-2 sm:grid-cols-2">
+              {INTENT_OPTIONS.map((opt) => {
+                const selected = (pendingIntent ?? plan.intent) === opt.id;
+                return (
+                  <button
+                    key={opt.id}
+                    type="button"
+                    onClick={() => setPendingIntent(opt.id)}
+                    className={`text-left p-3 rounded-[14px] border transition-colors cursor-pointer ${
+                      selected
+                        ? 'border-[var(--green-btn)] bg-[var(--green-soft)]/50'
+                        : 'border-[var(--border)] bg-[var(--card)] hover:border-[var(--ink-muted)]'
+                    }`}
+                  >
+                    <div className="text-sm font-bold text-[var(--ink)]">{opt.label}</div>
+                    <div className="text-xs text-[var(--ink-muted)] mt-0.5">{opt.desc}</div>
+                  </button>
+                );
+              })}
+            </div>
+
+            {previewDiff && (
+              <Notice tone="sky">
+                <div className="space-y-1 text-xs">
+                  <strong>Preview changes before applying:</strong>
+                  {previewDiff.diff.addedNames.length > 0 && (
+                    <div>Added: {previewDiff.diff.addedNames.join(', ')}</div>
+                  )}
+                  {previewDiff.diff.removedNames.length > 0 && (
+                    <div>Removed: {previewDiff.diff.removedNames.join(', ')}</div>
+                  )}
+                  {previewDiff.diff.addedNames.length === 0 &&
+                    previewDiff.diff.removedNames.length === 0 && (
+                      <div>Your routine steps stay the same; only suggestions change.</div>
+                    )}
+                  <div>
+                    Cart change:{' '}
+                    {previewDiff.diff.cartDelta === 0
+                      ? 'No change'
+                      : previewDiff.diff.cartDelta > 0
+                        ? `+₹${previewDiff.diff.cartDelta}`
+                        : `-₹${Math.abs(previewDiff.diff.cartDelta)}`}
+                  </div>
+                </div>
+              </Notice>
+            )}
+
+            <div className="flex flex-wrap gap-2">
+              <Button
+                type="button"
+                disabled={!pendingIntent || pendingIntent === plan.intent}
+                onClick={handleApplyIntent}
+              >
+                Apply mode change
+              </Button>
+              <Button
+                type="button"
+                variant="secondary"
+                onClick={() => {
+                  setChangingMode(false);
+                  setPendingIntent(null);
+                }}
+              >
+                Cancel
+              </Button>
+            </div>
+          </div>
+        )}
 
         {/* Rationale & Timeline strip */}
         <div className="grid gap-3 sm:grid-cols-[1.4fr_1fr]">
@@ -125,6 +327,13 @@ export function BwPlanPage() {
           </div>
         </div>
 
+        {plan.noNewProductsNeeded && !isTrackOnly && (
+          <Notice tone="sky">
+            <strong>That’s a great base. You may not need anything new.</strong> Your shelf already
+            covers what your profile needs.
+          </Notice>
+        )}
+
         {plan.warnings.length > 0 && (
           <Notice tone="warn">
             <strong>Gentle note:</strong> {plan.warnings.join(' ')}
@@ -136,7 +345,7 @@ export function BwPlanPage() {
       <div className="flex flex-wrap items-center justify-between gap-3 px-1">
         <span className="text-sm font-bold text-[var(--ink)]">
           {plan.items.length} tailored steps
-          {ownedCount > 0 ? ` · ${ownedCount} already on shelf` : ''}
+          {plan.ownedItems.length > 0 ? ` · ${plan.ownedItems.length} already on shelf` : ''}
         </span>
 
         <div
@@ -174,86 +383,83 @@ export function BwPlanPage() {
         </div>
       </div>
 
-      {/* Routine Step Cards */}
-      <div className="grid gap-4 sm:grid-cols-2">
-        {visibleItems.map((item, idx) => {
-          const slot = getTimeSlot(item.schedule);
-          return (
-            <motion.div
-              key={item.product.id}
-              initial={reduced ? undefined : { opacity: 0, y: 10 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.22, delay: reduced ? 0 : idx * 0.04 }}
-            >
-              <Card className="h-full flex flex-col justify-between gap-4 hover:shadow-[var(--shadow-lifted)]">
-                <div className="space-y-3">
-                  <div className="flex items-center justify-between gap-2">
-                    <div className="flex items-center gap-2">
-                      <span className="inline-flex items-center justify-center w-7 h-7 rounded-full text-xs font-extrabold bg-[var(--green-soft)] text-[var(--green-btn)] dark:text-[var(--green-light)]">
-                        {String(idx + 1).padStart(2, '0')}
-                      </span>
-                      <span className="text-[11px] font-bold uppercase tracking-wider text-[var(--ink-muted)]">
-                        {item.product.step}
-                      </span>
-                    </div>
-
-                    {item.ownedOnShelf ? (
-                      <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-bold bg-[var(--green-soft)] text-[var(--green-btn)] dark:text-[var(--green-light)]">
-                        <Check className="w-3 h-3" aria-hidden="true" />
-                        On shelf
-                      </span>
-                    ) : (
-                      <Chip>{item.product.priceLabel}</Chip>
-                    )}
-                  </div>
-
-                  <h2 className="text-lg font-extrabold tracking-tight m-0">{item.product.name}</h2>
-
-                  <p className="text-sm text-[var(--ink-muted)] m-0 leading-relaxed">
-                    {item.reason}
-                  </p>
-                </div>
-
-                <div className="pt-3 border-t border-[var(--border)] flex items-center justify-between gap-2 text-xs">
-                  <span className="inline-flex items-center gap-1.5 font-semibold text-[var(--ink)]">
-                    {slot === 'pm' ? (
-                      <Moon className="w-3.5 h-3.5 text-[var(--ink-muted)]" aria-hidden="true" />
-                    ) : (
-                      <Sun className="w-3.5 h-3.5 text-[var(--ink-muted)]" aria-hidden="true" />
-                    )}
-                    {item.schedule}
-                  </span>
-                </div>
-              </Card>
-            </motion.div>
-          );
-        })}
-      </div>
-
-      {/* Kit Summary & Action Dock */}
-      <Card className="p-6 flex flex-wrap items-center justify-between gap-4">
-        <div className="space-y-0.5">
-          <span className="text-xs font-bold uppercase tracking-wider text-[var(--ink-muted)]">
-            Estimated kit total
-          </span>
-          <div className="flex items-baseline gap-2">
-            <span className="text-3xl font-extrabold tracking-tight text-[var(--ink)]">
-              ₹{plan.cartTotal}
-            </span>
-            <span className="text-xs text-[var(--ink-muted)]">
-              {ownedCount > 0 ? 'excluding shelf items' : 'placeholder pricing'}
-            </span>
+      {/* What You Have */}
+      {visibleOwned.length > 0 && (
+        <section aria-label="What you have" className="space-y-3">
+          <h2 className="text-sm font-extrabold uppercase tracking-wider text-[var(--ink-muted)] px-1 m-0">
+            What you have
+          </h2>
+          <div className="grid gap-4 sm:grid-cols-2">
+            {visibleOwned.map((item, idx) => renderStepCard(item, idx, false))}
           </div>
-        </div>
+        </section>
+      )}
+
+      {/* Could Add (Optional) — never shown in track mode */}
+      {visibleSuggested.length > 0 && (
+        <section aria-label="Could add" className="space-y-3">
+          <h2 className="text-sm font-extrabold uppercase tracking-wider text-[var(--ink-muted)] px-1 m-0">
+            {plan.intent === 'plan' ? 'Recommended steps' : 'Could add (Optional)'}
+          </h2>
+          <div className="grid gap-4 sm:grid-cols-2">
+            {visibleSuggested.map((item, idx) =>
+              renderStepCard(item, visibleOwned.length + idx, plan.intent !== 'plan')
+            )}
+          </div>
+        </section>
+      )}
+
+      {/* Plan-End Action Dock */}
+      <Card className="p-6 space-y-4">
+        {!isTrackOnly && visibleSuggested.length > 0 && (
+          <div className="flex flex-wrap items-baseline justify-between gap-2 pb-3 border-b border-[var(--border)]">
+            <span className="text-xs font-bold uppercase tracking-wider text-[var(--ink-muted)]">
+              Optional suggested items total
+            </span>
+            <div className="flex items-baseline gap-2">
+              <span className="text-2xl font-extrabold tracking-tight text-[var(--ink)]">
+                ₹{plan.cartTotal}
+              </span>
+              <span className="text-xs text-[var(--ink-muted)]">
+                {plan.ownedItems.length > 0 ? 'excluding what you already own' : 'demo estimate'}
+              </span>
+            </div>
+          </div>
+        )}
+
+        {cartAdded && (
+          <Notice tone="sky">
+            Suggested items added to your demo cart. You can still start or adjust anytime.
+          </Notice>
+        )}
 
         <div className="flex flex-wrap gap-2.5">
-          <Button type="button" variant="secondary" onClick={() => navigate('/be-bodywise/shelf')}>
-            I already own some of these
+          <Button
+            type="button"
+            variant={plan.intent === 'plan' ? 'secondary' : 'primary'}
+            onClick={() => navigate('/be-bodywise/today')}
+          >
+            Start my routine with what I have
           </Button>
-          <Button type="button" onClick={() => navigate('/be-bodywise/today')}>
-            Start daily routine
+
+          {!isTrackOnly && visibleSuggested.length > 0 && (
+            <Button
+              type="button"
+              variant={plan.intent === 'plan' ? 'primary' : 'secondary'}
+              onClick={() => setCartAdded(true)}
+            >
+              Add the suggested items to my cart
+            </Button>
+          )}
+
+          <Button type="button" variant="secondary" onClick={handleTrackStreakOnly}>
+            Just track my streak
           </Button>
         </div>
+
+        <p className="text-xs text-[var(--ink-muted)] m-0">
+          Draft protocol, to be validated by Be Bodywise specialists. Not medical advice.
+        </p>
       </Card>
     </div>
   );

@@ -61,7 +61,7 @@ export function BrandTodayPage({ brandId }: { brandId: JourneyBrandId }) {
           )}
           <button
             type="button"
-            aria-label="View Petals balance"
+            aria-label={`${slice.petals} ${BRAND.currency.plural} — View Petals balance`}
             onClick={() => setPetalsOpen(true)}
             className="cursor-pointer rounded-full focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--green-btn)]"
           >

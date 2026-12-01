@@ -2,6 +2,8 @@ import { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { Camera, Check } from 'lucide-react';
 import { BRAND } from '@/brand/constants';
+import { adaptBwPlan } from '@/domain/beBodywise/specialistEngine';
+import { canShowWeeklySuggestion, estimateRunway } from '@/domain/shelf/runway';
 import { computeStreak } from '@/domain/streak/streakEngine';
 import { todayLocalISO } from '@/lib/date';
 import { PetalsBalanceModal } from '@/features/brandJourney/PetalsBalanceModal';
@@ -11,6 +13,10 @@ import { AnimatedNumber, Button, Card, Chip, Notice, PetalBurst, PlantIllustrati
 export function BwTodayPage() {
   const navigate = useNavigate();
   const plan = useBeBodywiseStore((s) => s.plan);
+  const profile = useBeBodywiseStore((s) => s.profile);
+  const shelf = useBeBodywiseStore((s) => s.shelf);
+  const dismissedRunwayIds = useBeBodywiseStore((s) => s.dismissedRunwayIds);
+  const lastSuggestionDismissedAt = useBeBodywiseStore((s) => s.lastSuggestionDismissedAt);
   const startDate = useBeBodywiseStore((s) => s.startDate);
   const log = useBeBodywiseStore((s) => s.log);
   const checkups = useBeBodywiseStore((s) => s.checkups);
@@ -23,6 +29,10 @@ export function BwTodayPage() {
   const mythCorrectCount = useBeBodywiseStore((s) => s.mythCorrectCount);
   const toggleTodayStep = useBeBodywiseStore((s) => s.toggleTodayStep);
   const logRestDay = useBeBodywiseStore((s) => s.logRestDay);
+  const retireShelfItem = useBeBodywiseStore((s) => s.retireShelfItem);
+  const dismissRunwayItem = useBeBodywiseStore((s) => s.dismissRunwayItem);
+  const dismissWeeklySuggestion = useBeBodywiseStore((s) => s.dismissWeeklySuggestion);
+  const setSuggestions = useBeBodywiseStore((s) => s.setSuggestions);
 
   const [burstKey, setBurstKey] = useState(0);
   const [petalsOpen, setPetalsOpen] = useState(false);
@@ -54,6 +64,20 @@ export function BwTodayPage() {
   const tickedCount = stats.doneToday
     ? totalSteps
     : plan.items.filter((item) => activeStepIds.includes(item.product.id)).length;
+  const latestRating = checkups[checkups.length - 1]?.rating ?? null;
+  const coachNote = adaptBwPlan(latestRating, stats.consistencyPct, profile?.intent);
+  const lowShelfMatch = shelf
+    .filter((item) => !dismissedRunwayIds.includes(item.id))
+    .map((item) => ({ item, runway: estimateRunway(item) }))
+    .find(({ runway }) => runway.isLow);
+  const showWeeklySuggestion =
+    Boolean(profile) &&
+    profile?.intent !== 'track' &&
+    !plan.noNewProductsNeeded &&
+    plan.suggestedItems.length > 0 &&
+    !lowShelfMatch &&
+    canShowWeeklySuggestion(profile!.suggestions, lastSuggestionDismissedAt, today);
+  const topSuggestion = showWeeklySuggestion ? plan.suggestedItems[0] : null;
 
   return (
     <div className="space-y-4">
@@ -68,7 +92,7 @@ export function BwTodayPage() {
           )}
           <button
             type="button"
-            aria-label="View Petals balance"
+            aria-label={`${petals} ${BRAND.currency.plural} — View Petals balance`}
             onClick={() => setPetalsOpen(true)}
             className="cursor-pointer rounded-full focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--green-btn)]"
           >
@@ -99,6 +123,74 @@ export function BwTodayPage() {
       {stats.paused && (
         <Notice tone="warn">
           <strong>{BRAND.pausedMessage}</strong> Missed days only pause your bloom — never reset.
+        </Notice>
+      )}
+
+      {lowShelfMatch && (
+        <Notice tone="sky">
+          <div className="space-y-2.5">
+            <p className="text-sm m-0">
+              Your <strong>{lowShelfMatch.item.name}</strong> may run out in about{' '}
+              {lowShelfMatch.runway.avgDays} days ({lowShelfMatch.runway.label}). Want to plan a
+              refill?
+            </p>
+            <div className="flex flex-wrap gap-2">
+              <Button
+                type="button"
+                variant="secondary"
+                onClick={() => dismissRunwayItem(lowShelfMatch.item.id)}
+              >
+                Remind me later
+              </Button>
+              <Button
+                type="button"
+                variant="secondary"
+                onClick={() => retireShelfItem(lowShelfMatch.item.id)}
+              >
+                I’m done with this product
+              </Button>
+              {profile?.suggestions !== 'off' && (
+                <Button type="button" onClick={() => navigate('/be-bodywise/plan')}>
+                  Show options
+                </Button>
+              )}
+              <Button
+                type="button"
+                variant="secondary"
+                onClick={() => navigate('/be-bodywise/shelf')}
+              >
+                Switch to something I already own
+              </Button>
+            </div>
+          </div>
+        </Notice>
+      )}
+
+      {topSuggestion && (
+        <Notice tone="sky">
+          <div className="space-y-2.5">
+            <p className="text-sm m-0">
+              <strong>Optional idea:</strong> {topSuggestion.product.name} — {topSuggestion.reason}
+            </p>
+            <div className="flex flex-wrap gap-2">
+              <Button
+                type="button"
+                variant="secondary"
+                onClick={() => {
+                  dismissWeeklySuggestion();
+                  navigate('/be-bodywise/plan');
+                }}
+              >
+                View in plan
+              </Button>
+              <Button type="button" variant="secondary" onClick={() => dismissWeeklySuggestion()}>
+                Remind next week
+              </Button>
+              <Button type="button" variant="secondary" onClick={() => setSuggestions('off')}>
+                Don’t show product ideas
+              </Button>
+            </div>
+          </div>
         </Notice>
       )}
 
@@ -198,6 +290,12 @@ export function BwTodayPage() {
           </div>
         </Card>
       </div>
+
+      <Card className="p-4">
+        <p className="text-sm text-[var(--ink)] m-0">
+          <strong>Coach note:</strong> {coachNote}
+        </p>
+      </Card>
 
       <PetalsBalanceModal
         open={petalsOpen}
