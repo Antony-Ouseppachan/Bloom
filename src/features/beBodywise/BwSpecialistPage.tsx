@@ -2,8 +2,9 @@ import { useEffect, useRef, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
 import { ArrowRight, Check, Send, Sparkles } from 'lucide-react';
+import { resolveProductMedia } from '@/data/productMedia';
 import { useBeBodywiseStore } from '@/store/useBeBodywiseStore';
-import { Button, Card, Chip } from '@/ui';
+import { Button, Card, Chip, ProductThumb } from '@/ui';
 
 type ChatStage = 'intro' | 'ask-owned' | 'enter-serial' | 'summary';
 
@@ -250,30 +251,41 @@ export function BwSpecialistPage() {
               </p>
 
               <div className="space-y-2">
-                {plan.items.map((item, idx) => (
-                  <div
-                    key={item.product.id}
-                    className="rounded-[14px] bg-[var(--card)] border border-[var(--border)] px-3.5 py-2.5 flex items-center justify-between gap-2 text-xs"
-                  >
-                    <div className="min-w-0">
-                      <div className="font-bold text-sm text-[var(--ink)] truncate">
-                        {item.product.name}
+                {plan.items.map((item, idx) => {
+                  const media = resolveProductMedia(
+                    item.product.id,
+                    item.product.name,
+                    item.product.imageUrl
+                  );
+                  return (
+                    <div
+                      key={item.product.id}
+                      className="rounded-[14px] bg-[var(--card)] border border-[var(--border)] px-3.5 py-2.5 flex items-center justify-between gap-2 text-xs"
+                    >
+                      <div className="flex items-center gap-2.5 min-w-0">
+                        <ProductThumb name={media.name} imageUrl={media.imageUrl} size="sm" />
+                        <div className="min-w-0">
+                          <div className="font-bold text-sm text-[var(--ink)] truncate">
+                            {media.name}
+                          </div>
+                          <div className="text-[var(--ink-muted)]">
+                            Serial:{' '}
+                            <code className="font-mono font-bold">{getSerialCode(idx)}</code> ·{' '}
+                            {item.schedule}
+                          </div>
+                        </div>
                       </div>
-                      <div className="text-[var(--ink-muted)]">
-                        Serial: <code className="font-mono font-bold">{getSerialCode(idx)}</code> ·{' '}
-                        {item.schedule}
-                      </div>
+                      {item.ownedOnShelf ? (
+                        <Chip tone="green">
+                          <Check className="w-3 h-3 mr-1 inline" aria-hidden="true" />
+                          Owned
+                        </Chip>
+                      ) : (
+                        <Chip>{item.product.priceLabel}</Chip>
+                      )}
                     </div>
-                    {item.ownedOnShelf ? (
-                      <Chip tone="green">
-                        <Check className="w-3 h-3 mr-1 inline" aria-hidden="true" />
-                        Owned
-                      </Chip>
-                    ) : (
-                      <Chip>{item.product.priceLabel}</Chip>
-                    )}
-                  </div>
-                ))}
+                  );
+                })}
               </div>
             </div>
           </motion.div>

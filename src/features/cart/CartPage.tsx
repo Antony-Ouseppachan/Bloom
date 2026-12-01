@@ -1,7 +1,8 @@
 import { Link, useNavigate } from 'react-router-dom';
 import { motion } from 'motion/react';
+import { resolveProductMedia } from '@/data/productMedia';
 import { useActiveJourney, useJourneyStore } from '@/store/useJourneyStore';
-import { Button, Card, Notice } from '@/ui';
+import { Button, Card, Notice, ProductThumb } from '@/ui';
 
 export function CartPage() {
   const active = useActiveJourney();
@@ -32,29 +33,39 @@ export function CartPage() {
         ) : (
           <>
             <div className="space-y-2.5">
-              {active.cart.map((item, idx) => (
-                <motion.div
-                  key={`${item.id}-${idx}`}
-                  initial={{ opacity: 0, y: -8 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  transition={{ duration: 0.25 }}
-                >
-                  <Card muted compact className="flex flex-wrap items-center justify-between gap-3">
-                    <div>
-                      <div className="font-bold">{item.name}</div>
-                      <div className="text-sm text-[var(--ink-muted)]">{item.priceLabel}</div>
-                    </div>
-                    <Button
-                      type="button"
-                      variant="secondary"
-                      onClick={() => removeFromCart(idx)}
-                      className="min-h-[44px] py-2 px-3.5"
+              {active.cart.map((item, idx) => {
+                const media = resolveProductMedia(item.id, item.name, item.imageUrl);
+                return (
+                  <motion.div
+                    key={`${item.id}-${idx}`}
+                    initial={{ opacity: 0, y: -8 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    transition={{ duration: 0.25 }}
+                  >
+                    <Card
+                      muted
+                      compact
+                      className="flex flex-wrap items-center justify-between gap-3"
                     >
-                      Remove
-                    </Button>
-                  </Card>
-                </motion.div>
-              ))}
+                      <div className="flex items-center gap-3">
+                        <ProductThumb name={media.name} imageUrl={media.imageUrl} size="sm" />
+                        <div>
+                          <div className="font-bold">{media.name}</div>
+                          <div className="text-sm text-[var(--ink-muted)]">{item.priceLabel}</div>
+                        </div>
+                      </div>
+                      <Button
+                        type="button"
+                        variant="secondary"
+                        onClick={() => removeFromCart(idx)}
+                        className="min-h-[44px] py-2 px-3.5"
+                      >
+                        Remove
+                      </Button>
+                    </Card>
+                  </motion.div>
+                );
+              })}
             </div>
 
             <div className="flex flex-wrap items-center justify-between gap-3 pt-3 border-t-2 border-[var(--border)]">

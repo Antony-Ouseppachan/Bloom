@@ -5,8 +5,9 @@ import {
   type BrandProduct,
   type JourneyBrandId
 } from '@/data/brands/brandConfigs';
+import { resolveProductMedia } from '@/data/productMedia';
 import { useBrandStore } from '@/store/useBrandStore';
-import { Button, Card, Chip } from '@/ui';
+import { Button, Card, Chip, ProductThumb } from '@/ui';
 
 export function BrandShelfPage({ brandId }: { brandId: JourneyBrandId }) {
   const cfg = BRAND_JOURNEY_CONFIGS[brandId];
@@ -41,6 +42,7 @@ export function BrandShelfPage({ brandId }: { brandId: JourneyBrandId }) {
         <div className="grid gap-3 sm:grid-cols-2 pt-2">
           {trackCatalog.map((product) => {
             const onShelf = slice.shelf.some((i) => i.catalogId === product.id);
+            const media = resolveProductMedia(product.id, product.name, product.imageUrl);
             return (
               <button
                 key={product.id}
@@ -52,10 +54,13 @@ export function BrandShelfPage({ brandId }: { brandId: JourneyBrandId }) {
                     : 'border-[var(--border)] bg-[var(--card)]'
                 }`}
               >
-                <div>
-                  <div className="font-bold text-sm">{product.name}</div>
-                  <div className="text-xs text-[var(--ink-muted)]">
-                    {product.step} · {product.priceLabel}
+                <div className="flex items-center gap-3 min-w-0">
+                  <ProductThumb name={media.name} imageUrl={media.imageUrl} size="sm" />
+                  <div className="min-w-0">
+                    <div className="font-bold text-sm truncate">{media.name}</div>
+                    <div className="text-xs text-[var(--ink-muted)]">
+                      {product.step} · {product.priceLabel}
+                    </div>
                   </div>
                 </div>
                 <Chip tone={onShelf ? 'green' : 'default'}>{onShelf ? 'On shelf' : 'Add'}</Chip>

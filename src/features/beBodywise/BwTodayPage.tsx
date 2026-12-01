@@ -2,13 +2,23 @@ import { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { Camera, Check } from 'lucide-react';
 import { BRAND } from '@/brand/constants';
+import { resolveProductMedia } from '@/data/productMedia';
 import { adaptBwPlan } from '@/domain/beBodywise/specialistEngine';
 import { canShowWeeklySuggestion, estimateRunway } from '@/domain/shelf/runway';
 import { computeStreak } from '@/domain/streak/streakEngine';
 import { todayLocalISO } from '@/lib/date';
 import { PetalsBalanceModal } from '@/features/brandJourney/PetalsBalanceModal';
 import { getMythLevelAndBadges, useBeBodywiseStore } from '@/store/useBeBodywiseStore';
-import { AnimatedNumber, Button, Card, Chip, Notice, PetalBurst, PlantIllustration } from '@/ui';
+import {
+  AnimatedNumber,
+  Button,
+  Card,
+  Chip,
+  Notice,
+  PetalBurst,
+  PlantIllustration,
+  ProductThumb
+} from '@/ui';
 
 export function BwTodayPage() {
   const navigate = useNavigate();
@@ -167,33 +177,52 @@ export function BwTodayPage() {
         </Notice>
       )}
 
-      {topSuggestion && (
-        <Notice tone="sky">
-          <div className="space-y-2.5">
-            <p className="text-sm m-0">
-              <strong>Optional idea:</strong> {topSuggestion.product.name} — {topSuggestion.reason}
-            </p>
-            <div className="flex flex-wrap gap-2">
-              <Button
-                type="button"
-                variant="secondary"
-                onClick={() => {
-                  dismissWeeklySuggestion();
-                  navigate('/be-bodywise/plan');
-                }}
-              >
-                View in plan
-              </Button>
-              <Button type="button" variant="secondary" onClick={() => dismissWeeklySuggestion()}>
-                Remind next week
-              </Button>
-              <Button type="button" variant="secondary" onClick={() => setSuggestions('off')}>
-                Don’t show product ideas
-              </Button>
-            </div>
-          </div>
-        </Notice>
-      )}
+      {topSuggestion &&
+        (() => {
+          const suggestionMedia = resolveProductMedia(
+            topSuggestion.product.id,
+            topSuggestion.product.name,
+            topSuggestion.product.imageUrl
+          );
+          return (
+            <Notice tone="sky">
+              <div className="space-y-2.5">
+                <div className="flex items-center gap-3">
+                  <ProductThumb
+                    name={suggestionMedia.name}
+                    imageUrl={suggestionMedia.imageUrl}
+                    size="sm"
+                  />
+                  <p className="text-sm m-0">
+                    <strong>Optional idea:</strong> {suggestionMedia.name} — {topSuggestion.reason}
+                  </p>
+                </div>
+                <div className="flex flex-wrap gap-2">
+                  <Button
+                    type="button"
+                    variant="secondary"
+                    onClick={() => {
+                      dismissWeeklySuggestion();
+                      navigate('/be-bodywise/plan');
+                    }}
+                  >
+                    View in plan
+                  </Button>
+                  <Button
+                    type="button"
+                    variant="secondary"
+                    onClick={() => dismissWeeklySuggestion()}
+                  >
+                    Remind next week
+                  </Button>
+                  <Button type="button" variant="secondary" onClick={() => setSuggestions('off')}>
+                    Don’t show product ideas
+                  </Button>
+                </div>
+              </div>
+            </Notice>
+          );
+        })()}
 
       <div className="grid gap-4 md:grid-cols-2">
         <Card className="text-center flex flex-col items-center relative">
@@ -242,6 +271,11 @@ export function BwTodayPage() {
           <div className="space-y-2">
             {plan.items.map((item) => {
               const checked = stats.doneToday || activeStepIds.includes(item.product.id);
+              const media = resolveProductMedia(
+                item.product.id,
+                item.product.name,
+                item.product.imageUrl
+              );
               return (
                 <button
                   key={item.product.id}
@@ -273,13 +307,14 @@ export function BwTodayPage() {
                     >
                       {checked && <Check className="w-3.5 h-3.5" aria-hidden="true" />}
                     </span>
+                    <ProductThumb name={media.name} imageUrl={media.imageUrl} size="sm" />
                     <div className="min-w-0">
                       <div
                         className={`font-bold text-sm truncate ${
                           checked ? 'line-through text-[var(--ink-muted)]' : 'text-[var(--ink)]'
                         }`}
                       >
-                        {item.product.name}
+                        {media.name}
                       </div>
                       <div className="text-xs text-[var(--ink-muted)]">{item.schedule}</div>
                     </div>

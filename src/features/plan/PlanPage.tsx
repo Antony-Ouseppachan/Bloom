@@ -1,7 +1,8 @@
 import { Link, useNavigate } from 'react-router-dom';
 import { getBrandById } from '@/data';
+import { resolveProductMedia } from '@/data/productMedia';
 import { useActiveJourney, useJourneyStore } from '@/store/useJourneyStore';
-import { Button, Card, Chip, Notice } from '@/ui';
+import { Button, Card, Chip, Notice, ProductThumb } from '@/ui';
 
 export function PlanPage() {
   const active = useActiveJourney();
@@ -99,34 +100,32 @@ export function PlanPage() {
       </Card>
 
       <div className="grid gap-4 sm:grid-cols-2">
-        {active.plan.items.map((item) => (
-          <Card key={item.id} className="space-y-2.5">
-            <div className="flex flex-wrap items-center justify-between gap-2">
-              <div className="flex items-center gap-3">
-                {item.imageUrl && (
-                  <img
-                    src={item.imageUrl}
-                    alt={item.name}
-                    className="w-12 h-12 rounded-xl object-cover border border-[var(--border)] bg-white shrink-0"
-                    loading="lazy"
-                  />
-                )}
-                <h2 className="text-lg font-bold m-0">{item.name}</h2>
+        {active.plan.items.map((item) => {
+          const media = resolveProductMedia(item.id, item.name, item.imageUrl);
+          return (
+            <Card key={item.id} className="space-y-2.5">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <div className="flex items-center gap-3">
+                  <ProductThumb name={media.name} imageUrl={media.imageUrl} size="md" />
+                  <h2 className="text-lg font-bold m-0">{media.name}</h2>
+                </div>
+                <Chip>{item.priceLabel}</Chip>
               </div>
-              <Chip>{item.priceLabel}</Chip>
-            </div>
-            <p className="text-sm m-0">
-              <strong>Why it’s in your plan:</strong>{' '}
-              {!active.plan?.blocked
-                ? (active.plan?.reasons[item.id] ?? 'Supports your daily routine.')
-                : ''}
-            </p>
-            <p className="text-sm text-[var(--ink-muted)] m-0">
-              <strong>Schedule:</strong>{' '}
-              {!active.plan?.blocked ? (active.plan?.schedule[item.id] ?? 'Daily as directed') : ''}
-            </p>
-          </Card>
-        ))}
+              <p className="text-sm m-0">
+                <strong>Why it’s in your plan:</strong>{' '}
+                {!active.plan?.blocked
+                  ? (active.plan?.reasons[item.id] ?? 'Supports your daily routine.')
+                  : ''}
+              </p>
+              <p className="text-sm text-[var(--ink-muted)] m-0">
+                <strong>Schedule:</strong>{' '}
+                {!active.plan?.blocked
+                  ? (active.plan?.schedule[item.id] ?? 'Daily as directed')
+                  : ''}
+              </p>
+            </Card>
+          );
+        })}
       </div>
 
       <Card className="flex flex-wrap items-center justify-between gap-4 no-print">

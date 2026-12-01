@@ -3,11 +3,21 @@ import { Link, useNavigate } from 'react-router-dom';
 import { Camera, Check } from 'lucide-react';
 import { BRAND } from '@/brand/constants';
 import { BRAND_JOURNEY_CONFIGS, type JourneyBrandId } from '@/data/brands/brandConfigs';
+import { resolveProductMedia } from '@/data/productMedia';
 import { computeStreak } from '@/domain/streak/streakEngine';
 import { todayLocalISO } from '@/lib/date';
 import { getMythLevelAndBadges } from '@/store/useBeBodywiseStore';
 import { useBrandStore } from '@/store/useBrandStore';
-import { AnimatedNumber, Button, Card, Chip, Notice, PetalBurst, PlantIllustration } from '@/ui';
+import {
+  AnimatedNumber,
+  Button,
+  Card,
+  Chip,
+  Notice,
+  PetalBurst,
+  PlantIllustration,
+  ProductThumb
+} from '@/ui';
 import { PetalsBalanceModal } from './PetalsBalanceModal';
 
 export function BrandTodayPage({ brandId }: { brandId: JourneyBrandId }) {
@@ -142,6 +152,11 @@ export function BrandTodayPage({ brandId }: { brandId: JourneyBrandId }) {
           <div className="space-y-2">
             {slice.plan.items.map((item) => {
               const checked = stats.doneToday || activeStepIds.includes(item.product.id);
+              const media = resolveProductMedia(
+                item.product.id,
+                item.product.name,
+                item.product.imageUrl
+              );
               return (
                 <button
                   key={item.product.id}
@@ -171,13 +186,14 @@ export function BrandTodayPage({ brandId }: { brandId: JourneyBrandId }) {
                     >
                       {checked && <Check className="w-3.5 h-3.5" aria-hidden="true" />}
                     </span>
+                    <ProductThumb name={media.name} imageUrl={media.imageUrl} size="sm" />
                     <div className="min-w-0">
                       <div
                         className={`font-bold text-sm truncate ${
                           checked ? 'line-through text-[var(--ink-muted)]' : 'text-[var(--ink)]'
                         }`}
                       >
-                        {item.product.name}
+                        {media.name}
                       </div>
                       <div className="text-xs text-[var(--ink-muted)]">{item.schedule}</div>
                     </div>

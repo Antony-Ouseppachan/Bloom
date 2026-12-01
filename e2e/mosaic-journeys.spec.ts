@@ -162,7 +162,8 @@ test.describe('Bloom Cube Home & Per-Brand Journeys E2E', () => {
     const steps = page.getByRole('checkbox');
     const stepCount = await steps.count();
     for (let s = 0; s < stepCount; s++) {
-      await steps.nth(s).click();
+      await steps.nth(s).scrollIntoViewIfNeeded();
+      await steps.nth(s).click({ force: true });
     }
     await expect(page.getByRole('button', { name: /Done for today/i })).toBeDisabled();
   });

@@ -3,9 +3,10 @@ import { Link, useNavigate } from 'react-router-dom';
 import { motion, useReducedMotion } from 'motion/react';
 import { Check, Clock, Moon, Printer, Sparkles, Sun } from 'lucide-react';
 import { BRAND_JOURNEY_CONFIGS, type JourneyBrandId } from '@/data/brands/brandConfigs';
+import { resolveProductMedia } from '@/data/productMedia';
 import { Avatar3D } from '@/features/beBodywise/Avatar3D';
 import { useBrandStore } from '@/store/useBrandStore';
-import { Button, Card, Chip, Notice } from '@/ui';
+import { Button, Card, Chip, Notice, ProductThumb } from '@/ui';
 
 type TimeFilter = 'all' | 'am' | 'pm';
 
@@ -164,6 +165,11 @@ export function BrandPlanPage({ brandId }: { brandId: JourneyBrandId }) {
       <div className="grid gap-4 sm:grid-cols-2">
         {visibleItems.map((item, idx) => {
           const slot = getTimeSlot(item.schedule);
+          const media = resolveProductMedia(
+            item.product.id,
+            item.product.name,
+            item.product.imageUrl
+          );
           return (
             <motion.div
               key={item.product.id}
@@ -192,17 +198,8 @@ export function BrandPlanPage({ brandId }: { brandId: JourneyBrandId }) {
                     )}
                   </div>
                   <div className="flex items-center gap-3">
-                    {item.product.imageUrl && (
-                      <img
-                        src={item.product.imageUrl}
-                        alt={item.product.name}
-                        className="w-14 h-14 rounded-xl object-cover border border-[var(--border)] bg-white shrink-0"
-                        loading="lazy"
-                      />
-                    )}
-                    <h2 className="text-lg font-extrabold tracking-tight m-0">
-                      {item.product.name}
-                    </h2>
+                    <ProductThumb name={media.name} imageUrl={media.imageUrl} size="md" />
+                    <h2 className="text-lg font-extrabold tracking-tight m-0">{media.name}</h2>
                   </div>
                   <p className="text-sm text-[var(--ink-muted)] m-0 leading-relaxed">
                     {item.reason}

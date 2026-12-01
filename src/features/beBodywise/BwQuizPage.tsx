@@ -3,6 +3,7 @@ import { useNavigate } from 'react-router-dom';
 import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
 import { RotateCcw, Send, Sparkles } from 'lucide-react';
 import { BW_CATALOG } from '@/data/beBodywise';
+import { resolveProductMedia } from '@/data/productMedia';
 import type {
   BwProduct,
   IntentMode,
@@ -16,7 +17,7 @@ import {
   resolveNextNodeId
 } from '@/domain/beBodywise/intakeGraph';
 import { useBeBodywiseStore, type ChatHistoryEntry } from '@/store/useBeBodywiseStore';
-import { Button, Card, Chip, Notice, ProgressBar } from '@/ui';
+import { Button, Card, Chip, Notice, ProductThumb, ProgressBar } from '@/ui';
 
 function TypingBubble() {
   const reduced = useReducedMotion();
@@ -294,18 +295,20 @@ export function BwQuizPage() {
               <div className="flex flex-wrap gap-1.5">
                 {trackCatalog.map((prod) => {
                   const owned = shelf.some((s) => s.catalogId === prod.id);
+                  const media = resolveProductMedia(prod.id, prod.name, prod.imageUrl);
                   return (
                     <button
                       key={prod.id}
                       type="button"
                       onClick={() => toggleCatalogOnShelf(prod)}
-                      className={`px-3 py-1.5 rounded-full text-xs font-semibold border transition-colors cursor-pointer ${
+                      className={`inline-flex items-center gap-2 px-3 py-1.5 rounded-full text-xs font-semibold border transition-colors cursor-pointer ${
                         owned
                           ? 'border-[var(--green-btn)] bg-[var(--green-soft)] text-[var(--green-btn)]'
                           : 'border-[var(--border)] bg-[var(--card)]'
                       }`}
                     >
-                      {owned ? `✓ ${prod.name}` : `+ ${prod.name}`}
+                      <ProductThumb name={media.name} imageUrl={media.imageUrl} size="xs" />
+                      <span>{owned ? `✓ ${media.name}` : `+ ${media.name}`}</span>
                     </button>
                   );
                 })}

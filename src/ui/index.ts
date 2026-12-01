@@ -8,3 +8,4 @@ export { LivingBloom } from './LivingBloom';
 export { PetalBurst } from './PetalBurst';
 export { BrandCardMotif } from './BrandCardMotif';
 export { AnimatedNumber } from './AnimatedNumber';
+export { ProductThumb } from './ProductThumb';

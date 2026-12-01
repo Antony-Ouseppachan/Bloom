@@ -3,6 +3,7 @@ import { Link, useNavigate } from 'react-router-dom';
 import { motion, useReducedMotion } from 'motion/react';
 import { ArrowLeftRight, Check, Clock, Moon, Printer, Sparkles, Sun } from 'lucide-react';
 import { BW_CATALOG, BW_RULES } from '@/data/beBodywise';
+import { resolveProductMedia } from '@/data/productMedia';
 import type { IntentMode } from '@/data/beBodywise/schemas';
 import {
   computePlanDiff,
@@ -10,7 +11,7 @@ import {
   type BwPlanItem
 } from '@/domain/beBodywise/specialistEngine';
 import { useBeBodywiseStore } from '@/store/useBeBodywiseStore';
-import { Button, Card, Chip, Notice } from '@/ui';
+import { Button, Card, Chip, Notice, ProductThumb } from '@/ui';
 import { Avatar3D } from './Avatar3D';
 
 type TimeFilter = 'all' | 'am' | 'pm';
@@ -138,6 +139,7 @@ export function BwPlanPage() {
 
   const renderStepCard = (item: BwPlanItem, idx: number, isOptional: boolean) => {
     const slot = getTimeSlot(item.schedule);
+    const media = resolveProductMedia(item.product.id, item.product.name, item.product.imageUrl);
     return (
       <motion.div
         key={`${item.product.id}-${isOptional ? 'opt' : 'own'}`}
@@ -170,15 +172,8 @@ export function BwPlanPage() {
             </div>
 
             <div className="flex items-center gap-3">
-              {item.product.imageUrl && (
-                <img
-                  src={item.product.imageUrl}
-                  alt={item.product.name}
-                  className="w-14 h-14 rounded-xl object-cover border border-[var(--border)] bg-white shrink-0"
-                  loading="lazy"
-                />
-              )}
-              <h2 className="text-lg font-extrabold tracking-tight m-0">{item.product.name}</h2>
+              <ProductThumb name={media.name} imageUrl={media.imageUrl} size="md" />
+              <h2 className="text-lg font-extrabold tracking-tight m-0">{media.name}</h2>
             </div>
 
             <p className="text-sm text-[var(--ink-muted)] m-0 leading-relaxed">{item.reason}</p>

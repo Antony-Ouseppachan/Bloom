@@ -1,8 +1,9 @@
 import { useState, type FormEvent } from 'react';
 import { BW_CATALOG } from '@/data/beBodywise';
+import { resolveProductMedia } from '@/data/productMedia';
 import type { BwProduct } from '@/data/beBodywise/schemas';
 import { useBeBodywiseStore } from '@/store/useBeBodywiseStore';
-import { Button, Card, Chip, Notice } from '@/ui';
+import { Button, Card, Chip, Notice, ProductThumb } from '@/ui';
 
 export function BwShelfPage() {
   const track = useBeBodywiseStore((s) => s.track) ?? 'skin';
@@ -37,6 +38,7 @@ export function BwShelfPage() {
       <div className="grid gap-3 sm:grid-cols-2">
         {trackProducts.map((product) => {
           const owned = ownedIds.has(product.id);
+          const media = resolveProductMedia(product.id, product.name, product.imageUrl);
           return (
             <button
               key={product.id}
@@ -48,10 +50,13 @@ export function BwShelfPage() {
                   : 'border-[var(--border)] bg-[var(--card)]'
               }`}
             >
-              <div>
-                <div className="font-bold">{product.name}</div>
-                <div className="text-xs text-[var(--ink-muted)]">
-                  Step: {product.step} · {product.priceLabel}
+              <div className="flex items-center gap-3 min-w-0">
+                <ProductThumb name={media.name} imageUrl={media.imageUrl} size="sm" />
+                <div className="min-w-0">
+                  <div className="font-bold truncate">{media.name}</div>
+                  <div className="text-xs text-[var(--ink-muted)]">
+                    Step: {product.step} · {product.priceLabel}
+                  </div>
                 </div>
               </div>
               <Chip tone={owned ? 'green' : 'default'}>{owned ? 'On my shelf' : 'Add'}</Chip>
