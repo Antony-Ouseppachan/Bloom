@@ -33,6 +33,10 @@ export interface BeBodywiseState {
   completedStepsDate: string | null;
   completedStepIds: string[];
   petals: number;
+  mythPoints: number;
+  mythDailyDate: string | null;
+  mythDailyAnsweredIds: string[];
+  mythCorrectCount: number;
   checkups: CheckupRecord[];
 
   setGender: (gender: BwGender) => void;
@@ -51,6 +55,7 @@ export interface BeBodywiseState {
   toggleTodayStep: (productId: string, clock?: Clock) => boolean;
   logDoneToday: (clock?: Clock) => void;
   logRestDay: (clock?: Clock) => void;
+  answerDailyMyth: (mythId: string, correct: boolean, clock?: Clock) => void;
   addWeeklyPhoto: (
     blob: Blob,
     rating: number,
@@ -78,8 +83,35 @@ const INITIAL_BW_STATE = {
   completedStepsDate: null as string | null,
   completedStepIds: [] as string[],
   petals: 0,
+  mythPoints: 0,
+  mythDailyDate: null as string | null,
+  mythDailyAnsweredIds: [] as string[],
+  mythCorrectCount: 0,
   checkups: [] as CheckupRecord[]
 };
+
+export function getMythLevelAndBadges(
+  points: number,
+  correctCount: number,
+  dailyDoneCount: number
+) {
+  const level =
+    points >= 250
+      ? { num: 4, title: 'Routine Master', nextAt: null }
+      : points >= 120
+        ? { num: 3, title: 'Active Decoder', nextAt: 250 }
+        : points >= 50
+          ? { num: 2, title: 'Barrier Scout', nextAt: 120 }
+          : { num: 1, title: 'Label Reader', nextAt: 50 };
+
+  const badges: string[] = [];
+  if (correctCount >= 1) badges.push('First Fact');
+  if (dailyDoneCount >= 5) badges.push('Daily 5');
+  if (correctCount >= 5) badges.push('Myth Buster');
+  if (correctCount >= 10) badges.push('Sharp Eye');
+
+  return { level, badges };
+}
 
 export const useBeBodywiseStore = create<BeBodywiseState>()(
   persist(
@@ -213,6 +245,22 @@ export const useBeBodywiseStore = create<BeBodywiseState>()(
         const today = todayLocalISO(clock);
         if (s.log.some((e) => e.date === today) || restDayRule(s.log, clock)) return;
         set({ log: [...s.log, { date: today, done: false, rest: true }] });
+      },
+
+      answerDailyMyth: (mythId, correct, clock = systemClock) => {
+        const s = get();
+        const today = todayLocalISO(clock);
+        const currentIds = s.mythDailyDate === today ? s.mythDailyAnsweredIds : [];
+        if (currentIds.includes(mythId) || currentIds.length >= 5) return;
+        const ptsDelta = correct ? 15 : 5;
+        const petalDelta = correct ? 5 : 0;
+        set({
+          mythDailyDate: today,
+          mythDailyAnsweredIds: [...currentIds, mythId],
+          mythPoints: s.mythPoints + ptsDelta,
+          mythCorrectCount: s.mythCorrectCount + (correct ? 1 : 0),
+          petals: s.petals + petalDelta
+        });
       },
 
       addWeeklyPhoto: async (blob, rating, note = '', clock = systemClock, kind = 'weekly') => {

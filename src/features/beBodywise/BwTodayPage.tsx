@@ -4,7 +4,7 @@ import { Camera, Check } from 'lucide-react';
 import { BRAND } from '@/brand/constants';
 import { computeStreak } from '@/domain/streak/streakEngine';
 import { todayLocalISO } from '@/lib/date';
-import { useBeBodywiseStore } from '@/store/useBeBodywiseStore';
+import { getMythLevelAndBadges, useBeBodywiseStore } from '@/store/useBeBodywiseStore';
 import { AnimatedNumber, Button, Card, Chip, Notice, PetalBurst, PlantIllustration } from '@/ui';
 
 export function BwTodayPage() {
@@ -16,12 +16,22 @@ export function BwTodayPage() {
   const completedStepsDate = useBeBodywiseStore((s) => s.completedStepsDate);
   const completedStepIds = useBeBodywiseStore((s) => s.completedStepIds);
   const petals = useBeBodywiseStore((s) => s.petals);
+  const mythPoints = useBeBodywiseStore((s) => s.mythPoints);
+  const mythDailyDate = useBeBodywiseStore((s) => s.mythDailyDate);
+  const mythDailyAnsweredIds = useBeBodywiseStore((s) => s.mythDailyAnsweredIds);
+  const mythCorrectCount = useBeBodywiseStore((s) => s.mythCorrectCount);
   const toggleTodayStep = useBeBodywiseStore((s) => s.toggleTodayStep);
   const logRestDay = useBeBodywiseStore((s) => s.logRestDay);
 
   const [burstKey, setBurstKey] = useState(0);
   const stats = computeStreak(startDate, log);
   const today = todayLocalISO();
+  const dailyDoneCount = mythDailyDate === today ? mythDailyAnsweredIds.length : 0;
+  const { level: mythLevel, badges: mythBadges } = getMythLevelAndBadges(
+    mythPoints,
+    mythCorrectCount,
+    dailyDoneCount
+  );
   const activeStepIds = completedStepsDate === today ? completedStepIds : [];
   const currentWeek = Math.floor(stats.totalDaysSinceStart / 7);
   const weeklyCount = checkups.filter((c) => c.kind !== 'snap').length;
@@ -47,9 +57,17 @@ export function BwTodayPage() {
     <div className="space-y-4">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <h1 className="text-3xl font-extrabold m-0">Today’s routine</h1>
-        <Chip tone="green" className="text-base px-4 py-2">
-          🌸 <AnimatedNumber value={petals} /> {BRAND.currency.plural}
-        </Chip>
+        <div className="flex flex-wrap items-center gap-2">
+          {mythPoints > 0 && (
+            <Chip className="text-xs px-3 py-1.5">
+              Lv {mythLevel.num} · {mythLevel.title} · {mythPoints} pts
+              {mythBadges.length > 0 ? ` · ${mythBadges.length} badge(s)` : ''}
+            </Chip>
+          )}
+          <Chip tone="green" className="text-base px-4 py-2">
+            🌸 <AnimatedNumber value={petals} /> {BRAND.currency.plural}
+          </Chip>
+        </div>
       </div>
 
       {weeklyDue && (

@@ -21,6 +21,20 @@
     "explanation": "Dehydrated skin often produces more oil to compensate. A light, non-sticky gel keeps the barrier calm."
   },
   {
+    "id": "myth-toothpaste-pimple",
+    "track": "skin",
+    "statement": "Dabbing toothpaste on a pimple dries it out safely overnight.",
+    "isFact": false,
+    "explanation": "Toothpaste contains menthol and baking soda that can burn and inflame skin, leaving a darker mark behind."
+  },
+  {
+    "id": "myth-gentle-cleanser",
+    "track": "skin",
+    "statement": "A squeaky-tight feeling after washing means your skin barrier may be stripped.",
+    "isFact": true,
+    "explanation": "Healthy cleansing leaves skin clean and comfortable, never tight or dry."
+  },
+  {
     "id": "myth-hair-wash-fall",
     "track": "hair",
     "statement": "Washing hair more often causes permanent hair loss.",
@@ -40,5 +54,19 @@
     "statement": "Heavy overnight oiling always fixes flaky dandruff.",
     "isFact": false,
     "explanation": "Extra oil on a flaky scalp can feed yeast buildup. A gentle targeted wash and light leave-in tonic are calmer."
+  },
+  {
+    "id": "myth-trim-growth",
+    "track": "hair",
+    "statement": "Trimming your ends makes hair grow faster from the root.",
+    "isFact": false,
+    "explanation": "Trims prevent split ends from travelling upward, but growth rate is governed at the follicle."
+  },
+  {
+    "id": "myth-wet-brushing",
+    "track": "hair",
+    "statement": "Roughly brushing soaking-wet hair increases breakage.",
+    "isFact": true,
+    "explanation": "Wet strands stretch more easily; detangling gently with wide teeth or after partial drying protects the shaft."
   }
 ]

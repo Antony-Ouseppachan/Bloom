@@ -15,6 +15,9 @@ import { Toast } from '@/ui/Toast';
 const BloomCube = lazy(() =>
   import('@/features/cube/BloomCube').then((m) => ({ default: m.BloomCube }))
 );
+const MythFactModal = lazy(() =>
+  import('@/features/beBodywise/MythFactModal').then((m) => ({ default: m.MythFactModal }))
+);
 
 const BRAND_ROUTES_KEY = 'bloom-brand-routes-v1';
 
@@ -60,6 +63,7 @@ export function AppLayout() {
   const { pathname } = useLocation();
   const navigate = useNavigate();
   const [cubeOverlayOpen, setCubeOverlayOpen] = useState(false);
+  const [mythModalOpen, setMythModalOpen] = useState(false);
   const [deleteConfirmOpen, setDeleteConfirmOpen] = useState(false);
   const [deleteCountdown, setDeleteCountdown] = useState(5);
 
@@ -158,13 +162,15 @@ export function AppLayout() {
           <div className="flex items-center gap-2">
             {isBeBodywise && (
               <>
-                <NavLink
-                  to="/be-bodywise/learn"
-                  className="inline-flex items-center gap-1.5 min-h-[38px] px-3 rounded-full bg-[var(--card-muted)] border border-[var(--border)] text-xs font-bold text-[var(--green-btn)] dark:text-[var(--green-light)] hover:border-[var(--green)] transition-colors"
+                <button
+                  type="button"
+                  aria-label="Myth or fact"
+                  onClick={() => setMythModalOpen(true)}
+                  className="inline-flex items-center gap-1.5 min-h-[38px] px-3 rounded-full bg-[var(--card-muted)] border border-[var(--border)] text-xs font-bold text-[var(--green-btn)] dark:text-[var(--green-light)] hover:border-[var(--green)] transition-colors cursor-pointer"
                 >
                   <BookOpen className="w-3.5 h-3.5" aria-hidden="true" />
                   <span className="hidden sm:inline">Myth or fact</span>
-                </NavLink>
+                </button>
                 {bwHasProfile && (
                   <button
                     type="button"
@@ -299,6 +305,12 @@ export function AppLayout() {
             </div>
           </Card>
         </div>
+      )}
+
+      {mythModalOpen && (
+        <Suspense fallback={null}>
+          <MythFactModal open={mythModalOpen} onClose={() => setMythModalOpen(false)} />
+        </Suspense>
       )}
 
       <Toast />
