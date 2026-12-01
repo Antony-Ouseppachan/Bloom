@@ -53,4 +53,5 @@ export interface CheckupRecord {
   rating: number;
   note?: string;
   heightCm?: number;
+  kind?: 'weekly' | 'snap';
 }

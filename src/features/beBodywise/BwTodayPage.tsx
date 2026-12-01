@@ -1,20 +1,26 @@
 import { useState } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
+import { Camera } from 'lucide-react';
 import { BRAND } from '@/brand/constants';
 import { computeStreak } from '@/domain/streak/streakEngine';
 import { useBeBodywiseStore } from '@/store/useBeBodywiseStore';
 import { AnimatedNumber, Button, Card, Chip, Notice, PetalBurst, PlantIllustration } from '@/ui';
 
 export function BwTodayPage() {
+  const navigate = useNavigate();
   const plan = useBeBodywiseStore((s) => s.plan);
   const startDate = useBeBodywiseStore((s) => s.startDate);
   const log = useBeBodywiseStore((s) => s.log);
+  const checkups = useBeBodywiseStore((s) => s.checkups);
   const petals = useBeBodywiseStore((s) => s.petals);
   const logDoneToday = useBeBodywiseStore((s) => s.logDoneToday);
   const logRestDay = useBeBodywiseStore((s) => s.logRestDay);
 
   const [burstKey, setBurstKey] = useState(0);
   const stats = computeStreak(startDate, log);
+  const currentWeek = Math.floor(stats.totalDaysSinceStart / 7);
+  const weeklyCount = checkups.filter((c) => c.kind !== 'snap').length;
+  const weeklyDue = weeklyCount <= currentWeek;
 
   if (!plan || plan.safetyGate.blocked) {
     return (
@@ -35,6 +41,23 @@ export function BwTodayPage() {
           🌸 <AnimatedNumber value={petals} /> {BRAND.currency.plural}
         </Chip>
       </div>
+
+      {weeklyDue && (
+        <Notice tone="warn">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <span>
+              <strong>Week {currentWeek} photo check-in is due</strong> (mandatory weekly check-in).
+            </span>
+            <Button
+              type="button"
+              variant="secondary"
+              onClick={() => navigate('/be-bodywise/progress')}
+            >
+              Log weekly photo
+            </Button>
+          </div>
+        </Notice>
+      )}
 
       {stats.paused && (
         <Notice tone="warn">
@@ -72,6 +95,15 @@ export function BwTodayPage() {
               {stats.restUsedThisWeek
                 ? 'Free rest day used this week'
                 : 'Take 1 free rest day this week'}
+            </Button>
+            <Button
+              type="button"
+              variant="secondary"
+              fullWidth
+              onClick={() => navigate('/be-bodywise/progress')}
+            >
+              <Camera className="w-4 h-4 mr-1.5" aria-hidden="true" />
+              {weeklyDue ? `Log Week ${currentWeek} photo` : 'Snap a photo anytime'}
             </Button>
           </div>
         </Card>

@@ -48,7 +48,13 @@ export interface BeBodywiseState {
 
   logDoneToday: (clock?: Clock) => void;
   logRestDay: (clock?: Clock) => void;
-  addWeeklyPhoto: (blob: Blob, rating: number, note?: string, clock?: Clock) => Promise<void>;
+  addWeeklyPhoto: (
+    blob: Blob,
+    rating: number,
+    note?: string,
+    clock?: Clock,
+    kind?: 'weekly' | 'snap'
+  ) => Promise<void>;
   deleteAllBwPhotos: () => Promise<void>;
   resetBeBodywise: () => Promise<void>;
 }
@@ -170,10 +176,10 @@ export const useBeBodywiseStore = create<BeBodywiseState>()(
         set({ log: [...s.log, { date: today, done: false, rest: true }] });
       },
 
-      addWeeklyPhoto: async (blob, rating, note = '', clock = systemClock) => {
+      addWeeklyPhoto: async (blob, rating, note = '', clock = systemClock, kind = 'weekly') => {
         const s = get();
         const weekIndex = s.checkups.length;
-        const key = `bw-week-${weekIndex}-${Date.now()}`;
+        const key = `bw-${kind}-${weekIndex}-${Date.now()}`;
         await savePhoto(key, blob, weekIndex);
         set({
           checkups: [
@@ -183,7 +189,8 @@ export const useBeBodywiseStore = create<BeBodywiseState>()(
               date: todayLocalISO(clock),
               photoKey: key,
               rating,
-              note: note.trim()
+              note: note.trim(),
+              kind
             }
           ]
         });
