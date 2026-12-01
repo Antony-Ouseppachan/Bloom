@@ -434,8 +434,11 @@ export function FullAvatar3D({ variant, kid = false }: { variant: BwGender; kid?
               />
             ) : (
               <path
-                d="M71 70 C72 48, 86 42, 100 42 C114 42, 128 48, 129 70 C118 57, 106 58, 96 55 C86 58, 78 62, 71 70 Z"
-                fill={`url(#${uid}-hair)`}
+                d="M94 52 C92 40, 107 37, 107 47 C107 52, 100 53, 99 49"
+                stroke={`url(#${uid}-hair)`}
+                strokeWidth="4.5"
+                strokeLinecap="round"
+                fill="none"
               />
             )}
           </motion.g>

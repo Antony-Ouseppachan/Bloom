@@ -19,7 +19,7 @@ const GENDER_OPTIONS: { id: BwGender; label: string; hint: string }[] = [
 const KID_AVATAR_OPTIONS: { id: BwGender; label: string; hint: string }[] = [
   { id: 'female', label: 'Girl', hint: 'Playful growth & immunity' },
   { id: 'male', label: 'Boy', hint: 'Active energy & nutrition' },
-  { id: 'non-binary', label: 'Kiddo', hint: 'Balanced daily care' }
+  { id: 'non-binary', label: 'Baby', hint: 'Gentle everyday care' }
 ];
 
 const AGE_PRESETS: { label: string; value: number }[] = [
