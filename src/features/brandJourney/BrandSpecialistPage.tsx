@@ -186,8 +186,18 @@ export function BrandSpecialistPage({ brandId }: { brandId: JourneyBrandId }) {
             </span>
             <div className="max-w-[88%] rounded-[20px] rounded-bl-sm bg-[var(--card-muted)] border border-[var(--border)] p-4 space-y-3">
               <p className="text-sm text-[var(--ink)] m-0 leading-relaxed">
-                Hey <strong>{slice.name || 'there'}</strong>, I’ve reviewed your check-in and Week 0
-                photo
+                {brandId === 'little-joys' ? (
+                  <>
+                    Hey! I’ve reviewed{' '}
+                    <strong>{slice.name ? `${slice.name}’s` : 'your little one’s'}</strong> check-in
+                    and Week 0 photo
+                  </>
+                ) : (
+                  <>
+                    Hey <strong>{slice.name || 'there'}</strong>, I’ve reviewed your check-in and
+                    Week 0 photo
+                  </>
+                )}
                 {profile.answers.additionalInfo?.trim()
                   ? ` (and noted: “${profile.answers.additionalInfo.trim()}”)`
                   : ''}

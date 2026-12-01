@@ -16,12 +16,25 @@ const GENDER_OPTIONS: { id: BwGender; label: string; hint: string }[] = [
   { id: 'non-binary', label: 'Non-binary', hint: 'Balanced care focus' }
 ];
 
+const KID_AVATAR_OPTIONS: { id: BwGender; label: string; hint: string }[] = [
+  { id: 'female', label: 'Girl', hint: 'Playful growth & immunity' },
+  { id: 'male', label: 'Boy', hint: 'Active energy & nutrition' },
+  { id: 'non-binary', label: 'Kiddo', hint: 'Balanced daily care' }
+];
+
 const AGE_PRESETS: { label: string; value: number }[] = [
   { label: 'Under 18', value: 16 },
   { label: '18–24', value: 21 },
   { label: '25–34', value: 29 },
   { label: '35–44', value: 39 },
   { label: '45+', value: 48 }
+];
+
+const KID_AGE_PRESETS: { label: string; value: number }[] = [
+  { label: '2–4 yrs', value: 3 },
+  { label: '5–7 yrs', value: 6 },
+  { label: '8–10 yrs', value: 9 },
+  { label: '11–14 yrs', value: 12 }
 ];
 
 export function BrandStartPage({ brandId }: { brandId: JourneyBrandId }) {
@@ -35,14 +48,15 @@ export function BrandStartPage({ brandId }: { brandId: JourneyBrandId }) {
   const navigate = useNavigate();
   const reduced = useReducedMotion();
 
+  const isKids = brandId === 'little-joys';
   const [step, setStep] = useState<StartStep>(() =>
     slice.isAdult === true && slice.gender ? 'track' : 'gender'
   );
   const [genderDraft, setGenderDraft] = useState<BwGender>(slice.gender ?? cfg.defaultGender);
-  const [ageDraft, setAgeDraft] = useState<number>(slice.age ?? 26);
+  const [ageDraft, setAgeDraft] = useState<number>(slice.age ?? (isKids ? 6 : 26));
   const [nameDraft, setNameDraft] = useState<string>(slice.name);
 
-  if (slice.isAdult === false) {
+  if (!isKids && slice.isAdult === false) {
     return (
       <Card className="max-w-[600px] mx-auto space-y-4">
         <Chip tone="warn">18+ only</Chip>
@@ -109,14 +123,18 @@ export function BrandStartPage({ brandId }: { brandId: JourneyBrandId }) {
               <div className="grid grid-cols-1 sm:grid-cols-[1.05fr_0.95fr] gap-6 items-center">
                 <div className="space-y-5">
                   <div className="space-y-1">
-                    <h2 className="text-xl font-bold m-0">Who are we building this for?</h2>
+                    <h2 className="text-xl font-bold m-0">
+                      {isKids ? 'Who is this routine for?' : 'Who are we building this for?'}
+                    </h2>
                     <p className="text-sm text-[var(--ink-muted)] m-0">
-                      Select an option to preview your avatar.
+                      {isKids
+                        ? 'Parent-guided kids wellness · pick an avatar.'
+                        : 'Select an option to preview your avatar.'}
                     </p>
                   </div>
 
                   <div role="radiogroup" aria-label="Gender" className="flex flex-col gap-2.5">
-                    {GENDER_OPTIONS.map((opt) => {
+                    {(isKids ? KID_AVATAR_OPTIONS : GENDER_OPTIONS).map((opt) => {
                       const active = genderDraft === opt.id;
                       return (
                         <button
@@ -189,9 +207,13 @@ export function BrandStartPage({ brandId }: { brandId: JourneyBrandId }) {
             <Card className="space-y-6">
               <div className="flex items-center justify-between gap-4">
                 <div className="space-y-1">
-                  <h2 className="text-xl font-bold m-0">How old are you?</h2>
+                  <h2 className="text-xl font-bold m-0">
+                    {isKids ? 'How old is your little one?' : 'How old are you?'}
+                  </h2>
                   <p className="text-sm text-[var(--ink-muted)] m-0">
-                    Helps calibrate routine pace and strength.
+                    {isKids
+                      ? 'Tailors serving size and daily nutrition.'
+                      : 'Helps calibrate routine pace and strength.'}
                   </p>
                 </div>
                 {slice.gender && <Avatar3D variant={slice.gender} selected size={60} />}
@@ -201,7 +223,7 @@ export function BrandStartPage({ brandId }: { brandId: JourneyBrandId }) {
                 <button
                   type="button"
                   aria-label="Decrease age"
-                  onClick={() => setAgeDraft((a) => Math.max(13, a - 1))}
+                  onClick={() => setAgeDraft((a) => Math.max(isKids ? 2 : 13, a - 1))}
                   className="w-11 h-11 rounded-full border border-[var(--border)] bg-[var(--card-muted)] flex items-center justify-center text-[var(--ink)] hover:border-[var(--green-btn)] cursor-pointer"
                 >
                   <Minus className="w-4 h-4" aria-hidden="true" />
@@ -217,7 +239,7 @@ export function BrandStartPage({ brandId }: { brandId: JourneyBrandId }) {
                 <button
                   type="button"
                   aria-label="Increase age"
-                  onClick={() => setAgeDraft((a) => Math.min(80, a + 1))}
+                  onClick={() => setAgeDraft((a) => Math.min(isKids ? 14 : 80, a + 1))}
                   className="w-11 h-11 rounded-full border border-[var(--border)] bg-[var(--card-muted)] flex items-center justify-center text-[var(--ink)] hover:border-[var(--green-btn)] cursor-pointer"
                 >
                   <Plus className="w-4 h-4" aria-hidden="true" />
@@ -226,8 +248,8 @@ export function BrandStartPage({ brandId }: { brandId: JourneyBrandId }) {
 
               <input
                 type="range"
-                min={13}
-                max={80}
+                min={isKids ? 2 : 13}
+                max={isKids ? 14 : 80}
                 value={ageDraft}
                 aria-label="Your age"
                 onChange={(e) => setAgeDraft(Number(e.target.value))}
@@ -235,16 +257,20 @@ export function BrandStartPage({ brandId }: { brandId: JourneyBrandId }) {
               />
 
               <div className="flex flex-wrap gap-2">
-                {AGE_PRESETS.map((preset) => (
+                {(isKids ? KID_AGE_PRESETS : AGE_PRESETS).map((preset) => (
                   <button
                     key={preset.label}
                     type="button"
                     onClick={() => setAgeDraft(preset.value)}
                     className={`px-3.5 py-1.5 rounded-full text-xs font-semibold border transition-colors cursor-pointer ${
-                      (preset.value < 18 && ageDraft < 18) ||
-                      (preset.value >= 18 && Math.abs(ageDraft - preset.value) <= 4)
-                        ? 'border-[var(--green-btn)] bg-[var(--green-soft)] text-[var(--green-btn)] dark:text-[var(--green-light)]'
-                        : 'border-[var(--border)] bg-[var(--card-muted)] text-[var(--ink-muted)] hover:text-[var(--ink)]'
+                      isKids
+                        ? Math.abs(ageDraft - preset.value) <= 1
+                          ? 'border-[var(--green-btn)] bg-[var(--green-soft)] text-[var(--green-btn)] dark:text-[var(--green-light)]'
+                          : 'border-[var(--border)] bg-[var(--card-muted)] text-[var(--ink-muted)] hover:text-[var(--ink)]'
+                        : (preset.value < 18 && ageDraft < 18) ||
+                            (preset.value >= 18 && Math.abs(ageDraft - preset.value) <= 4)
+                          ? 'border-[var(--green-btn)] bg-[var(--green-soft)] text-[var(--green-btn)] dark:text-[var(--green-light)]'
+                          : 'border-[var(--border)] bg-[var(--card-muted)] text-[var(--ink-muted)] hover:text-[var(--ink)]'
                     }`}
                   >
                     {preset.label}
@@ -261,7 +287,12 @@ export function BrandStartPage({ brandId }: { brandId: JourneyBrandId }) {
                   type="button"
                   onClick={() => {
                     setAge(brandId, ageDraft);
-                    if (ageDraft >= 18) setStep('name');
+                    if (isKids) {
+                      setAdult(brandId, true);
+                      setStep('name');
+                    } else if (ageDraft >= 18) {
+                      setStep('name');
+                    }
                   }}
                 >
                   Continue
@@ -291,7 +322,9 @@ export function BrandStartPage({ brandId }: { brandId: JourneyBrandId }) {
               >
                 <div className="flex items-center justify-between gap-4">
                   <div className="space-y-1">
-                    <h2 className="text-xl font-bold m-0">How do I call you?</h2>
+                    <h2 className="text-xl font-bold m-0">
+                      {isKids ? 'What’s your little one’s name?' : 'How do I call you?'}
+                    </h2>
                     <p className="text-sm text-[var(--ink-muted)] m-0">
                       Just a first name or nickname works.
                     </p>
