@@ -83,8 +83,9 @@ test.describe('Bloom Cube Home & Per-Brand Journeys E2E', () => {
     await page.getByRole('button', { name: /Done today/i }).click();
     await expect(page.getByRole('button', { name: /Logged for today/i })).toBeDisabled();
 
-    // Return to Cube via header Cube button
-    await page.getByRole('link', { name: /Back to 3D cube/i }).click();
+    // Return to Cube via header Switch menu
+    await page.getByRole('button', { name: /Switch brand/i }).click();
+    await page.getByRole('menuitem', { name: /3D Cube home/i }).click();
     await expect(page.getByRole('heading', { level: 1 })).toContainText(
       'Pick a goal. Show up. See the change.'
     );
