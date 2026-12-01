@@ -11,8 +11,6 @@ import { CUBE_FACES, getCubeFace, type CubeFace, type CubeFaceId } from '@/data/
 import { clampPitch, nearestFace, shortestAngleDelta } from '@/domain/cube/cubeMath';
 import { computeStreak } from '@/domain/streak/streakEngine';
 import { useActiveJourney } from '@/store/useJourneyStore';
-import { BrandCardMotif } from '@/ui/BrandCardMotif';
-import type { BrandConfig } from '@/data/schemas';
 
 export interface BloomCubeProps {
   initialFace?: CubeFaceId;
@@ -282,34 +280,46 @@ export function BloomCube({
               key={face.id}
               type="button"
               onClick={() => onSelectFace(face)}
-              className="relative overflow-hidden text-left p-4 rounded-[18px] border border-white/15 bg-[#17251d]/90 text-[#eef6f0] hover:border-[var(--green-light)] transition-colors cursor-pointer min-h-[112px] flex flex-col justify-between"
-              style={{ borderTop: `4px solid ${face.accent}` }}
+              aria-label={face.image ? `${face.name} — ${face.descriptor}` : undefined}
+              className="relative overflow-hidden text-left p-4 rounded-[18px] border border-white/25 bg-[#17251d]/90 text-[#eef6f0] hover:border-[var(--green-light)] transition-colors cursor-pointer min-h-[140px] flex flex-col justify-between"
+              style={{
+                borderTop: `4px solid ${face.accent}`,
+                boxShadow: face.image
+                  ? `0 0 22px ${face.accent}55, 0 0 36px rgba(111, 214, 127, 0.18)`
+                  : undefined
+              }}
             >
-              {face.image && (
+              {face.image ? (
                 <>
                   <img
                     src={face.image}
                     alt=""
                     aria-hidden="true"
-                    className="pointer-events-none absolute inset-0 w-full h-full object-cover opacity-35"
+                    className="pointer-events-none absolute inset-0 w-full h-full object-cover"
+                    style={{ filter: 'brightness(1.12) contrast(1.05) saturate(1.08)' }}
                   />
                   <div
                     aria-hidden="true"
-                    className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#0f2a1b]/95 via-[#0f2a1b]/70 to-transparent"
+                    className="pointer-events-none absolute inset-0"
+                    style={{
+                      boxShadow: 'inset 0 0 20px rgba(255, 255, 255, 0.3)',
+                      background:
+                        'radial-gradient(circle at 50% 35%, rgba(255, 255, 255, 0.16), transparent 65%)'
+                    }}
                   />
                 </>
-              )}
-              <div className="relative">
-                <div className="text-base font-extrabold">{face.name}</div>
-                <div className="text-xs text-[#b0c4b6] mt-0.5">{face.descriptor}</div>
-              </div>
-              {face.id === 'bloom' && activeJourney.profile && (
-                <div className="relative text-xs font-bold text-[#6fd67f]">
-                  {streakStats.doneCount} days · {streakStats.stageLabel}
-                </div>
-              )}
-              {face.status === 'coming-soon' && (
-                <div className="relative text-[11px] font-bold text-[#6fd67f]">Coming soon</div>
+              ) : (
+                <>
+                  <div className="relative">
+                    <div className="text-base font-extrabold">{face.name}</div>
+                    <div className="text-xs text-[#b0c4b6] mt-0.5">{face.descriptor}</div>
+                  </div>
+                  {face.id === 'bloom' && activeJourney.profile && (
+                    <div className="relative text-xs font-bold text-[#6fd67f]">
+                      {streakStats.doneCount} days · {streakStats.stageLabel}
+                    </div>
+                  )}
+                </>
               )}
             </button>
           ))}
@@ -374,82 +384,84 @@ export function BloomCube({
           {CUBE_FACES.map((face) => {
             const isHovered = hoveredId === face.id && !isDragging;
             const zOffset = isHovered ? 'calc(var(--cube-half) + 12px)' : 'var(--cube-half)';
-            const isBrand = ['man-matters', 'be-bodywise', 'little-joys', 'root-labs'].includes(
-              face.id
-            );
 
             return (
               <button
                 key={face.id}
                 type="button"
+                aria-label={face.image ? `${face.name} — ${face.descriptor}` : undefined}
                 onPointerEnter={() => setHoveredId(face.id)}
                 onPointerLeave={() => setHoveredId(null)}
                 onClick={() => {
                   if (dragRef.current?.moved) return;
                   onSelectFace(face);
                 }}
-                className="absolute inset-0 rounded-[24px] p-5 flex flex-col justify-between text-left border border-white/20 text-[#eef6f0] overflow-hidden cursor-pointer"
+                className="absolute inset-0 rounded-[24px] p-5 flex flex-col justify-between text-left border border-white/30 text-[#eef6f0] overflow-hidden cursor-pointer"
                 style={{
                   backfaceVisibility: 'hidden',
                   transform: `${face.faceTransform} translateZ(${zOffset})`,
                   transition: 'transform 220ms cubic-bezier(.2,.8,.2,1)',
-                  background: `linear-gradient(145deg, ${face.accent}cc 0%, #0f2a1be6 100%)`,
-                  boxShadow: 'inset 0 1px 0 rgba(255,255,255,0.22)'
+                  background: face.image
+                    ? '#0f2a1b'
+                    : `linear-gradient(145deg, ${face.accent}cc 0%, #0f2a1be6 100%)`,
+                  boxShadow: face.image
+                    ? `0 0 28px ${face.accent}88, 0 0 52px rgba(111, 214, 127, 0.35), inset 0 0 22px rgba(255, 255, 255, 0.3)`
+                    : 'inset 0 1px 0 rgba(255,255,255,0.22)'
                 }}
               >
-                {/* Background image for side faces + dark contrast scrim */}
-                {face.image && (
+                {/* Brightened image + soft glow for side faces (no text overlay) */}
+                {face.image ? (
                   <>
                     <img
                       src={face.image}
                       alt=""
                       aria-hidden="true"
                       className="pointer-events-none absolute inset-0 w-full h-full object-cover"
+                      style={{ filter: 'brightness(1.14) contrast(1.05) saturate(1.1)' }}
                     />
                     <div
                       aria-hidden="true"
                       className="pointer-events-none absolute inset-0"
                       style={{
-                        background: `linear-gradient(180deg, ${face.accent}66 0%, rgba(15, 42, 27, 0.86) 100%)`
+                        background: `radial-gradient(circle at ${50 + rot.yaw * 0.25}% ${30 - rot.pitch * 0.25}%, rgba(255, 255, 255, 0.28), transparent 62%)`,
+                        boxShadow: 'inset 0 0 26px rgba(111, 214, 127, 0.35)'
                       }}
                     />
                   </>
-                )}
+                ) : (
+                  <>
+                    {/* Specular sheen */}
+                    <div
+                      aria-hidden="true"
+                      className="pointer-events-none absolute inset-0 opacity-35"
+                      style={{
+                        background: `radial-gradient(circle at ${50 + rot.yaw * 0.25}% ${30 - rot.pitch * 0.25}%, rgba(255,255,255,0.28), transparent 60%)`
+                      }}
+                    />
 
-                {/* Specular sheen */}
-                <div
-                  aria-hidden="true"
-                  className="pointer-events-none absolute inset-0 opacity-35"
-                  style={{
-                    background: `radial-gradient(circle at ${50 + rot.yaw * 0.25}% ${30 - rot.pitch * 0.25}%, rgba(255,255,255,0.28), transparent 60%)`
-                  }}
-                />
-
-                <div className="relative flex items-start justify-between gap-2 w-full">
-                  <span
-                    className="inline-block w-8 h-1.5 rounded-full"
-                    style={{ backgroundColor: face.accent }}
-                  />
-                  {isBrand && (
-                    <BrandCardMotif brandId={face.id as BrandConfig['id']} accent="#eef6f0" />
-                  )}
-                </div>
-
-                <div className="relative">
-                  {face.id === 'bloom' && activeJourney.profile && (
-                    <div className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-[#2fb34a]/25 border border-[#6fd67f]/50 text-xs font-bold text-[#6fd67f] mb-2">
-                      <span className="w-2 h-2 rounded-full bg-[#6fd67f] animate-pulse" />
-                      {streakStats.doneCount} days · {streakStats.stageLabel}
+                    <div className="relative flex items-start justify-between gap-2 w-full">
+                      <span
+                        className="inline-block w-8 h-1.5 rounded-full"
+                        style={{ backgroundColor: face.accent }}
+                      />
                     </div>
-                  )}
-                  {face.status === 'coming-soon' && (
-                    <div className="text-xs font-bold text-[#6fd67f] mb-1">Coming soon</div>
-                  )}
-                  <div className="text-2xl sm:text-3xl font-extrabold tracking-tight leading-tight">
-                    {face.name}
-                  </div>
-                  <div className="text-sm text-[#d2e4d8] mt-1 font-medium">{face.descriptor}</div>
-                </div>
+
+                    <div className="relative">
+                      {face.id === 'bloom' && activeJourney.profile && (
+                        <div className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-[#2fb34a]/25 border border-[#6fd67f]/50 text-xs font-bold text-[#6fd67f] mb-2">
+                          <span className="w-2 h-2 rounded-full bg-[#6fd67f] animate-pulse" />
+                          {streakStats.doneCount} days · {streakStats.stageLabel}
+                        </div>
+                      )}
+                      <div className="text-2xl sm:text-3xl font-extrabold tracking-tight leading-tight">
+                        {face.name}
+                      </div>
+                      <div className="text-sm text-[#d2e4d8] mt-1 font-medium">
+                        {face.descriptor}
+                      </div>
+                    </div>
+                  </>
+                )}
               </button>
             );
           })}
