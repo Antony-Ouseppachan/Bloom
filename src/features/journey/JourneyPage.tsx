@@ -139,7 +139,7 @@ export function JourneyPage() {
             <div className="grid grid-cols-7 gap-1.5">
               {last14.map((item) => {
                 const bg = item.entry?.done
-                  ? 'bg-[var(--green)] text-white'
+                  ? 'bg-[var(--green-btn)] text-white'
                   : item.entry?.rest
                     ? 'bg-[var(--sky)] text-white'
                     : 'bg-[var(--card-muted)] text-[var(--ink-muted)]';
