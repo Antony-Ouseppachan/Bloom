@@ -38,10 +38,6 @@ export function BwBaselinePage() {
         <h1 className="text-2xl font-extrabold m-0">
           Take a private Week 0 {track === 'skin' ? 'skin' : 'parting'} photo
         </h1>
-        <Notice tone="sky">
-          <strong>Your photos never leave this device.</strong> Processed locally via Canvas and
-          stored only in your browser’s IndexedDB.
-        </Notice>
 
         <div className="border-2 border-dashed border-[var(--green)] rounded-[14px] p-4 bg-[var(--green-soft)] text-sm">
           <strong>Quick guide:</strong> Face soft window light, skip flash, and use the same angle

@@ -61,11 +61,6 @@ export function BwProgressPage() {
 
   return (
     <div className="space-y-4">
-      <Notice tone="sky">
-        <strong>Your photos never leave this device.</strong> Stored only in your browser’s
-        IndexedDB.
-      </Notice>
-
       <Card className="space-y-3">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <h1 className="text-2xl font-extrabold m-0">Weekly progress &amp; adaptive notes</h1>
