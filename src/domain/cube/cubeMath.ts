@@ -25,6 +25,15 @@ const FACE_NORMALS: readonly { id: CubeFaceId; x: number; y: number; z: number }
   { id: 'how', x: 0, y: 1, z: 0 } // bottom (rotateX -90)
 ];
 
+export function faceVisibilityZ(faceId: CubeFaceId, yawDeg: number, pitchDeg: number): number {
+  const n = FACE_NORMALS.find((f) => f.id === faceId);
+  if (!n) return 0;
+  const yaw = yawDeg * DEG_TO_RAD;
+  const pitch = clampPitch(pitchDeg) * DEG_TO_RAD;
+  const z1 = -n.x * Math.sin(yaw) + n.z * Math.cos(yaw);
+  return n.y * Math.sin(pitch) + z1 * Math.cos(pitch);
+}
+
 /**
  * Given cube CSS transform `rotateX(pitch) rotateY(yaw)`,
  * returns the face whose transformed normal points closest to the camera (+Z).

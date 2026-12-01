@@ -94,6 +94,26 @@ test.describe('Bloom Cube Home & Per-Brand Journeys E2E', () => {
     expect(externalRequests).toEqual([]);
   });
 
+  test('clicking Be Bodywise face after rotating opens Be Bodywise page reliably', async ({
+    page
+  }) => {
+    await page.goto('/#/');
+    await expect(page.getByRole('heading', { level: 1 })).toContainText(
+      'Pick a goal. Show up. See the change.',
+      { timeout: 4000 }
+    );
+    const cubeApp = page.getByRole('application');
+    await cubeApp.focus();
+    await page.keyboard.press('ArrowRight');
+    await page.waitForTimeout(700);
+    await cubeApp.getByRole('button', { name: /Be Bodywise/i }).click({ force: true });
+
+    const loader = page.getByRole('button', { name: /Be Bodywise loading animation/i });
+    await expect(loader).toBeVisible();
+    await loader.click();
+    await expect(page.getByRole('heading', { level: 1, name: 'Be Bodywise' })).toBeVisible();
+  });
+
   test('deep link to Root Labs plays loader and shows coming-soon page', async ({ page }) => {
     await page.goto('/#/root-labs');
     const loader = page.getByRole('button', { name: /Root Labs loading animation/i });

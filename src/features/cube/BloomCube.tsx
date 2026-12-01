@@ -8,7 +8,12 @@ import {
 } from 'react';
 import { useReducedMotion } from 'motion/react';
 import { CUBE_FACES, getCubeFace, type CubeFace, type CubeFaceId } from '@/data/cube';
-import { clampPitch, nearestFace, shortestAngleDelta } from '@/domain/cube/cubeMath';
+import {
+  clampPitch,
+  faceVisibilityZ,
+  nearestFace,
+  shortestAngleDelta
+} from '@/domain/cube/cubeMath';
 import { computeStreak } from '@/domain/streak/streakEngine';
 import { useActiveJourney } from '@/store/useJourneyStore';
 
@@ -125,8 +130,8 @@ export function BloomCube({
             p.mode = 'spring';
           }
         } else if (p.mode === 'spring') {
-          const stiffness = 210;
-          const damping = 22;
+          const stiffness = 260;
+          const damping = 28;
           const dy = p.targetYaw - p.yaw;
           const dp = p.targetPitch - p.pitch;
 
@@ -206,7 +211,6 @@ export function BloomCube({
       lastTime: performance.now(),
       moved: false
     };
-    setIsDragging(true);
   };
 
   const handlePointerMove = (e: PointerEvent<HTMLDivElement>) => {
@@ -217,9 +221,10 @@ export function BloomCube({
     const dx = e.clientX - d.lastX;
     const dy = e.clientY - d.lastY;
 
-    if (!d.moved && Math.hypot(e.clientX - d.startX, e.clientY - d.startY) > 6) {
+    if (!d.moved && Math.hypot(e.clientX - d.startX, e.clientY - d.startY) > 10) {
       d.moved = true;
       wasDraggedRef.current = true;
+      setIsDragging(true);
       e.currentTarget.setPointerCapture(e.pointerId);
     }
 
@@ -382,6 +387,10 @@ export function BloomCube({
         onPointerMove={handlePointerMove}
         onPointerUp={handlePointerUp}
         onPointerCancel={handlePointerUp}
+        onClick={() => {
+          if (wasDraggedRef.current) return;
+          onSelectFace(getCubeFace(activeId));
+        }}
         className="relative flex items-center justify-center touch-none cursor-grab active:cursor-grabbing focus-visible:ring-4 focus-visible:ring-[#6fd67f] rounded-3xl"
         style={{
           width: 'clamp(220px, 52vmin, 440px)',
@@ -409,6 +418,7 @@ export function BloomCube({
         >
           {CUBE_FACES.map((face, idx) => {
             const isHovered = hoveredId === face.id && !isDragging && !assembling;
+            const zDot = faceVisibilityZ(face.id, rot.yaw, rot.pitch);
             const zOffset = assembling
               ? 'calc(var(--cube-half) + 260px)'
               : isHovered
@@ -422,18 +432,22 @@ export function BloomCube({
                 aria-label={face.image ? `${face.name} — ${face.descriptor}` : undefined}
                 onPointerEnter={() => setHoveredId(face.id)}
                 onPointerLeave={() => setHoveredId(null)}
-                onClick={() => {
+                onClick={(e) => {
+                  e.stopPropagation();
                   if (wasDraggedRef.current) return;
                   onSelectFace(face);
                 }}
                 className="absolute inset-0 rounded-[26px] p-6 flex flex-col justify-between text-left border border-white/25 text-[#edf5ef] overflow-hidden cursor-pointer"
                 style={{
                   backfaceVisibility: 'hidden',
+                  pointerEvents: zDot > 0.12 ? 'auto' : 'none',
                   opacity: assembling ? 0 : 1,
                   transform: `${face.faceTransform} translateZ(${zOffset})`,
                   transition: assembling
                     ? 'none'
-                    : `transform 620ms cubic-bezier(.2,.85,.25,1) ${idx * 75}ms, opacity 420ms ease ${idx * 75}ms, box-shadow 220ms ease`,
+                    : !stretchDone
+                      ? `transform 620ms cubic-bezier(.2,.85,.25,1) ${idx * 75}ms, opacity 420ms ease ${idx * 75}ms, box-shadow 220ms ease`
+                      : 'transform 160ms cubic-bezier(.2,.8,.2,1), box-shadow 180ms ease',
                   background: face.image
                     ? '#091c12'
                     : `radial-gradient(circle at 25% 20%, rgba(111, 214, 155, 0.16), transparent 60%), linear-gradient(155deg, #163b26 0%, #091c12 100%)`,
