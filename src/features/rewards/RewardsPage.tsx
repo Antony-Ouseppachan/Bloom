@@ -1,7 +1,7 @@
 import { BRAND } from '@/brand/constants';
 import { REWARDS_CATALOG } from '@/data';
 import { useActiveJourney, useJourneyStore } from '@/store/useJourneyStore';
-import { Button, Card, Chip, Notice } from '@/ui';
+import { AnimatedNumber, Button, Card, Chip, Notice } from '@/ui';
 
 export function RewardsPage() {
   const active = useActiveJourney();
@@ -19,7 +19,7 @@ export function RewardsPage() {
           </p>
         </div>
         <Chip tone="green" className="text-base px-4 py-2">
-          🌸 {active.seeds.balance} {BRAND.currency.plural}
+          🌸 <AnimatedNumber value={active.seeds.balance} /> {BRAND.currency.plural}
         </Chip>
       </Card>
 

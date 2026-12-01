@@ -6,3 +6,5 @@ export { ProgressBar } from './ProgressBar';
 export { PlantIllustration } from './PlantIllustration';
 export { LivingBloom } from './LivingBloom';
 export { PetalBurst } from './PetalBurst';
+export { BrandCardMotif } from './BrandCardMotif';
+export { AnimatedNumber } from './AnimatedNumber';

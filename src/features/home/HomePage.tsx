@@ -4,7 +4,8 @@ import { BRAND } from '@/brand/constants';
 import { BRANDS } from '@/data';
 import { computeStreak } from '@/domain/streak/streakEngine';
 import { useActiveJourney, useJourneyStore } from '@/store/useJourneyStore';
-import { Button, Card, Chip, LivingBloom } from '@/ui';
+import { BrandCardMotif, Button, Card, Chip, LivingBloom } from '@/ui';
+import { ScrollStory } from './ScrollStory';
 
 export function HomePage() {
   const active = useActiveJourney();
@@ -93,28 +94,42 @@ export function HomePage() {
 
         <div className="grid gap-4 sm:grid-cols-2">
           {BRANDS.map((b) => (
-            <Card key={b.id} className="flex flex-col justify-between">
-              <div>
-                <div
-                  className="h-1.5 w-12 rounded-full mb-3"
-                  style={{ backgroundColor: b.accent }}
-                />
-                <div className="flex items-center justify-between gap-2 mb-1.5">
-                  <Chip style={{ borderColor: b.accent }}>{b.name}</Chip>
-                  {b.comingSoon && <Chip>Coming soon</Chip>}
+            <motion.div
+              key={b.id}
+              whileHover={{ y: -3, rotateX: 1.5, rotateY: -1.5 }}
+              transition={{ duration: 0.2 }}
+              style={{ transformPerspective: 900 }}
+            >
+              <Card className="flex flex-col justify-between h-full">
+                <div>
+                  <div className="flex items-start justify-between gap-2">
+                    <div>
+                      <div
+                        className="h-1.5 w-12 rounded-full mb-3"
+                        style={{ backgroundColor: b.accent }}
+                      />
+                      <div className="flex items-center gap-2 mb-1.5">
+                        <Chip style={{ borderColor: b.accent }}>{b.name}</Chip>
+                        {b.comingSoon && <Chip>Coming soon</Chip>}
+                      </div>
+                    </div>
+                    <BrandCardMotif brandId={b.id} accent={b.accent} />
+                  </div>
+                  <h3 className="text-xl font-extrabold mt-2 mb-1">{b.leadGoal}</h3>
+                  <p className="text-sm text-[var(--ink-muted)] mb-4">{b.tagline}</p>
                 </div>
-                <h3 className="text-xl font-extrabold mt-2 mb-1">{b.leadGoal}</h3>
-                <p className="text-sm text-[var(--ink-muted)] mb-4">{b.tagline}</p>
-              </div>
-              <Link to={`/${b.id}`}>
-                <Button type="button" variant={b.comingSoon ? 'secondary' : 'primary'} fullWidth>
-                  {b.comingSoon ? 'Preview Root Labs' : `Explore ${b.name} goals`}
-                </Button>
-              </Link>
-            </Card>
+                <Link to={`/${b.id}`}>
+                  <Button type="button" variant={b.comingSoon ? 'secondary' : 'primary'} fullWidth>
+                    {b.comingSoon ? 'Preview Root Labs' : `Explore ${b.name} goals`}
+                  </Button>
+                </Link>
+              </Card>
+            </motion.div>
           ))}
         </div>
       </motion.section>
+
+      <ScrollStory />
 
       <Card>
         <h2 className="text-xl font-extrabold mb-3.5">How {BRAND.name} works</h2>

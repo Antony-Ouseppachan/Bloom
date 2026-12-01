@@ -6,7 +6,16 @@ import { getBrandById } from '@/data';
 import { computeStreak } from '@/domain/streak/streakEngine';
 import { addDaysLocalISO, todayLocalISO } from '@/lib/date';
 import { useActiveJourney, useJourneyStore } from '@/store/useJourneyStore';
-import { Button, Card, Chip, Notice, PetalBurst, PlantIllustration, ProgressBar } from '@/ui';
+import {
+  AnimatedNumber,
+  Button,
+  Card,
+  Chip,
+  Notice,
+  PetalBurst,
+  PlantIllustration,
+  ProgressBar
+} from '@/ui';
 
 export function JourneyPage() {
   const active = useActiveJourney();
@@ -62,7 +71,7 @@ export function JourneyPage() {
           <h1 className="text-3xl font-extrabold m-0">Your daily journey</h1>
         </div>
         <Chip tone="green" className="text-base px-4 py-2">
-          🌸 {active.seeds.balance} {BRAND.currency.plural}
+          🌸 <AnimatedNumber value={active.seeds.balance} /> {BRAND.currency.plural}
         </Chip>
       </div>
 
