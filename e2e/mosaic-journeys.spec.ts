@@ -111,9 +111,7 @@ test.describe('Bloom Cube Home & Per-Brand Journeys E2E', () => {
     const loader = page.getByRole('button', { name: /Be Bodywise loading animation/i });
     await expect(loader).toBeVisible();
     await loader.click();
-    await expect(
-      page.getByRole('heading', { level: 1, name: /A routine you can actually tell is working/i })
-    ).toBeVisible();
+    await expect(page.getByRole('heading', { level: 1, name: /Let’s prep you/i })).toBeVisible();
 
     // Complete interactive onboarding (Gender -> Age 18+ -> Name -> Track)
     await page.getByRole('radio', { name: /Woman/i }).click();

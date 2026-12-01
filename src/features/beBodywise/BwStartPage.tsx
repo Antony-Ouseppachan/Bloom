@@ -96,25 +96,23 @@ export function BwStartPage() {
 
   return (
     <div className="space-y-8 max-w-[680px] mx-auto pt-2">
-      <header className="space-y-3">
-        <div className="flex items-center justify-between gap-3">
-          <span className="inline-block px-3 py-1 rounded-full text-xs font-semibold bg-[var(--green-soft)] text-[var(--green-btn)] dark:text-[var(--green-light)]">
-            be bodywise · skin &amp; hair
-          </span>
-          <div className="flex items-center gap-1.5" aria-label={`Step ${stepIndex + 1} of 4`}>
-            {[0, 1, 2, 3].map((idx) => (
-              <span
-                key={idx}
-                className={`h-1.5 rounded-full transition-all duration-300 ${
-                  idx <= stepIndex ? 'w-5 bg-[var(--green-btn)]' : 'w-2 bg-[var(--border)]'
-                }`}
-              />
-            ))}
-          </div>
-        </div>
-        <h1 className="text-3xl sm:text-5xl font-extrabold tracking-[-0.03em] leading-[1.06] m-0">
-          A routine you can actually tell is working.
+      <header className="flex items-center justify-between gap-4">
+        <h1 className="text-3xl sm:text-4xl font-extrabold tracking-[-0.03em] leading-[1.08] m-0">
+          Let’s prep you.
         </h1>
+        <div
+          className="flex items-center gap-1.5 shrink-0"
+          aria-label={`Step ${stepIndex + 1} of 4`}
+        >
+          {[0, 1, 2, 3].map((idx) => (
+            <span
+              key={idx}
+              className={`h-1.5 rounded-full transition-all duration-300 ${
+                idx <= stepIndex ? 'w-5 bg-[var(--green-btn)]' : 'w-2 bg-[var(--border)]'
+              }`}
+            />
+          ))}
+        </div>
       </header>
 
       <AnimatePresence mode="wait">
