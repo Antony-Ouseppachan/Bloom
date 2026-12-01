@@ -120,13 +120,18 @@ test.describe('Bloom Cube Home & Per-Brand Journeys E2E', () => {
     await page.getByRole('button', { name: /Continue/i }).click();
     await page.getByRole('button', { name: /Start Skin quiz/i }).click();
 
-    for (let i = 0; i < 12; i++) {
+    for (let i = 0; i < 6; i++) {
       // Handle optional Myth or fact micro-moment if shown
       const mythHeading = page.getByText(/5-second Myth or fact/i);
       if (await mythHeading.isVisible()) {
         await page.getByRole('button', { name: /Skip|Continue quiz/i }).click();
       }
-      await page.locator('main button.w-full').first().click();
+      const textBox = page.locator('main textarea');
+      if (await textBox.isVisible()) {
+        await textBox.fill('Mild breakouts in humid weather');
+      } else {
+        await page.locator('main button.w-full').first().click();
+      }
       const nextBtn = page.getByRole('button', { name: /^(Next|Continue)$/ });
       if (await nextBtn.isVisible()) {
         await nextBtn.click();

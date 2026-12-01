@@ -17,17 +17,6 @@
     ]
   },
   {
-    "id": "duration",
-    "track": "skin",
-    "prompt": "How long have you noticed this?",
-    "type": "choice",
-    "options": [
-      { "value": "under-3m", "label": "Under 3 months" },
-      { "value": "3-12m", "label": "3 to 12 months" },
-      { "value": "over-1y", "label": "More than a year" }
-    ]
-  },
-  {
     "id": "skinType",
     "track": "skin",
     "prompt": "How does your skin usually feel by midday?",
@@ -48,50 +37,6 @@
       { "value": "low", "label": "Rarely — tolerates most formulas" },
       { "value": "moderate", "label": "Sometimes — needs gentle pacing" },
       { "value": "high", "label": "Easily — stings or turns red quickly" }
-    ]
-  },
-  {
-    "id": "spfHabit",
-    "track": "skin",
-    "prompt": "How often do you wear sunscreen right now?",
-    "type": "choice",
-    "options": [
-      { "value": "daily", "label": "Every morning" },
-      { "value": "sometimes", "label": "Only when stepping out" },
-      { "value": "rarely", "label": "Rarely or never" }
-    ]
-  },
-  {
-    "id": "routineSize",
-    "track": "skin",
-    "prompt": "How many products are in your current routine?",
-    "type": "choice",
-    "options": [
-      { "value": "0-1", "label": "0–1 (just water or face wash)" },
-      { "value": "2-3", "label": "2–3 daily steps" },
-      { "value": "4-plus", "label": "4+ steps (feeling stacked)" }
-    ]
-  },
-  {
-    "id": "activesTried",
-    "track": "skin",
-    "prompt": "Have you tried strong actives (acids, retinoids) recently?",
-    "type": "choice",
-    "options": [
-      { "value": "none", "label": "No, keeping it simple" },
-      { "value": "gentle", "label": "Mild niacinamide or vitamin C" },
-      { "value": "strong", "label": "Yes, exfoliating acids or retinoids" }
-    ]
-  },
-  {
-    "id": "sleepStress",
-    "track": "skin",
-    "prompt": "How have sleep and stress felt over the past month?",
-    "type": "choice",
-    "options": [
-      { "value": "steady", "label": "Mostly rested" },
-      { "value": "busy", "label": "Busy, occasional late nights" },
-      { "value": "high", "label": "High stress or poor sleep" }
     ]
   },
   {
@@ -133,50 +78,6 @@
     ]
   },
   {
-    "id": "washFreq",
-    "track": "hair",
-    "prompt": "How often do you wash your hair?",
-    "type": "choice",
-    "options": [
-      { "value": "once-week", "label": "Once a week" },
-      { "value": "2-3-week", "label": "2–3 times a week" },
-      { "value": "daily", "label": "Almost daily" }
-    ]
-  },
-  {
-    "id": "triggers",
-    "track": "hair",
-    "prompt": "Any recent triggers in the last 3–4 months?",
-    "type": "choice",
-    "options": [
-      { "value": "none", "label": "None in particular" },
-      { "value": "stress-illness", "label": "High stress, fever, or illness" },
-      { "value": "diet-shift", "label": "Major diet or weight change" }
-    ]
-  },
-  {
-    "id": "styling",
-    "track": "hair",
-    "prompt": "How often do you use heat styling or chemical colour?",
-    "type": "choice",
-    "options": [
-      { "value": "rarely", "label": "Rarely or never" },
-      { "value": "monthly", "label": "Occasionally" },
-      { "value": "weekly", "label": "Weekly heat or recent colour" }
-    ]
-  },
-  {
-    "id": "routineSize",
-    "track": "hair",
-    "prompt": "What does your current hair shelf look like?",
-    "type": "choice",
-    "options": [
-      { "value": "0-1", "label": "Just shampoo" },
-      { "value": "2-3", "label": "Shampoo + conditioner or oil" },
-      { "value": "4-plus", "label": "4+ serums, masks, and supplements" }
-    ]
-  },
-  {
     "id": "preference",
     "track": "both",
     "prompt": "What kind of routine can you honestly stick to?",
@@ -184,28 +85,6 @@
     "options": [
       { "value": "minimal", "label": "Minimal (2–3 quick steps only)" },
       { "value": "complete", "label": "Complete (full AM + PM care)" }
-    ]
-  },
-  {
-    "id": "timeAvailable",
-    "track": "both",
-    "prompt": "How much time do you have per routine?",
-    "type": "choice",
-    "options": [
-      { "value": "2m", "label": "About 2 minutes" },
-      { "value": "5m", "label": "About 5 minutes" },
-      { "value": "10m", "label": "Up to 10 minutes" }
-    ]
-  },
-  {
-    "id": "budget",
-    "track": "both",
-    "prompt": "Which monthly budget band feels comfortable?",
-    "type": "choice",
-    "options": [
-      { "value": "starter", "label": "Light (under ₹1,000 placeholder)" },
-      { "value": "balanced", "label": "Balanced (₹1,000–₹1,500 placeholder)" },
-      { "value": "complete", "label": "Complete (full kit)" }
     ]
   },
   {
@@ -241,5 +120,14 @@
         "flagLabel": "Known severe product allergy"
       }
     ]
+  },
+  {
+    "id": "additionalInfo",
+    "track": "both",
+    "prompt": "Anything else about your issues or situation?",
+    "helper": "Optional — share triggers, past products, or anything you want your specialist to know.",
+    "placeholder": "E.g. oily T-zone in humid weather, breakouts before travel, or sensitivity to fragrance...",
+    "type": "text",
+    "options": []
   }
 ]

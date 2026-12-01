@@ -105,26 +105,38 @@ export function BwQuizPage() {
           )}
         </div>
 
-        <div className="space-y-2.5">
-          {current.options.map((opt) => {
-            const isSelected = selected === opt.value;
-            return (
-              <button
-                key={opt.value}
-                type="button"
-                onClick={() => setQuizAnswer(current.id, opt.value)}
-                className={`w-full text-left rounded-[20px] px-5 py-4 min-h-[54px] border-[1.5px] font-semibold flex items-center justify-between gap-3 cursor-pointer transition-all ${
-                  isSelected
-                    ? 'border-[var(--green)] bg-[var(--green-soft)] shadow-[0_0_0_3px_rgba(42,157,92,0.18)]'
-                    : 'border-[var(--border)] bg-[var(--card)] hover:bg-[var(--card-muted)] hover:border-[var(--green-light)]'
-                }`}
-              >
-                <span>{opt.label}</span>
-                <span aria-hidden="true">{isSelected ? '✓' : '→'}</span>
-              </button>
-            );
-          })}
-        </div>
+        {current.type === 'text' ? (
+          <textarea
+            rows={4}
+            value={selected ?? ''}
+            onChange={(e) => setQuizAnswer(current.id, e.target.value)}
+            placeholder={current.placeholder ?? 'Describe your issue or situation...'}
+            aria-label={current.prompt}
+            maxLength={500}
+            className="w-full rounded-[18px] border-[1.5px] border-[var(--border)] bg-[var(--card-muted)] p-4 text-sm text-[var(--ink)] placeholder:text-[var(--ink-muted)]/60 focus:outline-none focus:border-[var(--green-btn)] transition-colors resize-y"
+          />
+        ) : (
+          <div className="space-y-2.5">
+            {current.options.map((opt) => {
+              const isSelected = selected === opt.value;
+              return (
+                <button
+                  key={opt.value}
+                  type="button"
+                  onClick={() => setQuizAnswer(current.id, opt.value)}
+                  className={`w-full text-left rounded-[20px] px-5 py-4 min-h-[54px] border-[1.5px] font-semibold flex items-center justify-between gap-3 cursor-pointer transition-all ${
+                    isSelected
+                      ? 'border-[var(--green)] bg-[var(--green-soft)] shadow-[0_0_0_3px_rgba(42,157,92,0.18)]'
+                      : 'border-[var(--border)] bg-[var(--card)] hover:bg-[var(--card-muted)] hover:border-[var(--green-light)]'
+                  }`}
+                >
+                  <span>{opt.label}</span>
+                  <span aria-hidden="true">{isSelected ? '✓' : '→'}</span>
+                </button>
+              );
+            })}
+          </div>
+        )}
 
         <div className="flex items-center justify-between pt-2">
           <Button
@@ -135,7 +147,11 @@ export function BwQuizPage() {
           >
             Back
           </Button>
-          <Button type="button" disabled={!selected} onClick={handleNext}>
+          <Button
+            type="button"
+            disabled={current.type !== 'text' && !selected}
+            onClick={handleNext}
+          >
             {step === questions.length - 1 ? 'Continue' : 'Next'}
           </Button>
         </div>

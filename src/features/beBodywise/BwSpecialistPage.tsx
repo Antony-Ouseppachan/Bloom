@@ -199,8 +199,11 @@ export function BwSpecialistPage() {
             <div className="max-w-[88%] rounded-[20px] rounded-bl-sm bg-[var(--card-muted)] border border-[var(--border)] p-4 space-y-3">
               <p className="text-sm text-[var(--ink)] m-0 leading-relaxed">
                 Hey <strong>{name || 'there'}</strong>, I’ve reviewed your{' '}
-                <strong>{profile.track}</strong> check and Week 0 photo. Here’s the preset routine I
-                recommend:
+                <strong>{profile.track}</strong> check and Week 0 photo
+                {profile.answers.additionalInfo?.trim()
+                  ? ` (and noted: “${profile.answers.additionalInfo.trim()}”)`
+                  : ''}
+                . Here’s the preset routine I recommend:
               </p>
 
               <div className="space-y-2">

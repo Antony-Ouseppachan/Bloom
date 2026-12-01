@@ -15,8 +15,9 @@ export const BwQuizQuestionSchema = z.object({
   track: z.enum(['skin', 'hair', 'both']),
   prompt: z.string().min(1),
   helper: z.string().optional(),
-  type: z.enum(['choice', 'safety']).default('choice'),
-  options: z.array(BwQuizOptionSchema).min(1)
+  placeholder: z.string().optional(),
+  type: z.enum(['choice', 'safety', 'text']).default('choice'),
+  options: z.array(BwQuizOptionSchema).default([])
 });
 
 export const BwQuizFileSchema = z.array(BwQuizQuestionSchema).min(1);
