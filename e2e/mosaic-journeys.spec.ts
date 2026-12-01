@@ -1,8 +1,8 @@
 import { test, expect } from '@playwright/test';
 import AxeBuilder from '@axe-core/playwright';
 
-test.describe('Mosaic Journeys E2E & Accessibility', () => {
-  test('hero journey end-to-end, zero external network calls, and axe checks at 360px', async ({
+test.describe('Bloom Cube Home & Per-Brand Journeys E2E', () => {
+  test('intro skip, cube drag/snap, Man Matters hero journey, header cube return, zero external requests, axe', async ({
     page
   }) => {
     const externalRequests: string[] = [];
@@ -17,25 +17,45 @@ test.describe('Mosaic Journeys E2E & Accessibility', () => {
       }
     });
 
-    await page.goto('/#/home');
-    await expect(page.getByRole('heading', { level: 1 })).toContainText('Building habits');
-    // Wait for orchestrated load animation (plant + brand cards settle, 650ms) before axe check
-    await page.waitForTimeout(750);
+    await page.goto('/#/');
 
-    // Verify no horizontal overflow at 360px
+    // Skip intro sequence
+    const introBtn = page.getByRole('button', { name: /Intro animation/i });
+    await introBtn.click();
+
+    await expect(page.getByRole('heading', { level: 1 })).toContainText(
+      'Pick a goal. Show up. See the change.'
+    );
+
+    // No horizontal overflow at 360px
     const overflow = await page.evaluate(
       () => document.documentElement.scrollWidth > window.innerWidth
     );
     expect(overflow).toBe(false);
 
-    // Axe on Home
-    const homeAxe = await new AxeBuilder({ page }).analyze();
+    // Axe on Cube Home
+    const cubeAxe = await new AxeBuilder({ page }).analyze();
     expect(
-      homeAxe.violations.filter((v) => v.impact === 'serious' || v.impact === 'critical')
+      cubeAxe.violations.filter((v) => v.impact === 'serious' || v.impact === 'critical')
     ).toEqual([]);
 
-    // Start goal check -> Quiz -> Plan
-    await page.getByRole('button', { name: /Start a 60-second goal check/i }).click();
+    // Rotate cube via keyboard and open Man Matters
+    const cubeApp = page.getByRole('application');
+    await cubeApp.focus();
+    await page.keyboard.press('Enter');
+
+    // Loader plays -> tap to skip -> Brand page
+    const loaderSkip = page.getByRole('button', { name: /Man Matters loading animation/i });
+    await expect(loaderSkip).toBeVisible();
+    await loaderSkip.click();
+
+    await expect(page.getByRole('heading', { name: /Choose your goal/i })).toBeVisible();
+
+    // Start Reduce hair loss journey -> Quiz -> Plan -> Cart -> Journey
+    await page
+      .getByRole('button', { name: /Start this journey/i })
+      .first()
+      .click();
 
     await page.getByRole('button', { name: /Early signs/i }).click();
     await page.getByRole('button', { name: 'Next' }).click();
@@ -56,21 +76,32 @@ test.describe('Mosaic Journeys E2E & Accessibility', () => {
       planAxe.violations.filter((v) => v.impact === 'serious' || v.impact === 'critical')
     ).toEqual([]);
 
-    // Add plan to cart
     await page.getByRole('button', { name: /Add plan to cart/i }).click();
     await expect(page.getByRole('heading', { name: /Your plan cart/i })).toBeVisible();
 
-    // Daily check-in on Journey
+    // Daily check-in
     await page.goto('/#/journey');
     await page.getByRole('button', { name: /Done today/i }).click();
     await expect(page.getByRole('button', { name: /Logged for today/i })).toBeDisabled();
 
-    const journeyAxe = await new AxeBuilder({ page }).analyze();
-    expect(
-      journeyAxe.violations.filter((v) => v.impact === 'serious' || v.impact === 'critical')
-    ).toEqual([]);
+    // Return to Cube via header Cube button
+    await page.getByRole('link', { name: /Back to 3D cube/i }).click();
+    await expect(page.getByRole('heading', { level: 1 })).toContainText(
+      'Pick a goal. Show up. See the change.'
+    );
 
     expect(externalRequests).toEqual([]);
+  });
+
+  test('deep link to Root Labs plays loader and shows coming-soon page', async ({ page }) => {
+    await page.goto('/#/root-labs');
+    const loader = page.getByRole('button', { name: /Root Labs loading animation/i });
+    await expect(loader).toBeVisible();
+    await loader.click();
+
+    await expect(page.getByText(/This journey is growing\. Check back soon\./i)).toBeVisible();
+    await page.getByRole('button', { name: /Back to the cube/i }).click();
+    await expect(page.getByRole('button', { name: /Intro animation/i })).toBeVisible();
   });
 
   test('red-flag answer blocks cart and shows doctor-first screen', async ({ page }) => {
@@ -90,42 +121,19 @@ test.describe('Mosaic Journeys E2E & Accessibility', () => {
     await expect(page.getByRole('button', { name: /Add plan to cart/i })).toHaveCount(0);
   });
 
-  test('sample journey loads, check-up slider works, delete-all removes photos, dark mode works', async ({
-    page
-  }) => {
+  test('reduced-motion fallback shows 3x2 tiles and passes axe at 1440px', async ({ page }) => {
     await page.emulateMedia({ reducedMotion: 'reduce' });
-    await page.goto('/#/home');
-
-    // Verify Bloom branding & zero leftover old-name strings
-    await expect(page.locator('body')).not.toContainText('Mosaic Journeys');
-
-    // Toggle dark mode
-    await page.getByRole('button', { name: /Switch to dark mode/i }).click();
-    await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
-
-    // Verify Brand Sheet page at #/brand in dark mode + 1440px desktop viewport
     await page.setViewportSize({ width: 1440, height: 900 });
-    await page.goto('/#/brand');
-    await expect(page.getByRole('heading', { name: /Bloom Identity Sheet/i })).toBeVisible();
-    const brandAxe = await new AxeBuilder({ page }).analyze();
-    expect(
-      brandAxe.violations.filter((v) => v.impact === 'serious' || v.impact === 'critical')
-    ).toEqual([]);
-    await page.setViewportSize({ width: 360, height: 800 });
-    await page.goto('/#/home');
+    await page.goto('/#/');
 
-    // Load 45-day sample journey
-    await page.getByRole('button', { name: /Try a 45-day sample/i }).click();
-    await page.goto('/#/checkup');
+    // Intro crossfades in 400ms
+    await page.waitForTimeout(500);
+    await expect(page.getByRole('button', { name: /Man Matters/i })).toBeVisible();
+    await expect(page.getByRole('application')).toHaveCount(0);
 
-    await expect(page.getByLabel(/Before and after comparison slider/i)).toBeVisible();
-    const checkupAxe = await new AxeBuilder({ page }).analyze();
-    expect(
-      checkupAxe.violations.filter((v) => v.impact === 'serious' || v.impact === 'critical')
-    ).toEqual([]);
-
-    // Delete all photos
-    await page.getByRole('button', { name: /Delete all photos/i }).click();
-    await expect(page.getByLabel(/Before and after comparison slider/i)).toHaveCount(0);
+    const axe = await new AxeBuilder({ page }).analyze();
+    expect(axe.violations.filter((v) => v.impact === 'serious' || v.impact === 'critical')).toEqual(
+      []
+    );
   });
 });

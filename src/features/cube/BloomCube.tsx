@@ -291,7 +291,6 @@ export function BloomCube({
                   if (dragRef.current?.moved) return;
                   onSelectFace(face);
                 }}
-                aria-label={`${face.name}: ${face.descriptor}`}
                 className="absolute inset-0 rounded-[24px] p-5 flex flex-col justify-between text-left border border-white/20 text-[#eef6f0] overflow-hidden cursor-pointer"
                 style={{
                   backfaceVisibility: 'hidden',
