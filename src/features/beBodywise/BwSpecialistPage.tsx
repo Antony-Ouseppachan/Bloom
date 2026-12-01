@@ -57,6 +57,10 @@ export function BwSpecialistPage() {
   const [serialInput, setSerialInput] = useState('');
   const [serialError, setSerialError] = useState<string | null>(null);
   const [verifiedLabels, setVerifiedLabels] = useState<string[]>([]);
+  const [customInput, setCustomInput] = useState('');
+  const [customMessages, setCustomMessages] = useState<
+    { id: string; sender: 'user' | 'specialist'; text: string }[]
+  >([]);
   const bottomRef = useRef<HTMLDivElement | null>(null);
 
   useEffect(() => {
@@ -75,7 +79,7 @@ export function BwSpecialistPage() {
 
   useEffect(() => {
     bottomRef.current?.scrollIntoView({ behavior: reduced ? 'auto' : 'smooth', block: 'end' });
-  }, [stage, isTyping, verifiedLabels.length, reduced]);
+  }, [stage, isTyping, verifiedLabels.length, customMessages.length, reduced]);
 
   if (!plan || !profile || plan.safetyGate.blocked) {
     return (
@@ -155,6 +159,45 @@ export function BwSpecialistPage() {
     setVerifiedLabels((prev) => Array.from(new Set([...prev, ...newlyVerified])));
     setSerialInput('');
     triggerSpecialistReply('summary', 450);
+  };
+
+  const handleSendCustomMessage = (e: React.FormEvent) => {
+    e.preventDefault();
+    const trimmed = customInput.trim();
+    if (!trimmed) return;
+    const userId = `u-${Date.now()}`;
+    setCustomMessages((prev) => [...prev, { id: userId, sender: 'user', text: trimmed }]);
+    setCustomInput('');
+
+    const lower = trimmed.toLowerCase();
+    let reply = `Got it — I’ve noted “${trimmed}” on your ${profile.track} protocol.`;
+    if (lower.includes('price') || lower.includes('cost') || lower.includes('cart')) {
+      const remaining = plan.items.filter((i) => !i.ownedOnShelf).length;
+      reply = `Your current cart total is ₹${plan.cartTotal} across ${remaining} item(s).`;
+    } else if (
+      lower.includes('routine') ||
+      lower.includes('how') ||
+      lower.includes('schedule') ||
+      lower.includes('use')
+    ) {
+      reply = `Your routine has ${plan.items.length} steps: ${plan.items
+        .map((i) => `${i.product.name} (${i.schedule})`)
+        .join(', ')}.`;
+    } else if (lower.includes('serial') || lower.includes('own')) {
+      reply =
+        'Tap “Yes, I own some” or “Enter serial number” to verify packs like BW-101 and update your cart.';
+    }
+
+    const botId = `b-${Date.now() + 1}`;
+    if (reduced) {
+      setCustomMessages((prev) => [...prev, { id: botId, sender: 'specialist', text: reply }]);
+      return;
+    }
+    setIsTyping(true);
+    window.setTimeout(() => {
+      setIsTyping(false);
+      setCustomMessages((prev) => [...prev, { id: botId, sender: 'specialist', text: reply }]);
+    }, 380);
   };
 
   return (
@@ -333,6 +376,35 @@ export function BwSpecialistPage() {
             </motion.div>
           )}
 
+          {customMessages.map((msg) =>
+            msg.sender === 'user' ? (
+              <motion.div
+                key={msg.id}
+                initial={reduced ? undefined : { opacity: 0, y: 8, scale: 0.97 }}
+                animate={{ opacity: 1, y: 0, scale: 1 }}
+                className="flex justify-end"
+              >
+                <span className="max-w-[82%] rounded-[20px] rounded-br-sm bg-[var(--green-btn)] text-white text-sm font-medium px-4 py-2.5 shadow-sm">
+                  {msg.text}
+                </span>
+              </motion.div>
+            ) : (
+              <motion.div
+                key={msg.id}
+                initial={reduced ? undefined : { opacity: 0, y: 8 }}
+                animate={{ opacity: 1, y: 0 }}
+                className="flex items-end gap-2"
+              >
+                <span className="w-7 h-7 rounded-full bg-[var(--green-btn)] text-white text-[11px] font-extrabold flex items-center justify-center shrink-0">
+                  BB
+                </span>
+                <div className="max-w-[85%] rounded-[20px] rounded-bl-sm bg-[var(--card-muted)] border border-[var(--border)] px-4 py-3">
+                  <p className="text-sm text-[var(--ink)] m-0">{msg.text}</p>
+                </div>
+              </motion.div>
+            )
+          )}
+
           <AnimatePresence>{isTyping && <TypingBubble />}</AnimatePresence>
           <div ref={bottomRef} />
         </div>
@@ -431,6 +503,23 @@ export function BwSpecialistPage() {
                 </>
               )}
             </div>
+          )}
+          {stage !== 'enter-serial' && (
+            <form onSubmit={handleSendCustomMessage} className="flex items-center gap-2 pt-1">
+              <input
+                type="text"
+                value={customInput}
+                onChange={(e) => setCustomInput(e.target.value)}
+                placeholder="Ask the specialist or type a custom message..."
+                aria-label="Message specialist"
+                maxLength={240}
+                className="flex-1 min-h-[42px] rounded-full border border-[var(--border)] bg-[var(--card)] px-4 text-sm text-[var(--ink)] focus:outline-none focus:border-[var(--green-btn)]"
+              />
+              <Button type="submit" disabled={!customInput.trim()}>
+                <Send className="w-4 h-4" aria-hidden="true" />
+                <span className="sr-only">Send message</span>
+              </Button>
+            </form>
           )}
         </footer>
       </Card>
