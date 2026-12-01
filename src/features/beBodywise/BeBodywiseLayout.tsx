@@ -37,10 +37,10 @@ export function BeBodywiseLayout() {
       <Outlet />
 
       {showTabs && !isOnboarding && (
-        <div className="sticky bottom-3 z-40 px-4 pt-2 pointer-events-none no-print">
+        <div className="px-4 pt-2 no-print">
           <nav
             aria-label="Be Bodywise journey"
-            className="pointer-events-auto glass-nav border-[1.5px] border-[var(--border)] shadow-[var(--shadow-lifted)] rounded-full h-[54px] grid grid-cols-4 p-1 gap-1 max-w-[420px] mx-auto"
+            className="glass-nav border-[1.5px] border-[var(--border)] shadow-[var(--shadow-lifted)] rounded-full h-[54px] grid grid-cols-4 p-1 gap-1 max-w-[420px] mx-auto"
           >
             <NavLink to="/be-bodywise/today" className={tabClass}>
               <Sparkles className="w-4 h-4" aria-hidden="true" />

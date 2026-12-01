@@ -311,7 +311,11 @@ export function BwSpecialistPage() {
                   <Sparkles className="w-3.5 h-3.5" aria-hidden="true" />
                   <span>Cart &amp; routine updated</span>
                 </div>
-                {allOwned ? (
+                {userChoice === 'need-all' ? (
+                  <p className="text-sm text-[var(--ink)] m-0">
+                    Got it — your full routine kit is ready (<strong>₹{plan.cartTotal}</strong>).
+                  </p>
+                ) : allOwned ? (
                   <p className="text-sm font-semibold text-[var(--ink)] m-0">
                     All recommended products already exist on your shelf — your cart total is{' '}
                     <strong>₹0</strong>. You’re ready to start!
@@ -391,24 +395,37 @@ export function BwSpecialistPage() {
 
           {stage === 'summary' && !isTyping && (
             <div className="flex flex-wrap gap-2.5">
-              {!allOwned && (
+              {userChoice === 'need-all' ? (
                 <Button type="button" onClick={() => navigate('/be-bodywise/plan')}>
                   View plan &amp; cart (₹{plan.cartTotal})
                   <ArrowRight className="w-4 h-4 ml-1" aria-hidden="true" />
                 </Button>
-              )}
-              <Button
-                type="button"
-                variant={allOwned ? 'primary' : 'secondary'}
-                onClick={() => navigate('/be-bodywise/today')}
-              >
-                {allOwned ? 'Start daily routine' : 'Skip buying & start routine'}
-                <ArrowRight className="w-4 h-4 ml-1" aria-hidden="true" />
-              </Button>
-              {!allOwned && (
-                <Button type="button" variant="secondary" onClick={() => setStage('enter-serial')}>
-                  Enter serial number
-                </Button>
+              ) : (
+                <>
+                  {!allOwned && (
+                    <Button type="button" onClick={() => navigate('/be-bodywise/plan')}>
+                      View plan &amp; cart (₹{plan.cartTotal})
+                      <ArrowRight className="w-4 h-4 ml-1" aria-hidden="true" />
+                    </Button>
+                  )}
+                  <Button
+                    type="button"
+                    variant={allOwned ? 'primary' : 'secondary'}
+                    onClick={() => navigate('/be-bodywise/today')}
+                  >
+                    {allOwned ? 'Start daily routine' : 'Skip buying & start routine'}
+                    <ArrowRight className="w-4 h-4 ml-1" aria-hidden="true" />
+                  </Button>
+                  {!allOwned && (
+                    <Button
+                      type="button"
+                      variant="secondary"
+                      onClick={() => setStage('enter-serial')}
+                    >
+                      Enter serial number
+                    </Button>
+                  )}
+                </>
               )}
             </div>
           )}
