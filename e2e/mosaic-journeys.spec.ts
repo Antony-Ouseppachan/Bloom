@@ -19,15 +19,12 @@ test.describe('Bloom Cube Home & Per-Brand Journeys E2E', () => {
 
     await page.goto('/#/');
 
-    // Skip intro sequence
-    const introBtn = page.getByRole('button', { name: /Intro animation/i });
-    await introBtn.click();
-
+    // Wait for single-cube assembly + stretch + UI generation
     await expect(page.getByRole('heading', { level: 1 })).toContainText(
-      'Pick a goal. Show up. See the change.'
+      'Pick a goal. Show up. See the change.',
+      { timeout: 4000 }
     );
-    // Allow staged header/tagline/footer generation (530ms) to settle before axe check
-    await page.waitForTimeout(700);
+    await page.waitForTimeout(800);
 
     // No horizontal overflow at 360px
     const overflow = await page.evaluate(
@@ -105,7 +102,7 @@ test.describe('Bloom Cube Home & Per-Brand Journeys E2E', () => {
 
     await expect(page.getByText(/This journey is growing\. Check back soon\./i)).toBeVisible();
     await page.getByRole('button', { name: /Back to the cube/i }).click();
-    await expect(page.getByRole('button', { name: /Intro animation/i })).toBeVisible();
+    await expect(page.getByRole('application')).toBeVisible({ timeout: 3000 });
   });
 
   test('red-flag answer blocks cart and shows doctor-first screen', async ({ page }) => {
@@ -130,10 +127,6 @@ test.describe('Bloom Cube Home & Per-Brand Journeys E2E', () => {
     await page.setViewportSize({ width: 1440, height: 900 });
     await page.goto('/#/');
 
-    // Intro crossfades in 400ms
-    await expect(page.getByRole('button', { name: /skip intro animation/i })).toHaveCount(0, {
-      timeout: 3000
-    });
     await expect(page.getByRole('button', { name: /Man Matters/i })).toBeVisible();
     await expect(page.getByRole('application')).toHaveCount(0);
 

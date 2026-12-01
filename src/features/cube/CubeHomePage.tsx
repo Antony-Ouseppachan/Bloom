@@ -1,4 +1,4 @@
-import { useCallback, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { motion, useReducedMotion } from 'motion/react';
 import { BRAND } from '@/brand/constants';
@@ -6,7 +6,6 @@ import type { CubeFace } from '@/data/cube';
 import { readIntroSeenSession, useCubeUIStore } from '@/store/useCubeUIStore';
 import { useActiveJourney } from '@/store/useJourneyStore';
 import { BloomCube } from './BloomCube';
-import { IntroSequence } from './IntroSequence';
 
 export function CubeHomePage() {
   const navigate = useNavigate();
@@ -21,13 +20,48 @@ export function CubeHomePage() {
   const clearDive = useCubeUIStore((s) => s.clearDive);
 
   const [wasSeenSession] = useState(() => readIntroSeenSession());
-  const [showIntro, setShowIntro] = useState(() => !introSeen && !hasActiveJourney);
+  const shouldAnimateEntry = !introSeen && !hasActiveJourney && !prefersReduced;
+
+  // 1. Blank canvas -> 2. Cube faces fly in from all sides & stretch-settle -> 3. UI generates
+  const [assembling, setAssembling] = useState(shouldAnimateEntry);
+  const [uiReady, setUiReady] = useState(!shouldAnimateEntry);
   const [washColor, setWashColor] = useState<string | null>(null);
 
-  const handleIntroComplete = useCallback(() => {
+  useEffect(() => {
+    if (!shouldAnimateEntry) return;
+
+    const blankMs = wasSeenSession ? 80 : 280;
+    const uiMs = wasSeenSession ? 650 : 1280;
+
+    const tAssemble = setTimeout(() => setAssembling(false), blankMs);
+    const tUi = setTimeout(() => {
+      setUiReady(true);
+      setIntroSeen(true);
+    }, uiMs);
+
+    return () => {
+      clearTimeout(tAssemble);
+      clearTimeout(tUi);
+    };
+  }, [shouldAnimateEntry, wasSeenSession, setIntroSeen]);
+
+  const handleSkip = useCallback(() => {
+    setAssembling(false);
+    setUiReady(true);
     setIntroSeen(true);
-    setShowIntro(false);
   }, [setIntroSeen]);
+
+  useEffect(() => {
+    if (uiReady) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === ' ' || e.key === 'Escape') {
+        e.preventDefault();
+        handleSkip();
+      }
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [uiReady, handleSkip]);
 
   const handleSelectFace = useCallback(
     (face: CubeFace) => {
@@ -43,11 +77,13 @@ export function CubeHomePage() {
     [divingFace, startDive, prefersReduced, clearDive, navigate]
   );
 
-  const uiReady = !showIntro;
-
   return (
-    <div className="min-h-screen bg-[#0f2a1b] text-[#eef6f0] flex flex-col justify-between relative overflow-hidden">
-      {/* Ambient blurred gradient orbs generate after cube settles */}
+    <div
+      onClick={!uiReady ? handleSkip : undefined}
+      role="presentation"
+      className="min-h-screen bg-[#0f2a1b] text-[#eef6f0] flex flex-col justify-between relative overflow-hidden"
+    >
+      {/* Ambient blurred gradient orbs generate after cube locks & stretches */}
       <motion.div
         aria-hidden="true"
         initial={false}
@@ -65,8 +101,6 @@ export function CubeHomePage() {
         style={{ background: 'radial-gradient(circle, #2fb34a, transparent 70%)' }}
       />
 
-      {showIntro && <IntroSequence isRepeat={wasSeenSession} onComplete={handleIntroComplete} />}
-
       {/* Dive colour wash */}
       {washColor && (
         <motion.div
@@ -83,7 +117,7 @@ export function CubeHomePage() {
       <motion.header
         initial={false}
         animate={uiReady ? { opacity: 1, y: 0 } : { opacity: 0, y: -10 }}
-        transition={{ duration: prefersReduced ? 0.2 : 0.45, delay: prefersReduced ? 0 : 0.08 }}
+        transition={{ duration: prefersReduced ? 0.2 : 0.45 }}
         className="relative z-10 w-full max-w-[1100px] mx-auto px-5 pt-5 flex items-center justify-between"
       >
         <span className="font-extrabold tracking-[-0.02em] text-lg text-[#eef6f0]">
@@ -94,25 +128,20 @@ export function CubeHomePage() {
         </span>
       </motion.header>
 
-      {/* Centrepiece 3D Cube */}
+      {/* Centrepiece 3D Cube — assembles directly from all sides with a single stretch */}
       <main className="relative z-10 flex-1 flex flex-col items-center justify-center px-4 py-6">
-        <motion.div
-          initial={false}
-          animate={uiReady ? { opacity: 1, scale: 1 } : { opacity: 0, scale: 0.92 }}
-          transition={{ duration: prefersReduced ? 0.2 : 0.45 }}
-        >
-          <BloomCube
-            initialFace={hasActiveJourney ? 'bloom' : 'man-matters'}
-            divingFace={divingFace}
-            onSelectFace={handleSelectFace}
-          />
-        </motion.div>
+        <BloomCube
+          initialFace={hasActiveJourney ? 'bloom' : 'man-matters'}
+          divingFace={divingFace}
+          assembling={assembling}
+          onSelectFace={handleSelectFace}
+        />
 
-        {/* Tagline + hint generate right after the cube */}
+        {/* Tagline + hint generate right after the cube settles */}
         <motion.div
           initial={false}
           animate={uiReady ? { opacity: 1, y: 0 } : { opacity: 0, y: 12 }}
-          transition={{ duration: prefersReduced ? 0.2 : 0.5, delay: prefersReduced ? 0 : 0.16 }}
+          transition={{ duration: prefersReduced ? 0.2 : 0.5, delay: prefersReduced ? 0 : 0.12 }}
           className="mt-6 text-center space-y-1.5"
         >
           <h1 className="text-xl sm:text-2xl font-extrabold tracking-tight text-[#eef6f0] m-0">
@@ -128,7 +157,7 @@ export function CubeHomePage() {
       <motion.footer
         initial={false}
         animate={uiReady ? { opacity: 1 } : { opacity: 0 }}
-        transition={{ duration: prefersReduced ? 0.2 : 0.5, delay: prefersReduced ? 0 : 0.25 }}
+        transition={{ duration: prefersReduced ? 0.2 : 0.5, delay: prefersReduced ? 0 : 0.22 }}
         className="relative z-10 w-full max-w-[1100px] mx-auto px-5 pb-5 text-center text-xs text-[#8fa396]"
       >
         {BRAND.footerLockup}. {BRAND.disclaimer}

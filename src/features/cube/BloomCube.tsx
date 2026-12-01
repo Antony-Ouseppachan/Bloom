@@ -15,6 +15,7 @@ import { useActiveJourney } from '@/store/useJourneyStore';
 export interface BloomCubeProps {
   initialFace?: CubeFaceId;
   divingFace: CubeFaceId | null;
+  assembling?: boolean;
   onSelectFace: (face: CubeFace) => void;
 }
 
@@ -36,6 +37,7 @@ type PhysicsMode = 'idle' | 'dragging' | 'coasting' | 'spring' | 'settled';
 export function BloomCube({
   initialFace = 'man-matters',
   divingFace,
+  assembling = false,
   onSelectFace
 }: BloomCubeProps) {
   const prefersReduced = useReducedMotion();
@@ -70,9 +72,21 @@ export function BloomCube({
     moved: boolean;
   } | null>(null);
 
+  const [stretchDone, setStretchDone] = useState(!assembling);
+
+  useEffect(() => {
+    if (!assembling) {
+      setStretchDone(true);
+      return;
+    }
+    setStretchDone(false);
+    const t = setTimeout(() => setStretchDone(true), 1550);
+    return () => clearTimeout(t);
+  }, [assembling]);
+
   // Unified rAF physics loop: idle rotation -> inertia coasting -> damped spring snap
   useEffect(() => {
-    if (!canUse3D || divingFace) return;
+    if (!canUse3D || divingFace || assembling) return;
     let raf = 0;
     let last = performance.now();
 
@@ -146,7 +160,7 @@ export function BloomCube({
 
     raf = requestAnimationFrame(tick);
     return () => cancelAnimationFrame(raf);
-  }, [canUse3D, divingFace]);
+  }, [canUse3D, divingFace, assembling]);
 
   // Snap to target face when diving
   useEffect(() => {
@@ -376,14 +390,24 @@ export function BloomCube({
             transformStyle: 'preserve-3d',
             transform: divingFace
               ? `scale(2.6) rotateX(${rot.pitch}deg) rotateY(${rot.yaw}deg)`
-              : `rotateX(${rot.pitch}deg) rotateY(${rot.yaw}deg)`,
-            transition: divingFace ? 'transform 560ms cubic-bezier(.2,.8,.2,1)' : 'none',
+              : assembling
+                ? `scaleX(1.06) scaleY(0.94) rotateX(${rot.pitch}deg) rotateY(${rot.yaw}deg)`
+                : `scale(1) rotateX(${rot.pitch}deg) rotateY(${rot.yaw}deg)`,
+            transition: divingFace
+              ? 'transform 560ms cubic-bezier(.2,.8,.2,1)'
+              : !stretchDone
+                ? 'transform 480ms cubic-bezier(.2, 1.4, .35, 1)'
+                : 'none',
             ['--cube-half' as string]: 'calc(clamp(220px, 52vmin, 440px) / 2)'
           }}
         >
-          {CUBE_FACES.map((face) => {
-            const isHovered = hoveredId === face.id && !isDragging;
-            const zOffset = isHovered ? 'calc(var(--cube-half) + 12px)' : 'var(--cube-half)';
+          {CUBE_FACES.map((face, idx) => {
+            const isHovered = hoveredId === face.id && !isDragging && !assembling;
+            const zOffset = assembling
+              ? 'calc(var(--cube-half) + 260px)'
+              : isHovered
+                ? 'calc(var(--cube-half) + 12px)'
+                : 'var(--cube-half)';
 
             return (
               <button
@@ -399,8 +423,11 @@ export function BloomCube({
                 className="absolute inset-0 rounded-[24px] p-5 flex flex-col justify-between text-left border border-white/30 text-[#eef6f0] overflow-hidden cursor-pointer"
                 style={{
                   backfaceVisibility: 'hidden',
+                  opacity: assembling ? 0 : 1,
                   transform: `${face.faceTransform} translateZ(${zOffset})`,
-                  transition: 'transform 220ms cubic-bezier(.2,.8,.2,1)',
+                  transition: assembling
+                    ? 'none'
+                    : `transform 620ms cubic-bezier(.2,.85,.25,1) ${idx * 75}ms, opacity 420ms ease ${idx * 75}ms`,
                   background: face.image
                     ? '#0f2a1b'
                     : `linear-gradient(145deg, ${face.accent}cc 0%, #0f2a1be6 100%)`,
