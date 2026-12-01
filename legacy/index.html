@@ -1,0 +1,2636 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Mosaic Journeys — Pick a goal. Get a plan. Stay consistent.</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #f5f8f6;
+      --card: #ffffff;
+      --card-muted: #eef4f0;
+      --border: #dce7df;
+      --ink: #23282f;
+      --ink-muted: #525b66;
+      --slate: #4a4f57;
+      --green: #2fb34a;
+      --green-btn: #1c7c32; /* WCAG AA >= 5.1:1 with #ffffff */
+      --green-btn-hover: #176629;
+      --green-deep: #1e8a37;
+      --green-light: #6fd67f;
+      --green-soft: #e6f6ea;
+      --berry: #c93b52;
+      --berry-soft: #fdecef;
+      --sky: #2573b8;
+      --sky-soft: #eaf4fc;
+      --warn-bg: #fff8e6;
+      --warn-border: #f0d58c;
+      --warn-ink: #6e4e00;
+      --radius: 22px;
+      --radius-sm: 14px;
+      --shadow: 0 6px 20px rgba(30, 138, 55, 0.06);
+      --focus-ring: 0 0 0 3px rgba(47, 179, 74, 0.45);
+      --nav-height: 64px;
+      --bottom-bar-height: 68px;
+    }
+
+    [data-theme="dark"] {
+      --bg: #0f1a14;
+      --card: #17251d;
+      --card-muted: #1e3026;
+      --border: #2a3d32;
+      --ink: #eef6f0;
+      --ink-muted: #b0c4b6;
+      --slate: #8fa396;
+      --green: #38c956;
+      --green-btn: #1e8436;
+      --green-btn-hover: #259c41;
+      --green-deep: #166528;
+      --green-light: #6fd67f;
+      --green-soft: #1a3322;
+      --berry: #e8576f;
+      --berry-soft: #361920;
+      --sky: #55a6eb;
+      --sky-soft: #162b3d;
+      --warn-bg: #2e2612;
+      --warn-border: #66511a;
+      --warn-ink: #f5d887;
+      --shadow: 0 6px 20px rgba(0, 0, 0, 0.28);
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
+
+    html {
+      scroll-behavior: smooth;
+    }
+
+    body {
+      margin: 0;
+      font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+      background-color: var(--bg);
+      color: var(--ink);
+      font-weight: 500;
+      line-height: 1.55;
+      -webkit-font-smoothing: antialiased;
+      padding-bottom: calc(var(--bottom-bar-height) + 20px);
+    }
+
+    @media (min-width: 768px) {
+      body {
+        padding-bottom: 32px;
+      }
+    }
+
+    .skip-link {
+      position: absolute;
+      left: -999px;
+      top: 8px;
+      background: var(--green-btn);
+      color: #fff;
+      padding: 10px 16px;
+      border-radius: 10px;
+      z-index: 1000;
+      font-weight: 700;
+      text-decoration: none;
+    }
+    .skip-link:focus {
+      left: 12px;
+    }
+
+    :focus-visible {
+      outline: none;
+      box-shadow: var(--focus-ring);
+    }
+
+    h1, h2, h3, h4 {
+      margin: 0 0 0.5em;
+      font-weight: 800;
+      line-height: 1.18;
+      letter-spacing: -0.02em;
+    }
+
+    h1 { font-size: clamp(1.85rem, 5vw, 2.85rem); }
+    h2 { font-size: clamp(1.35rem, 3.2vw, 1.85rem); }
+    h3 { font-size: 1.15rem; font-weight: 700; }
+
+    p { margin: 0 0 0.85em; }
+
+    .muted { color: var(--ink-muted); }
+    .small { font-size: 0.875rem; }
+    .green-text { color: var(--green-btn); }
+    [data-theme="dark"] .green-text { color: var(--green-light); }
+
+    /* Top Navigation */
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      background: var(--card);
+      border-bottom: 2px solid var(--border);
+      min-height: var(--nav-height);
+      display: flex;
+      align-items: center;
+      padding: 8px 16px;
+    }
+
+    .topbar-inner {
+      width: 100%;
+      max-width: 1100px;
+      margin: 0 auto;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .brand-logo {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      text-decoration: none;
+      color: var(--ink);
+      font-weight: 800;
+      font-size: 1.1rem;
+      min-height: 44px;
+      padding: 4px 6px;
+      border-radius: 12px;
+    }
+
+    .desktop-nav {
+      display: none;
+      align-items: center;
+      gap: 6px;
+    }
+
+    @media (min-width: 768px) {
+      .desktop-nav {
+        display: flex;
+      }
+    }
+
+    .nav-link {
+      text-decoration: none;
+      color: var(--ink-muted);
+      font-weight: 600;
+      font-size: 0.95rem;
+      padding: 10px 14px;
+      border-radius: 12px;
+      min-height: 44px;
+      display: inline-flex;
+      align-items: center;
+      transition: background-color 0.15s ease, color 0.15s ease;
+    }
+
+    .nav-link:hover {
+      background: var(--card-muted);
+      color: var(--ink);
+    }
+
+    .nav-link.active {
+      background: var(--green-soft);
+      color: var(--green-btn);
+      font-weight: 700;
+    }
+    [data-theme="dark"] .nav-link.active {
+      color: var(--green-light);
+    }
+
+    .topbar-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .icon-btn {
+      background: var(--card-muted);
+      border: 2px solid var(--border);
+      color: var(--ink);
+      border-radius: 12px;
+      min-width: 44px;
+      min-height: 44px;
+      padding: 0 12px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      font-family: inherit;
+      font-weight: 700;
+      font-size: 0.875rem;
+      cursor: pointer;
+      text-decoration: none;
+      transition: transform 0.12s ease, border-color 0.15s ease;
+    }
+    .icon-btn:active { transform: scale(0.96); }
+
+    /* Mobile Bottom Tab Bar */
+    .bottom-nav {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      z-index: 50;
+      background: var(--card);
+      border-top: 2px solid var(--border);
+      height: var(--bottom-bar-height);
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      padding: 4px 6px;
+    }
+
+    @media (min-width: 768px) {
+      .bottom-nav {
+        display: none;
+      }
+    }
+
+    .bottom-tab {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 3px;
+      text-decoration: none;
+      color: var(--ink-muted);
+      font-size: 0.75rem;
+      font-weight: 600;
+      border-radius: 12px;
+      min-height: 44px;
+    }
+    .bottom-tab.active {
+      color: var(--green-btn);
+      background: var(--green-soft);
+      font-weight: 700;
+    }
+    [data-theme="dark"] .bottom-tab.active {
+      color: var(--green-light);
+    }
+
+    /* Main Container */
+    .container {
+      width: 100%;
+      max-width: 1100px;
+      margin: 0 auto;
+      padding: 20px 16px 32px;
+    }
+
+    /* Cards & Surfaces */
+    .card {
+      background: var(--card);
+      border: 2px solid var(--border);
+      border-radius: var(--radius);
+      padding: 20px;
+      box-shadow: var(--shadow);
+    }
+
+    .card-sm {
+      border-radius: var(--radius-sm);
+      padding: 16px;
+    }
+
+    .grid {
+      display: grid;
+      gap: 16px;
+      grid-template-columns: 1fr;
+    }
+
+    @media (min-width: 680px) {
+      .grid-2 { grid-template-columns: repeat(2, 1fr); }
+      .grid-3 { grid-template-columns: repeat(3, 1fr); }
+    }
+
+    @media (min-width: 920px) {
+      .grid-4 { grid-template-columns: repeat(2, 1fr); }
+    }
+
+    /* Buttons */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      min-height: 48px;
+      padding: 12px 20px;
+      border-radius: 14px;
+      font-family: inherit;
+      font-weight: 700;
+      font-size: 0.98rem;
+      border: 2px solid transparent;
+      cursor: pointer;
+      text-decoration: none;
+      transition: transform 0.12s ease, background-color 0.15s ease, box-shadow 0.15s ease;
+    }
+    .btn:active { transform: scale(0.97); }
+    .btn:disabled {
+      opacity: 0.55;
+      cursor: not-allowed;
+      transform: none;
+    }
+
+    .btn-primary {
+      background: var(--green-btn);
+      color: #ffffff;
+      box-shadow: 0 4px 0 var(--green-deep);
+    }
+    .btn-primary:hover:not(:disabled) {
+      background: var(--green-btn-hover);
+    }
+
+    .btn-secondary {
+      background: var(--card);
+      color: var(--ink);
+      border-color: var(--slate);
+    }
+    .btn-secondary:hover:not(:disabled) {
+      background: var(--card-muted);
+    }
+
+    .btn-slate {
+      background: var(--slate);
+      color: #ffffff;
+    }
+
+    .btn-danger {
+      background: var(--berry);
+      color: #ffffff;
+    }
+
+    .btn-block {
+      width: 100%;
+    }
+
+    /* Badges & Chips */
+    .chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-size: 0.82rem;
+      font-weight: 700;
+      background: var(--card-muted);
+      color: var(--ink);
+      border: 1.5px solid var(--border);
+    }
+
+    .chip-green {
+      background: var(--green-soft);
+      color: var(--green-btn);
+      border-color: var(--green);
+    }
+    [data-theme="dark"] .chip-green {
+      color: var(--green-light);
+    }
+
+    .brand-accent-bar {
+      height: 6px;
+      width: 48px;
+      border-radius: 999px;
+      margin-bottom: 12px;
+    }
+
+    /* Hero */
+    .hero {
+      display: grid;
+      gap: 24px;
+      align-items: center;
+      margin-bottom: 28px;
+    }
+
+    @media (min-width: 768px) {
+      .hero {
+        grid-template-columns: 1.25fr 0.75fr;
+        padding: 12px 0;
+      }
+    }
+
+    .hero-plant-card {
+      background: linear-gradient(160deg, var(--green-soft) 0%, var(--card) 100%);
+      border: 2px solid var(--border);
+      border-radius: var(--radius);
+      padding: 20px;
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+    }
+
+    /* Orchestrated initial load animation */
+    @keyframes plantGrow {
+      0% { transform: scale(0.82) translateY(10px); opacity: 0; }
+      100% { transform: scale(1) translateY(0); opacity: 1; }
+    }
+    @keyframes cardsSettle {
+      0% { transform: translateY(10px); opacity: 0; }
+      100% { transform: translateY(0); opacity: 1; }
+    }
+
+    .animate-hero-plant {
+      animation: plantGrow 0.65s cubic-bezier(0.22, 1, 0.36, 1) both;
+    }
+    .animate-brand-settle {
+      animation: cardsSettle 0.55s cubic-bezier(0.22, 1, 0.36, 1) 0.25s both;
+    }
+
+    /* Action-driven micro-animations */
+    @keyframes leafUnfurl {
+      0% { transform: scale(0.92); }
+      50% { transform: scale(1.08) rotate(-2deg); }
+      100% { transform: scale(1) rotate(0deg); }
+    }
+    .leaf-unfurl {
+      animation: leafUnfurl 0.5s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    @keyframes cartDrop {
+      0% { transform: translateY(-10px); opacity: 0.4; }
+      100% { transform: translateY(0); opacity: 1; }
+    }
+    .cart-drop {
+      animation: cartDrop 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+        scroll-behavior: auto !important;
+      }
+    }
+
+    /* Option pills in Quiz */
+    .quiz-option {
+      width: 100%;
+      text-align: left;
+      background: var(--card);
+      border: 2px solid var(--border);
+      border-radius: 16px;
+      padding: 14px 16px;
+      min-height: 52px;
+      font-family: inherit;
+      font-size: 0.98rem;
+      font-weight: 600;
+      color: var(--ink);
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      transition: border-color 0.12s ease, background-color 0.12s ease, transform 0.1s ease;
+    }
+    .quiz-option:active { transform: scale(0.985); }
+    .quiz-option.selected {
+      border-color: var(--green);
+      background: var(--green-soft);
+    }
+
+    /* Progress bar */
+    .progress-track {
+      width: 100%;
+      height: 10px;
+      background: var(--card-muted);
+      border-radius: 999px;
+      overflow: hidden;
+      border: 1px solid var(--border);
+    }
+    .progress-fill {
+      height: 100%;
+      background: linear-gradient(90deg, var(--green), var(--green-light));
+      border-radius: 999px;
+      transition: width 0.25s ease;
+    }
+
+    /* Notice / Disclaimer boxes */
+    .notice {
+      border-radius: var(--radius-sm);
+      padding: 14px 16px;
+      border: 2px solid var(--border);
+      background: var(--card-muted);
+      font-size: 0.92rem;
+    }
+    .notice-warn {
+      background: var(--warn-bg);
+      border-color: var(--warn-border);
+      color: var(--warn-ink);
+    }
+    .notice-berry {
+      background: var(--berry-soft);
+      border-color: var(--berry);
+      color: var(--ink);
+    }
+    .notice-sky {
+      background: var(--sky-soft);
+      border-color: var(--sky);
+      color: var(--ink);
+    }
+
+    /* Before / After Photo Comparison Slider */
+    .compare-box {
+      position: relative;
+      width: 100%;
+      max-width: 480px;
+      aspect-ratio: 4 / 3;
+      border-radius: var(--radius-sm);
+      overflow: hidden;
+      border: 2px solid var(--border);
+      background: #111;
+      user-select: none;
+      margin: 0 auto;
+    }
+    .compare-img {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+    .compare-after-wrap {
+      position: absolute;
+      inset: 0;
+      overflow: hidden;
+    }
+    .compare-divider {
+      position: absolute;
+      top: 0;
+      bottom: 0;
+      width: 3px;
+      background: #ffffff;
+      box-shadow: 0 0 6px rgba(0, 0, 0, 0.5);
+      pointer-events: none;
+    }
+    .compare-handle {
+      position: absolute;
+      top: 50%;
+      transform: translate(-50%, -50%);
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      background: var(--green-btn);
+      color: #fff;
+      border: 3px solid #fff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 800;
+      font-size: 0.8rem;
+      pointer-events: none;
+    }
+    .compare-label {
+      position: absolute;
+      top: 10px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: rgba(15, 26, 20, 0.78);
+      color: #fff;
+      font-size: 0.78rem;
+      font-weight: 700;
+      pointer-events: none;
+    }
+    .compare-label-left { left: 10px; }
+    .compare-label-right { right: 10px; }
+
+    /* Framing guide */
+    .guide-frame {
+      border: 2px dashed var(--green);
+      border-radius: var(--radius-sm);
+      padding: 16px;
+      text-align: center;
+      background: var(--green-soft);
+    }
+
+    /* Filmstrip */
+    .filmstrip {
+      display: flex;
+      gap: 12px;
+      overflow-x: auto;
+      padding-bottom: 8px;
+    }
+    .filmstrip-item {
+      flex: 0 0 130px;
+      background: var(--card-muted);
+      border: 2px solid var(--border);
+      border-radius: 14px;
+      padding: 8px;
+      text-align: center;
+    }
+    .filmstrip-item img {
+      width: 100%;
+      height: 96px;
+      object-fit: cover;
+      border-radius: 10px;
+      display: block;
+      margin-bottom: 6px;
+    }
+
+    /* Toast */
+    .toast {
+      position: fixed;
+      bottom: calc(var(--bottom-bar-height) + 14px);
+      left: 50%;
+      transform: translateX(-50%) translateY(20px);
+      background: var(--ink);
+      color: var(--bg);
+      padding: 12px 18px;
+      border-radius: 14px;
+      font-weight: 700;
+      font-size: 0.92rem;
+      z-index: 100;
+      opacity: 0;
+      pointer-events: none;
+      transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.2s ease;
+      max-width: calc(100vw - 32px);
+      text-align: center;
+    }
+    @media (min-width: 768px) {
+      .toast { bottom: 24px; }
+    }
+    .toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    /* Footer */
+    footer {
+      max-width: 1100px;
+      margin: 24px auto 0;
+      padding: 20px 16px;
+      border-top: 2px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      font-size: 0.88rem;
+      color: var(--ink-muted);
+    }
+    @media (min-width: 768px) {
+      footer {
+        flex-direction: row;
+        align-items: center;
+        justify-content: space-between;
+      }
+    }
+
+    .row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-items: center;
+    }
+    .space-between {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+    }
+    .stack {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    /* Print styles for #plan */
+    @media print {
+      .topbar, .bottom-nav, footer, .no-print {
+        display: none !important;
+      }
+      body {
+        background: #fff !important;
+        color: #000 !important;
+        padding: 0 !important;
+      }
+      .card {
+        box-shadow: none !important;
+        border: 1px solid #ccc !important;
+        break-inside: avoid;
+      }
+    }
+  </style>
+</head>
+<body>
+  <a href="#app" class="skip-link">Skip to main content</a>
+
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a href="#home" class="brand-logo" aria-label="Mosaic Journeys Home">
+        <svg width="28" height="28" viewBox="0 0 28 28" fill="none" aria-hidden="true">
+          <rect width="28" height="28" rx="8" fill="#1c7c32"/>
+          <path d="M14 21V11M14 13C14 9.5 17 7 20 7C20 10.5 17.5 13 14 13ZM14 15C14 12 11 9.5 8 9.5C8 12.5 10.5 15 14 15Z" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+        <span>Mosaic Journeys</span>
+      </a>
+
+      <nav class="desktop-nav" aria-label="Primary">
+        <a href="#home" class="nav-link" data-nav="home">Home</a>
+        <a href="#brands" class="nav-link" data-nav="brands">Brands</a>
+        <a href="#journey" class="nav-link" data-nav="journey">Journey</a>
+        <a href="#checkup" class="nav-link" data-nav="checkup">Check-up</a>
+        <a href="#rewards" class="nav-link" data-nav="rewards">Rewards</a>
+      </nav>
+
+      <div class="topbar-actions">
+        <a href="#cart" class="icon-btn" aria-label="Demo cart">
+          <span aria-hidden="true">🛒</span>
+          <span id="cart-count">0</span>
+        </a>
+        <button type="button" id="theme-toggle" class="icon-btn" aria-label="Toggle dark mode">
+          <span id="theme-icon" aria-hidden="true">🌙</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main id="app" class="container" tabindex="-1"></main>
+
+  <footer>
+    <div>
+      <strong>Mosaic Journeys</strong> — A concept built for a fellowship application. Sample protocols, not medical advice.
+    </div>
+    <div class="row no-print">
+      <button type="button" id="btn-sample-demo" class="icon-btn">✨ Try a sample journey</button>
+      <button type="button" id="btn-reset-all" class="icon-btn">↺ Reset everything</button>
+    </div>
+  </footer>
+
+  <nav class="bottom-nav" aria-label="Mobile navigation">
+    <a href="#home" class="bottom-tab" data-nav="home">
+      <span aria-hidden="true">🏠</span>
+      <span>Home</span>
+    </a>
+    <a href="#journey" class="bottom-tab" data-nav="journey">
+      <span aria-hidden="true">🌱</span>
+      <span>Journey</span>
+    </a>
+    <a href="#checkup" class="bottom-tab" data-nav="checkup">
+      <span aria-hidden="true">📸</span>
+      <span>Check-up</span>
+    </a>
+    <a href="#rewards" class="bottom-tab" data-nav="rewards">
+      <span aria-hidden="true">🎁</span>
+      <span>Rewards</span>
+    </a>
+  </nav>
+
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <script>
+    (() => {
+      'use strict';
+
+      /* =========================================================
+       * 1. DATA-DRIVEN BRAND & PROTOCOL CONFIG (Single JSON)
+       * ========================================================= */
+      const BRANDS_CONFIG = {
+        brands: [
+          {
+            id: 'man-matters',
+            name: 'Man Matters',
+            tone: 'Direct, practical, results-focused',
+            accent: '#1e3a5f',
+            tagline: 'Clear daily steps for hair, beard, and scalp.',
+            leadGoal: 'Reduce hair loss',
+            checkupType: 'photo',
+            checkupGuide: {
+              title: 'Hairline + crown check-up',
+              tips: [
+                'Stand near bright, even window light.',
+                'Keep your phone about 25 cm away at eye or crown level.',
+                'Use the same mirror and angle every 30 days.'
+              ],
+              frameLabel: 'Align hairline or crown inside the dashed frame'
+            },
+            goals: [
+              { id: 'hair-loss', title: 'Reduce hair loss', desc: 'Slow shedding and support fuller density over 90 days.', sensitive: false },
+              { id: 'beard', title: 'Fuller beard', desc: 'Build a steady evening routine for patchy beard areas.', sensitive: false },
+              { id: 'scalp', title: 'Calm scalp & dandruff', desc: 'Clear flakes and soothe an itchy scalp.', sensitive: false }
+            ],
+            redFlags: [
+              { id: 'sudden-patchy', label: 'Sudden or coin-sized patchy hair loss' },
+              { id: 'under-care', label: 'Currently under active medical care for this issue' },
+              { id: 'allergy', label: 'Known allergy to topical scalp products' }
+            ],
+            quizQuestions: [
+              {
+                id: 'stage',
+                prompt: 'How would you describe what you notice right now?',
+                options: [
+                  { value: 'early', label: 'Early signs (mild thinning or few flakes)' },
+                  { value: 'moderate', label: 'Noticeable change over the last few months' },
+                  { value: 'advanced', label: 'Ongoing for a while, want full support' }
+                ]
+              },
+              {
+                id: 'duration',
+                prompt: 'How long have you noticed this?',
+                options: [
+                  { value: 'under-3m', label: 'Less than 3 months' },
+                  { value: '3-12m', label: '3 to 12 months' },
+                  { value: 'over-1y', label: 'More than a year' }
+                ]
+              },
+              {
+                id: 'preference',
+                prompt: 'What kind of daily routine can you stick to?',
+                options: [
+                  { value: 'simple', label: 'Simple (1–2 quick steps a day)' },
+                  { value: 'complete', label: 'Complete (3–4 steps, morning + night)' }
+                ]
+              },
+              {
+                id: 'budget',
+                prompt: 'Which monthly budget feels comfortable?',
+                options: [
+                  { value: 'starter', label: 'Starter (keep it light)' },
+                  { value: 'core', label: 'Core (balanced plan)' },
+                  { value: 'complete', label: 'Complete (full support)' }
+                ]
+              },
+              {
+                id: 'safety',
+                prompt: 'Any of these apply to you? (Safety check)',
+                type: 'safety',
+                options: [
+                  { value: 'none', label: 'None of these apply' },
+                  { value: 'sudden-patchy', label: 'Sudden or coin-sized patchy loss', isRedFlag: true },
+                  { value: 'under-care', label: 'Under active medical care for this', isRedFlag: true },
+                  { value: 'allergy', label: 'Severe allergy or broken skin on scalp', isRedFlag: true }
+                ]
+              }
+            ],
+            products: {
+              'mm-serum': { id: 'mm-serum', name: 'Sample Scalp Serum', price: 599, priceLabel: '₹599 (placeholder)' },
+              'mm-gummies': { id: 'mm-gummies', name: 'Sample Daily Nutrition Gummies', price: 449, priceLabel: '₹449 (placeholder)' },
+              'mm-shampoo': { id: 'mm-shampoo', name: 'Sample Gentle Wash', price: 349, priceLabel: '₹349 (placeholder)' },
+              'mm-roller': { id: 'mm-roller', name: 'Sample Scalp Massager Tool', price: 299, priceLabel: '₹299 (placeholder)' },
+              'mm-beard-oil': { id: 'mm-beard-oil', name: 'Sample Beard Nourish Oil', price: 399, priceLabel: '₹399 (placeholder)' },
+              'mm-scalp-lotion': { id: 'mm-scalp-lotion', name: 'Sample Soothing Scalp Lotion', price: 429, priceLabel: '₹429 (placeholder)' }
+            },
+            rules: [
+              {
+                if: { goal: 'hair-loss', stage: 'early', preference: 'simple' },
+                then: {
+                  tier: 'Starter',
+                  add: ['mm-serum', 'mm-gummies'],
+                  schedule: { 'mm-serum': 'PM daily (2 mins)', 'mm-gummies': 'AM daily after breakfast' },
+                  reasons: {
+                    'mm-serum': 'Targeted leave-in step for early thinning.',
+                    'mm-gummies': 'Easy daily habit to support routine consistency.'
+                  },
+                  whyRule: 'Early stage + simple routine → 2-step Starter plan so it’s easy to keep up for 90 days.'
+                }
+              },
+              {
+                if: { goal: 'hair-loss', preference: 'complete' },
+                then: {
+                  tier: 'Complete',
+                  add: ['mm-serum', 'mm-gummies', 'mm-shampoo', 'mm-roller'],
+                  schedule: {
+                    'mm-serum': 'PM daily',
+                    'mm-gummies': 'AM daily',
+                    'mm-shampoo': '3x a week in shower',
+                    'mm-roller': '2x a week before serum'
+                  },
+                  reasons: {
+                    'mm-serum': 'Core evening leave-in step.',
+                    'mm-gummies': 'Morning nutrition anchor.',
+                    'mm-shampoo': 'Keeps scalp clean without stripping.',
+                    'mm-roller': 'Gentle massage step for your evening routine.'
+                  },
+                  whyRule: 'Complete routine preference → 4-step AM/PM + wash-day plan.'
+                }
+              },
+              {
+                if: { goal: 'hair-loss' },
+                then: {
+                  tier: 'Core',
+                  add: ['mm-serum', 'mm-gummies', 'mm-shampoo'],
+                  schedule: {
+                    'mm-serum': 'PM daily',
+                    'mm-gummies': 'AM daily',
+                    'mm-shampoo': '3x a week'
+                  },
+                  reasons: {
+                    'mm-serum': 'Evening leave-in step for the crown and hairline.',
+                    'mm-gummies': 'Simple morning habit anchor.',
+                    'mm-shampoo': 'Supports a clean scalp between applications.'
+                  },
+                  whyRule: 'Balanced hair-loss rule → 3-step Core plan.'
+                }
+              },
+              {
+                if: { goal: 'beard' },
+                then: {
+                  tier: 'Starter',
+                  add: ['mm-beard-oil', 'mm-gummies'],
+                  schedule: { 'mm-beard-oil': 'PM daily after wash', 'mm-gummies': 'AM daily' },
+                  reasons: {
+                    'mm-beard-oil': 'Softens skin and conditions facial hair.',
+                    'mm-gummies': 'Pairs with your morning routine.'
+                  },
+                  whyRule: 'Beard goal → simple 2-step evening + morning habit.'
+                }
+              },
+              {
+                if: { goal: 'scalp' },
+                then: {
+                  tier: 'Starter',
+                  add: ['mm-shampoo', 'mm-scalp-lotion'],
+                  schedule: { 'mm-shampoo': '3x a week', 'mm-scalp-lotion': 'PM on wash days' },
+                  reasons: {
+                    'mm-shampoo': 'Clears buildup and flakes gently.',
+                    'mm-scalp-lotion': 'Calms dry, itchy spots overnight.'
+                  },
+                  whyRule: 'Scalp comfort goal → wash-day focused 2-step plan.'
+                }
+              }
+            ],
+            protocols: {
+              timeline: 'Most people judge results at about 3 months.'
+            }
+          },
+          {
+            id: 'be-bodywise',
+            name: 'Be Bodywise',
+            tone: 'Warm, clear, reassuring',
+            accent: '#2b6cb0',
+            tagline: 'Steady, gentle routines for hair, skin, and cycle care.',
+            leadGoal: 'Reduce hair fall',
+            checkupType: 'photo',
+            checkupGuide: {
+              title: 'Parting or skin check-up',
+              tips: [
+                'Use soft daylight facing a window — skip harsh flash.',
+                'Tie hair back or part in the exact same spot.',
+                'Keep the camera steady at arm’s length.'
+              ],
+              frameLabel: 'Centre your parting or cheek inside the guide'
+            },
+            goals: [
+              { id: 'hair-fall', title: 'Reduce hair fall', desc: 'Track shedding and support healthier-looking volume.', sensitive: false },
+              { id: 'clear-skin', title: 'Clearer skin', desc: 'A calm, consistent routine without harsh layering.', sensitive: false },
+              { id: 'cycle-routine', title: 'Cycle-friendly routine', desc: 'Sensitive topic — gated behind doctor guidance first.', sensitive: true }
+            ],
+            redFlags: [
+              { id: 'pregnant', label: 'Pregnant or breastfeeding' },
+              { id: 'under-care', label: 'Under medical care for hormonal or skin condition' },
+              { id: 'allergy', label: 'History of severe skin reactions' }
+            ],
+            quizQuestions: [
+              {
+                id: 'stage',
+                prompt: 'How does it feel right now?',
+                options: [
+                  { value: 'early', label: 'Just starting to notice it' },
+                  { value: 'moderate', label: 'Steady for a few months' },
+                  { value: 'advanced', label: 'Been bothering me for a long time' }
+                ]
+              },
+              {
+                id: 'duration',
+                prompt: 'How long has this been on your mind?',
+                options: [
+                  { value: 'under-3m', label: 'Under 3 months' },
+                  { value: '3-12m', label: '3 to 12 months' },
+                  { value: 'over-1y', label: 'Over a year' }
+                ]
+              },
+              {
+                id: 'preference',
+                prompt: 'How much time do you want to spend daily?',
+                options: [
+                  { value: 'simple', label: 'Simple (under 2 minutes)' },
+                  { value: 'complete', label: 'Complete (morning + night care)' }
+                ]
+              },
+              {
+                id: 'budget',
+                prompt: 'Pick your comfort band:',
+                options: [
+                  { value: 'starter', label: 'Starter' },
+                  { value: 'core', label: 'Core' },
+                  { value: 'complete', label: 'Complete' }
+                ]
+              },
+              {
+                id: 'safety',
+                prompt: 'Quick safety check before we build your plan:',
+                type: 'safety',
+                options: [
+                  { value: 'none', label: 'None of these apply' },
+                  { value: 'pregnant', label: 'Pregnant or breastfeeding', isRedFlag: true },
+                  { value: 'under-care', label: 'Under medical care for this', isRedFlag: true },
+                  { value: 'allergy', label: 'Severe product allergies', isRedFlag: true }
+                ]
+              }
+            ],
+            products: {
+              'bw-serum': { id: 'bw-serum', name: 'Sample Hair Roll-on Serum', price: 549, priceLabel: '₹549 (placeholder)' },
+              'bw-gummies': { id: 'bw-gummies', name: 'Sample Biotin-style Gummies', price: 499, priceLabel: '₹499 (placeholder)' },
+              'bw-cleanser': { id: 'bw-cleanser', name: 'Sample Gentle Cleanser', price: 329, priceLabel: '₹329 (placeholder)' },
+              'bw-gel': { id: 'bw-gel', name: 'Sample Calming Gel', price: 449, priceLabel: '₹449 (placeholder)' }
+            },
+            rules: [
+              {
+                if: { goal: 'hair-fall', preference: 'simple' },
+                then: {
+                  tier: 'Starter',
+                  add: ['bw-serum', 'bw-gummies'],
+                  schedule: { 'bw-serum': 'PM daily on parting', 'bw-gummies': 'AM daily' },
+                  reasons: {
+                    'bw-serum': 'Easy roll-on step before sleep.',
+                    'bw-gummies': 'Daily morning anchor.'
+                  },
+                  whyRule: 'Simple hair-fall preference → 2-step Starter plan.'
+                }
+              },
+              {
+                if: { goal: 'hair-fall' },
+                then: {
+                  tier: 'Core',
+                  add: ['bw-serum', 'bw-gummies', 'bw-cleanser'],
+                  schedule: { 'bw-serum': 'PM daily', 'bw-gummies': 'AM daily', 'bw-cleanser': '3x a week' },
+                  reasons: {
+                    'bw-serum': 'Targeted parting application.',
+                    'bw-gummies': 'Supports daily consistency.',
+                    'bw-cleanser': 'Gentle wash without dryness.'
+                  },
+                  whyRule: 'Standard hair-fall rule → 3-step Core plan.'
+                }
+              },
+              {
+                if: { goal: 'clear-skin' },
+                then: {
+                  tier: 'Starter',
+                  add: ['bw-cleanser', 'bw-gel'],
+                  schedule: { 'bw-cleanser': 'AM + PM daily', 'bw-gel': 'PM after cleansing' },
+                  reasons: {
+                    'bw-cleanser': 'Removes daily buildup gently.',
+                    'bw-gel': 'Light, non-sticky evening layer.'
+                  },
+                  whyRule: 'Clearer skin rule → gentle 2-step cleanse + calm plan.'
+                }
+              }
+            ],
+            protocols: {
+              timeline: 'Most people judge results at about 3 months.'
+            }
+          },
+          {
+            id: 'little-joys',
+            name: 'Little Joys',
+            tone: 'Parent-first, calm, one-handed',
+            accent: '#d99b00',
+            tagline: 'Parent-led daily habits for growing kids. No child photos, no pressure.',
+            leadGoal: 'Fewer sick days',
+            checkupType: 'parent-checkin',
+            checkupGuide: {
+              title: 'Monthly parent check-in',
+              tips: [
+                'Log your child’s height and weekly signals (appetite, energy, sleep).',
+                'No child photos are ever requested or stored.',
+                'You stay in full control — kids never see streaks.'
+              ]
+            },
+            goals: [
+              { id: 'fewer-sick-days', title: 'Fewer sick days', desc: 'One simple daily dose to support everyday resilience.', sensitive: false },
+              { id: 'better-appetite', title: 'Better appetite', desc: 'Gentle mealtime support for picky eaters.', sensitive: false },
+              { id: 'focus-brain', title: 'Focus & brain support', desc: 'Calm morning habit for school days.', sensitive: false },
+              { id: 'strong-bones', title: 'Strong bones', desc: 'Daily nutrition support for active growth.', sensitive: false }
+            ],
+            redFlags: [
+              { id: 'under-2', label: 'Child is under 2 years old' },
+              { id: 'under-care', label: 'Child is under medical care for a chronic condition' },
+              { id: 'allergy', label: 'Food or supplement allergy' }
+            ],
+            quizQuestions: [
+              {
+                id: 'ageBand',
+                prompt: 'Which age band is your child in?',
+                options: [
+                  { value: 'under-2', label: 'Under 2 years', isRedFlag: true },
+                  { value: '2-5', label: '2 to 5 years' },
+                  { value: '6-10', label: '6 to 10 years' },
+                  { value: '11-plus', label: '11+ years' }
+                ]
+              },
+              {
+                id: 'stage',
+                prompt: 'What prompted you to start now?',
+                options: [
+                  { value: 'early', label: 'Just building a good daily habit' },
+                  { value: 'moderate', label: 'Noticed a dip over the last few months' }
+                ]
+              },
+              {
+                id: 'preference',
+                prompt: 'How busy are your mornings?',
+                options: [
+                  { value: 'simple', label: 'Very busy — 1-tap single dose only' },
+                  { value: 'complete', label: 'We can do a morning + evening routine' }
+                ]
+              },
+              {
+                id: 'safety',
+                prompt: 'Parent safety check:',
+                type: 'safety',
+                options: [
+                  { value: 'none', label: 'None of these apply' },
+                  { value: 'under-care', label: 'Child is under active medical care', isRedFlag: true },
+                  { value: 'allergy', label: 'Known food or supplement allergy', isRedFlag: true }
+                ]
+              }
+            ],
+            products: {
+              'lj-gummies': { id: 'lj-gummies', name: 'Sample Daily Kids Gummy', price: 399, priceLabel: '₹399 (placeholder)' },
+              'lj-mix': { id: 'lj-mix', name: 'Sample Milk/Meal Mix', price: 499, priceLabel: '₹499 (placeholder)' }
+            },
+            rules: [
+              {
+                if: { preference: 'simple' },
+                then: {
+                  tier: 'Starter',
+                  add: ['lj-gummies'],
+                  schedule: { 'lj-gummies': 'AM daily (parent confirms 1 dose)' },
+                  reasons: {
+                    'lj-gummies': 'Single daily dose designed for busy mornings.'
+                  },
+                  whyRule: 'Busy parent preference → single-dose Starter plan.'
+                }
+              },
+              {
+                if: {},
+                then: {
+                  tier: 'Core',
+                  add: ['lj-gummies', 'lj-mix'],
+                  schedule: { 'lj-gummies': 'AM daily', 'lj-mix': 'With evening milk or snack' },
+                  reasons: {
+                    'lj-gummies': 'Morning habit anchor.',
+                    'lj-mix': 'Easy nutrition top-up at snack time.'
+                  },
+                  whyRule: 'Standard Little Joys rule → 2-item Core plan.'
+                }
+              }
+            ],
+            protocols: {
+              timeline: 'Most parents review monthly signals over 3 months.'
+            }
+          },
+          {
+            id: 'root-labs',
+            name: 'Root Labs',
+            tone: 'Clinical, calm',
+            accent: '#184e32',
+            tagline: 'Deep-root wellness journeys. Launching soon.',
+            leadGoal: 'Coming soon',
+            comingSoon: true,
+            goals: [],
+            quizQuestions: [],
+            products: {},
+            rules: [],
+            protocols: {},
+            redFlags: []
+          }
+        ],
+        rewardsCatalog: [
+          { id: 'rew-14', days: 14, cost: 140, title: '5% off next refill', codePrefix: 'SEED5', desc: 'Earned at 14 days of steady check-ins.' },
+          { id: 'rew-30', days: 30, cost: 300, title: '10% off next refill', codePrefix: 'STEADY10', desc: 'Earned at 30 days — your first check-up milestone.' },
+          { id: 'rew-60', days: 60, cost: 600, title: 'Free shipping', codePrefix: 'SHIPFREE', desc: 'Earned at 60 days of consistency.' },
+          { id: 'rew-90', days: 90, cost: 900, title: 'Free doctor consult (demo)', codePrefix: 'DOC90', desc: 'Earned at 90 days — review your 3-month progress.' }
+        ]
+      };
+
+      /* =========================================================
+       * 2. STORAGE LAYER (localStorage + IndexedDB for photos)
+       * ========================================================= */
+      const STORAGE_KEYS = {
+        profile: 'mj_profile',
+        plan: 'mj_plan',
+        log: 'mj_log',
+        seeds: 'mj_seeds',
+        checkups: 'mj_checkups',
+        cart: 'mj_cart',
+        theme: 'mj_theme'
+      };
+
+      function safeRead(key, fallback) {
+        try {
+          const raw = localStorage.getItem(key);
+          return raw ? JSON.parse(raw) : fallback;
+        } catch (e) {
+          return fallback;
+        }
+      }
+
+      function safeWrite(key, value) {
+        try {
+          localStorage.setItem(key, JSON.stringify(value));
+          return true;
+        } catch (e) {
+          return false;
+        }
+      }
+
+      function safeClearAll() {
+        try {
+          Object.values(STORAGE_KEYS).forEach(k => {
+            if (k !== STORAGE_KEYS.theme) localStorage.removeItem(k);
+          });
+        } catch (e) {}
+      }
+
+      // IndexedDB for on-device photos
+      const DB_NAME = 'mosaic_journeys_db';
+      const STORE_NAME = 'photos';
+
+      function openPhotoDB() {
+        return new Promise((resolve, reject) => {
+          if (!('indexedDB' in window)) {
+            reject(new Error('IndexedDB unavailable'));
+            return;
+          }
+          const req = indexedDB.open(DB_NAME, 1);
+          req.onupgradeneeded = () => {
+            const db = req.result;
+            if (!db.objectStoreNames.contains(STORE_NAME)) {
+              db.createObjectStore(STORE_NAME);
+            }
+          };
+          req.onsuccess = () => resolve(req.result);
+          req.onerror = () => reject(req.error);
+        });
+      }
+
+      async function savePhotoIDB(key, dataUrl) {
+        const db = await openPhotoDB();
+        return new Promise((resolve, reject) => {
+          const tx = db.transaction(STORE_NAME, 'readwrite');
+          tx.objectStore(STORE_NAME).put(dataUrl, key);
+          tx.oncomplete = () => resolve(key);
+          tx.onerror = () => reject(tx.error);
+        });
+      }
+
+      async function getPhotoIDB(key) {
+        if (!key) return null;
+        try {
+          const db = await openPhotoDB();
+          return new Promise((resolve) => {
+            const tx = db.transaction(STORE_NAME, 'readonly');
+            const req = tx.objectStore(STORE_NAME).get(key);
+            req.onsuccess = () => resolve(req.result || null);
+            req.onerror = () => resolve(null);
+          });
+        } catch (e) {
+          return null;
+        }
+      }
+
+      async function clearPhotosIDB() {
+        try {
+          const db = await openPhotoDB();
+          return new Promise((resolve) => {
+            const tx = db.transaction(STORE_NAME, 'readwrite');
+            tx.objectStore(STORE_NAME).clear();
+            tx.oncomplete = () => resolve(true);
+            tx.onerror = () => resolve(false);
+          });
+        } catch (e) {
+          return false;
+        }
+      }
+
+      /* =========================================================
+       * 3. DATE & STREAK HELPERS (Kindness rules)
+       * ========================================================= */
+      function todayISO() {
+        const d = new Date();
+        return d.toISOString().slice(0, 10);
+      }
+
+      function addDaysISO(iso, delta) {
+        const d = new Date(iso + 'T12:00:00');
+        d.setDate(d.getDate() + delta);
+        return d.toISOString().slice(0, 10);
+      }
+
+      function daysBetween(startIso, endIso) {
+        const a = new Date(startIso + 'T12:00:00');
+        const b = new Date(endIso + 'T12:00:00');
+        return Math.max(0, Math.round((b - a) / 86400000));
+      }
+
+      function computeJourneyStats(profile, log) {
+        const entries = Array.isArray(log) ? log : [];
+        const doneMap = new Map(entries.map(e => [e.date, e]));
+        const today = todayISO();
+        const doneCount = entries.filter(e => e.done).length;
+        const doneToday = Boolean(doneMap.get(today)?.done || doneMap.get(today)?.rest);
+
+        // Compute current week's rest day usage (1 free rest day per 7 days)
+        const last7 = Array.from({ length: 7 }, (_, i) => addDaysISO(today, -i));
+        const restUsedThisWeek = last7.some(d => doneMap.get(d)?.rest);
+
+        // Compute active streak walking backwards from today (or yesterday if today not yet logged)
+        let streak = 0;
+        let cursor = doneMap.has(today) ? today : addDaysISO(today, -1);
+        let paused = false;
+
+        if (!doneMap.has(today) && !doneMap.has(addDaysISO(today, -1)) && entries.length > 0) {
+          paused = true;
+        }
+
+        // Count consecutive covered days (done or rest)
+        while (doneMap.has(cursor)) {
+          streak += 1;
+          cursor = addDaysISO(cursor, -1);
+        }
+
+        const totalDaysSinceStart = profile?.startDate
+          ? Math.max(1, daysBetween(profile.startDate, today) + 1)
+          : Math.max(1, entries.length);
+        const consistencyPct = entries.length > 0
+          ? Math.min(100, Math.round((doneCount / totalDaysSinceStart) * 100))
+          : 0;
+
+        // Plant stage: seed (<7), sprout (7-13), leaves (14-29), bloom (30+)
+        let stage = 'seed';
+        let stageLabel = 'Seed';
+        let nextMilestone = 7;
+        if (doneCount >= 30) {
+          stage = 'bloom';
+          stageLabel = 'Bloom';
+          nextMilestone = doneCount >= 60 ? 90 : 60;
+        } else if (doneCount >= 14) {
+          stage = 'leaves';
+          stageLabel = 'Leaves';
+          nextMilestone = 30;
+        } else if (doneCount >= 7) {
+          stage = 'sprout';
+          stageLabel = 'Sprout';
+          nextMilestone = 14;
+        }
+
+        const nextCheckupDate = profile?.startDate
+          ? addDaysISO(profile.startDate, Math.max(30, (Math.floor(totalDaysSinceStart / 30) + 1) * 30))
+          : addDaysISO(today, 30);
+
+        return {
+          doneCount,
+          streak,
+          paused,
+          doneToday,
+          restUsedThisWeek,
+          consistencyPct,
+          stage,
+          stageLabel,
+          nextMilestone,
+          nextCheckupDate,
+          totalDaysSinceStart
+        };
+      }
+
+      /* =========================================================
+       * 4. PERSONALISATION ENGINE (Deterministic, explainable)
+       * ========================================================= */
+      function getBrand(brandId) {
+        return BRANDS_CONFIG.brands.find(b => b.id === brandId) || null;
+      }
+
+      function generatePlan(brandId, goalId, answers) {
+        const brand = getBrand(brandId);
+        if (!brand) return { blocked: true, reasons: ['Brand not found.'] };
+
+        const goal = brand.goals.find(g => g.id === goalId);
+        if (goal?.sensitive) {
+          return {
+            blocked: true,
+            reasons: [`"${goal.title}" is a sensitive routine and should be reviewed with a doctor first.`]
+          };
+        }
+
+        // Check redFlags in quiz answers
+        const hitFlags = [];
+        for (const q of brand.quizQuestions) {
+          const ans = answers[q.id];
+          if (!ans) continue;
+          const opt = q.options.find(o => o.value === ans);
+          if (opt?.isRedFlag) {
+            hitFlags.push(opt.label);
+          }
+        }
+
+        if (hitFlags.length > 0) {
+          return {
+            blocked: true,
+            reasons: hitFlags
+          };
+        }
+
+        // Match first rule where all `if` conditions match
+        const context = { goal: goalId, ...answers };
+        let matched = null;
+        for (const rule of brand.rules) {
+          const conds = Object.entries(rule.if || {});
+          const ok = conds.every(([k, v]) => context[k] === v);
+          if (ok) {
+            matched = rule.then;
+            break;
+          }
+        }
+
+        if (!matched) {
+          matched = brand.rules[brand.rules.length - 1]?.then;
+        }
+
+        const items = (matched.add || []).map(pid => brand.products[pid]).filter(Boolean);
+
+        return {
+          blocked: false,
+          brandId: brand.id,
+          goalId,
+          tier: matched.tier,
+          items,
+          schedule: matched.schedule || {},
+          reasons: matched.reasons || {},
+          whyRule: matched.whyRule || 'Matched your goal and routine preference.',
+          timeline: brand.protocols?.timeline || 'Most people judge results at about 3 months.'
+        };
+      }
+
+      /* =========================================================
+       * 5. SVG PLANT RENDERER
+       * ========================================================= */
+      function renderPlantSVG(stage, paused = false, size = 160, animateClass = '') {
+        const opacity = paused ? '0.78' : '1';
+        const label = `Streak plant at ${stage} stage${paused ? ', currently paused' : ''}`;
+
+        let plantPaths = '';
+        if (stage === 'seed') {
+          plantPaths = `
+            <ellipse cx="80" cy="116" rx="14" ry="10" fill="#8d6e4c"/>
+            <path d="M80 106 C80 96, 86 92, 90 90" stroke="#2fb34a" stroke-width="4" stroke-linecap="round" fill="none"/>
+          `;
+        } else if (stage === 'sprout') {
+          plantPaths = `
+            <path d="M80 120 L80 76" stroke="#1e8a37" stroke-width="5" stroke-linecap="round"/>
+            <path d="M80 92 C66 86, 60 74, 68 68 C76 64, 80 78, 80 92Z" fill="#2fb34a"/>
+            <path d="M80 84 C94 78, 100 66, 92 60 C84 56, 80 70, 80 84Z" fill="#6fd67f"/>
+          `;
+        } else if (stage === 'leaves') {
+          plantPaths = `
+            <path d="M80 120 L80 54" stroke="#1e8a37" stroke-width="6" stroke-linecap="round"/>
+            <path d="M80 98 C60 92, 52 76, 62 68 C72 62, 80 80, 80 98Z" fill="#1c7c32"/>
+            <path d="M80 88 C100 82, 108 66, 98 58 C88 52, 80 70, 80 88Z" fill="#2fb34a"/>
+            <path d="M80 68 C64 58, 60 44, 70 38 C78 34, 80 52, 80 68Z" fill="#6fd67f"/>
+            <path d="M80 62 C96 52, 100 38, 90 32 C82 28, 80 46, 80 62Z" fill="#2fb34a"/>
+          `;
+        } else {
+          // bloom
+          plantPaths = `
+            <path d="M80 120 L80 50" stroke="#1e8a37" stroke-width="6" stroke-linecap="round"/>
+            <path d="M80 98 C58 92, 50 74, 62 66 C72 60, 80 80, 80 98Z" fill="#1c7c32"/>
+            <path d="M80 88 C102 82, 110 64, 98 56 C88 50, 80 70, 80 88Z" fill="#2fb34a"/>
+            <circle cx="80" cy="40" r="14" fill="#6fd67f"/>
+            <circle cx="66" cy="46" r="10" fill="#2fb34a"/>
+            <circle cx="94" cy="46" r="10" fill="#2fb34a"/>
+            <circle cx="80" cy="30" r="10" fill="#2fb34a"/>
+            <circle cx="80" cy="42" r="7" fill="#f7c948"/>
+          `;
+        }
+
+        return `
+          <svg class="${animateClass}" width="${size}" height="${size}" viewBox="0 0 160 160" role="img" aria-label="${label}" style="opacity:${opacity}">
+            <circle cx="80" cy="80" r="72" fill="var(--green-soft)" stroke="var(--border)" stroke-width="3"/>
+            <path d="M52 120 L108 120 L100 142 L60 142 Z" fill="#c97d56" stroke="#8d5336" stroke-width="2.5"/>
+            <rect x="46" y="114" width="68" height="10" rx="5" fill="#d98e68" stroke="#8d5336" stroke-width="2.5"/>
+            ${plantPaths}
+          </svg>
+        `;
+      }
+
+      /* =========================================================
+       * 6. ON-DEVICE PHOTO PROCESSING & QUALITY CHECK
+       * ========================================================= */
+      function processPhotoOnDevice(file) {
+        return new Promise((resolve, reject) => {
+          const reader = new FileReader();
+          reader.onerror = () => reject(new Error('Could not read image'));
+          reader.onload = () => {
+            const img = new Image();
+            img.onerror = () => reject(new Error('Invalid image file'));
+            img.onload = () => {
+              const maxDim = 800;
+              let w = img.width;
+              let h = img.height;
+              if (w > maxDim || h > maxDim) {
+                if (w >= h) {
+                  h = Math.round((h / w) * maxDim);
+                  w = maxDim;
+                } else {
+                  w = Math.round((w / h) * maxDim);
+                  h = maxDim;
+                }
+              }
+
+              const canvas = document.createElement('canvas');
+              canvas.width = w;
+              canvas.height = h;
+              const ctx = canvas.getContext('2d');
+              ctx.drawImage(img, 0, 0, w, h);
+
+              // Quality heuristics on a small sample
+              const sw = Math.min(200, w);
+              const sh = Math.min(200, h);
+              const qCanvas = document.createElement('canvas');
+              qCanvas.width = sw;
+              qCanvas.height = sh;
+              const qCtx = qCanvas.getContext('2d');
+              qCtx.drawImage(canvas, 0, 0, sw, sh);
+              const data = qCtx.getImageData(0, 0, sw, sh).data;
+
+              let totalLum = 0;
+              let edgeEnergy = 0;
+              let leftLum = 0;
+              let rightLum = 0;
+
+              for (let y = 0; y < sh; y++) {
+                for (let x = 0; x < sw; x++) {
+                  const idx = (y * sw + x) * 4;
+                  const lum = 0.299 * data[idx] + 0.587 * data[idx + 1] + 0.114 * data[idx + 2];
+                  totalLum += lum;
+                  if (x < sw / 2) leftLum += lum; else rightLum += lum;
+                  if (x > 0) {
+                    const prevIdx = (y * sw + (x - 1)) * 4;
+                    const prevLum = 0.299 * data[prevIdx] + 0.587 * data[prevIdx + 1] + 0.114 * data[prevIdx + 2];
+                    edgeEnergy += Math.abs(lum - prevLum);
+                  }
+                }
+              }
+
+              const pixels = sw * sh;
+              const avgLum = totalLum / pixels;
+              const avgEdge = edgeEnergy / pixels;
+              const sideDiff = Math.abs(leftLum - rightLum) / (pixels / 2);
+
+              const warnings = [];
+              if (avgLum < 55) warnings.push('Photo looks a bit dark — try facing a window.');
+              if (avgEdge < 4.5) warnings.push('Photo looks slightly blurry — hold steady and tap to focus.');
+              if (sideDiff > 55) warnings.push('Lighting looks uneven (one side is much darker).');
+
+              const dataUrl = canvas.toDataURL('image/jpeg', 0.82);
+              resolve({ dataUrl, warnings });
+            };
+            img.src = reader.result;
+          };
+          reader.readAsDataURL(file);
+        });
+      }
+
+      /* =========================================================
+       * 7. APP STATE & DEMO SEEDER
+       * ========================================================= */
+      let state = {
+        profile: safeRead(STORAGE_KEYS.profile, null),
+        plan: safeRead(STORAGE_KEYS.plan, null),
+        log: safeRead(STORAGE_KEYS.log, []),
+        seeds: safeRead(STORAGE_KEYS.seeds, { balance: 0, redeemed: [] }),
+        checkups: safeRead(STORAGE_KEYS.checkups, []),
+        cart: safeRead(STORAGE_KEYS.cart, []),
+        quizDraft: { brandId: 'man-matters', goalId: 'hair-loss', step: 0, answers: {} },
+        hasAnimatedHero: false
+      };
+
+      function persistState() {
+        safeWrite(STORAGE_KEYS.profile, state.profile);
+        safeWrite(STORAGE_KEYS.plan, state.plan);
+        safeWrite(STORAGE_KEYS.log, state.log);
+        safeWrite(STORAGE_KEYS.seeds, state.seeds);
+        safeWrite(STORAGE_KEYS.checkups, state.checkups);
+        safeWrite(STORAGE_KEYS.cart, state.cart);
+        updateCartBadge();
+      }
+
+      function updateCartBadge() {
+        const el = document.getElementById('cart-count');
+        if (el) el.textContent = String(state.cart.length);
+      }
+
+      function showToast(msg) {
+        const el = document.getElementById('toast');
+        if (!el) return;
+        el.textContent = msg;
+        el.classList.add('show');
+        clearTimeout(showToast._t);
+        showToast._t = setTimeout(() => el.classList.remove('show'), 2800);
+      }
+
+      function createSampleDataUrl(label, colorBg, highlightY) {
+        const c = document.createElement('canvas');
+        c.width = 400;
+        c.height = 300;
+        const ctx = c.getContext('2d');
+        ctx.fillStyle = colorBg;
+        ctx.fillRect(0, 0, 400, 300);
+        ctx.fillStyle = 'rgba(255,255,255,0.12)';
+        ctx.beginPath();
+        ctx.arc(200, highlightY, 85, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillStyle = '#ffffff';
+        ctx.font = 'bold 20px sans-serif';
+        ctx.textAlign = 'center';
+        ctx.fillText(label, 200, 150);
+        ctx.font = '14px sans-serif';
+        ctx.fillText('On-device sample check-up', 200, 178);
+        return c.toDataURL('image/jpeg', 0.8);
+      }
+
+      async function seedSampleJourney() {
+        // Never overwrite real user data
+        if (state.profile || (state.log && state.log.length > 0)) {
+          showToast('You already have an active journey. Reset first to load the sample.');
+          return;
+        }
+
+        const today = todayISO();
+        const startDate = addDaysISO(today, -44);
+        const answers = {
+          stage: 'early',
+          duration: '3-12m',
+          preference: 'simple',
+          budget: 'starter',
+          safety: 'none'
+        };
+
+        state.profile = {
+          brand: 'man-matters',
+          goal: 'hair-loss',
+          quiz: answers,
+          startDate
+        };
+        state.plan = generatePlan('man-matters', 'hair-loss', answers);
+
+        // 45 days of logs (~84% consistency + 2 rest days)
+        const logs = [];
+        for (let i = 0; i < 44; i++) {
+          const d = addDaysISO(startDate, i);
+          if (i % 13 === 5) {
+            logs.push({ date: d, done: false, rest: true });
+          } else if (i % 7 !== 6) {
+            logs.push({ date: d, done: true, rest: false });
+          }
+        }
+        state.log = logs;
+        state.seeds = { balance: 390, redeemed: [] };
+
+        const photo0 = createSampleDataUrl('Month 0 Baseline', '#2e4a38', 135);
+        const photo1 = createSampleDataUrl('Month 1 Check-up', '#24663b', 120);
+        await savePhotoIDB('sample-m0', photo0);
+        await savePhotoIDB('sample-m1', photo1);
+
+        state.checkups = [
+          { month: 0, date: startDate, photoKey: 'sample-m0', rating: 2, note: 'Baseline hairline & crown' },
+          { month: 1, date: addDaysISO(startDate, 30), photoKey: 'sample-m1', rating: 3, note: 'Less shedding on pillow' }
+        ];
+
+        persistState();
+        showToast('45-day sample journey loaded!');
+        location.hash = '#journey';
+      }
+
+      async function resetEverything() {
+        safeClearAll();
+        await clearPhotosIDB();
+        state.profile = null;
+        state.plan = null;
+        state.log = [];
+        state.seeds = { balance: 0, redeemed: [] };
+        state.checkups = [];
+        state.cart = [];
+        state.quizDraft = { brandId: 'man-matters', goalId: 'hair-loss', step: 0, answers: {} };
+        updateCartBadge();
+        showToast('All local data cleared.');
+        location.hash = '#home';
+      }
+
+      /* =========================================================
+       * 8. VIEW RENDERERS
+       * ========================================================= */
+      function renderHome() {
+        const stats = computeJourneyStats(state.profile, state.log);
+        const plantAnim = state.hasAnimatedHero ? '' : 'animate-hero-plant';
+        const cardsAnim = state.hasAnimatedHero ? '' : 'animate-brand-settle';
+        state.hasAnimatedHero = true;
+
+        return `
+          <section class="hero">
+            <div>
+              <span class="chip chip-green" style="margin-bottom:14px;">Pick a goal. Get a plan. Stay consistent. See the change.</span>
+              <h1>Building habits <span class="green-text">that show.</span></h1>
+              <p class="muted" style="font-size:1.05rem; max-width:52ch;">
+                Most wellness products fail because you can’t tell if they’re working — or stick with them long enough to find out. Start with your goal, follow a simple plan, and see real progress over 90 days.
+              </p>
+              <div class="row" style="margin-top:18px;">
+                <a href="#quiz" class="btn btn-primary">Start a 60-second goal check</a>
+                ${state.profile ? `<a href="#journey" class="btn btn-secondary">Open my journey</a>` : `<button type="button" class="btn btn-secondary" id="hero-sample-btn">Try a 45-day sample</button>`}
+              </div>
+            </div>
+
+            <div class="hero-plant-card ${plantAnim}">
+              ${renderPlantSVG(stats.stage, stats.paused, 150)}
+              <h3 style="margin-top:10px; margin-bottom:4px;">${state.profile ? `${stats.stageLabel} stage · ${stats.doneCount} days` : 'Your streak garden'}</h3>
+              <p class="small muted" style="margin-bottom:10px;">
+                ${state.profile
+                  ? (stats.paused ? 'Welcome back. Your plant is waiting.' : `Next milestone: ${stats.nextMilestone} days`)
+                  : 'Grows from seed to bloom as you stay consistent. Rest days never hurt it.'}
+              </p>
+              <a href="#journey" class="small green-text" style="font-weight:700; text-decoration:none;">See your garden →</a>
+            </div>
+          </section>
+
+          <section class="${cardsAnim}" style="margin-bottom:32px;">
+            <div class="space-between" style="margin-bottom:14px;">
+              <h2>Choose a goal by brand</h2>
+              <a href="#brands" class="small green-text" style="font-weight:700; text-decoration:none;">View all brands →</a>
+            </div>
+            ${renderBrandCardsGrid()}
+          </section>
+
+          <section class="card">
+            <h2 style="margin-bottom:14px;">How Mosaic Journeys works</h2>
+            <div class="grid grid-3">
+              <div class="card card-sm" style="background:var(--card-muted);">
+                <span class="chip chip-green" style="margin-bottom:8px;">Step 1</span>
+                <h3>Pick a goal, get a clear plan</h3>
+                <p class="small muted" style="margin:0;">Answer 4–5 quick questions. See why each item is in your plan, when to use it, and when to expect results.</p>
+              </div>
+              <div class="card card-sm" style="background:var(--card-muted);">
+                <span class="chip chip-green" style="margin-bottom:8px;">Step 2</span>
+                <h3>Tap “Done today”</h3>
+                <p class="small muted" style="margin:0;">Grow your streak plant with kind rules: 1 free rest day a week, and a missed day only pauses — never resets.</p>
+              </div>
+              <div class="card card-sm" style="background:var(--card-muted);">
+                <span class="chip chip-green" style="margin-bottom:8px;">Step 3</span>
+                <h3>Monthly on-device check-up</h3>
+                <p class="small muted" style="margin:0;">Compare month 0 vs. today with a private photo slider (or parent check-in). Your photos never leave your device.</p>
+              </div>
+            </div>
+          </section>
+        `;
+      }
+
+      function renderBrandCardsGrid() {
+        return `
+          <div class="grid grid-4">
+            ${BRANDS_CONFIG.brands.map(b => `
+              <article class="card" style="display:flex; flex-direction:column; justify-content:space-between;">
+                <div>
+                  <div class="brand-accent-bar" style="background:${b.accent};"></div>
+                  <div class="space-between" style="margin-bottom:6px;">
+                    <span class="chip" style="border-color:${b.accent};">${b.name}</span>
+                    ${b.comingSoon ? `<span class="chip">Coming soon</span>` : ''}
+                  </div>
+                  <h3 style="font-size:1.25rem; margin-top:6px;">${b.leadGoal}</h3>
+                  <p class="small muted">${b.tagline}</p>
+                </div>
+                <div style="margin-top:12px;">
+                  ${b.comingSoon
+                    ? `<a href="#${b.id}" class="btn btn-secondary btn-block">Preview Root Labs</a>`
+                    : `<a href="#${b.id}" class="btn btn-primary btn-block">Explore ${b.name} goals</a>`
+                  }
+                </div>
+              </article>
+            `).join('')}
+          </div>
+        `;
+      }
+
+      function renderBrandsHub() {
+        return `
+          <div class="stack">
+            <div>
+              <h1>Start with your goal</h1>
+              <p class="muted">Every brand leads with what you want to change — not a wall of bottles.</p>
+            </div>
+            ${renderBrandCardsGrid()}
+          </div>
+        `;
+      }
+
+      function renderBrandPage(brandId) {
+        const brand = getBrand(brandId);
+        if (!brand) return renderHome();
+
+        if (brand.comingSoon) {
+          return `
+            <div class="card" style="max-width:620px; margin:20px auto; text-align:center;">
+              <div class="brand-accent-bar" style="background:${brand.accent}; margin:0 auto 14px;"></div>
+              <span class="chip" style="margin-bottom:10px;">Coming soon</span>
+              <h1>${brand.name}</h1>
+              <p class="muted">${brand.tagline}</p>
+              <a href="#brands" class="btn btn-secondary" style="margin-top:10px;">Back to all brands</a>
+            </div>
+          `;
+        }
+
+        return `
+          <div class="stack">
+            <div class="card">
+              <div class="brand-accent-bar" style="background:${brand.accent};"></div>
+              <span class="chip" style="border-color:${brand.accent}; margin-bottom:10px;">${brand.name}</span>
+              <h1>Pick your ${brand.name} goal</h1>
+              <p class="muted" style="margin-bottom:0;">${brand.tagline}</p>
+            </div>
+
+            <div class="grid grid-2">
+              ${brand.goals.map(g => `
+                <article class="card" style="display:flex; flex-direction:column; justify-content:space-between;">
+                  <div>
+                    <div class="space-between" style="margin-bottom:8px;">
+                      <h3>${g.title}</h3>
+                      ${g.sensitive ? `<span class="chip" style="background:var(--warn-bg); color:var(--warn-ink);">Doctor-first</span>` : ''}
+                    </div>
+                    <p class="small muted">${g.desc}</p>
+                  </div>
+                  <button type="button" class="btn btn-primary btn-block start-goal-btn" data-brand="${brand.id}" data-goal="${g.id}">
+                    Start this journey
+                  </button>
+                </article>
+              `).join('')}
+            </div>
+          </div>
+        `;
+      }
+
+      function renderQuiz() {
+        const brand = getBrand(state.quizDraft.brandId) || BRANDS_CONFIG.brands[0];
+        const goal = brand.goals.find(g => g.id === state.quizDraft.goalId) || brand.goals[0];
+
+        // If goal is sensitive (e.g. cycle-friendly routine), gate immediately
+        if (goal?.sensitive) {
+          return renderSafetyGate([`"${goal.title}" is a sensitive topic and needs a doctor’s input before building a plan.`], brand);
+        }
+
+        const questions = brand.quizQuestions;
+        const step = Math.min(state.quizDraft.step, questions.length - 1);
+        const q = questions[step];
+        const selectedVal = state.quizDraft.answers[q.id];
+        const pct = Math.round(((step + 1) / questions.length) * 100);
+
+        return `
+          <div style="max-width:640px; margin:0 auto;" class="stack">
+            <div class="space-between">
+              <span class="chip" style="border-color:${brand.accent};">${brand.name} · ${goal.title}</span>
+              <span class="small muted">Question ${step + 1} of ${questions.length}</span>
+            </div>
+
+            <div class="progress-track" role="progressbar" aria-valuenow="${pct}" aria-valuemin="0" aria-valuemax="100">
+              <div class="progress-fill" style="width:${pct}%;"></div>
+            </div>
+
+            <div class="card stack">
+              <h2>${q.prompt}</h2>
+              <div class="stack" style="gap:10px;">
+                ${q.options.map(opt => `
+                  <button type="button" class="quiz-option ${selectedVal === opt.value ? 'selected' : ''}" data-qid="${q.id}" data-val="${opt.value}">
+                    <span>${opt.label}</span>
+                    <span aria-hidden="true">${selectedVal === opt.value ? '✓' : '→'}</span>
+                  </button>
+                `).join('')}
+              </div>
+
+              <div class="space-between" style="margin-top:8px;">
+                <button type="button" id="quiz-back" class="btn btn-secondary" ${step === 0 ? 'disabled' : ''}>Back</button>
+                <button type="button" id="quiz-next" class="btn btn-primary" ${!selectedVal ? 'disabled' : ''}>
+                  ${step === questions.length - 1 ? 'See my plan' : 'Next'}
+                </button>
+              </div>
+            </div>
+          </div>
+        `;
+      }
+
+      function renderSafetyGate(reasons, brand) {
+        return `
+          <div style="max-width:640px; margin:0 auto;" class="card stack">
+            <span class="chip" style="background:var(--berry-soft); color:var(--berry); border-color:var(--berry); width:fit-content;">Safety check</span>
+            <h1>Talk to a doctor first</h1>
+            <p class="muted">Because of what you shared, we didn’t build a product cart. A qualified clinician should guide your next step.</p>
+            <div class="notice notice-berry">
+              <strong>What triggered this check:</strong>
+              <ul style="margin:6px 0 0 18px; padding:0;">
+                ${reasons.map(r => `<li>${r}</li>`).join('')}
+              </ul>
+            </div>
+            <div class="row">
+              <button type="button" id="demo-consult-btn" class="btn btn-primary">Book a demo doctor consult</button>
+              <a href="#${brand ? brand.id : 'brands'}" class="btn btn-secondary">Choose another goal</a>
+            </div>
+            <p class="small muted" style="margin:0;">Sample safety gate for fellowship concept — not medical advice.</p>
+          </div>
+        `;
+      }
+
+      function renderPlan() {
+        if (!state.plan) {
+          return `
+            <div class="card" style="max-width:600px; margin:20px auto; text-align:center;">
+              <h2>No plan generated yet</h2>
+              <p class="muted">Answer 4–5 quick questions to get a clear, explainable daily plan.</p>
+              <a href="#quiz" class="btn btn-primary">Start goal check</a>
+            </div>
+          `;
+        }
+
+        if (state.plan.blocked) {
+          return renderSafetyGate(state.plan.reasons, getBrand(state.profile?.brand));
+        }
+
+        const brand = getBrand(state.plan.brandId);
+        const goal = brand?.goals.find(g => g.id === state.plan.goalId);
+        const total = state.plan.items.reduce((s, item) => s + item.price, 0);
+
+        return `
+          <div class="stack">
+            <div class="notice notice-warn">
+              <strong>Draft protocol: to be validated by Mosaic doctors.</strong> Sample protocols and placeholder prices only — not medical advice.
+            </div>
+
+            <div class="card">
+              <div class="space-between">
+                <div>
+                  <span class="chip chip-green" style="margin-bottom:8px;">${state.plan.tier} tier · ${brand?.name || ''}</span>
+                  <h1>Your ${goal?.title || ''} plan</h1>
+                </div>
+                <button type="button" class="btn btn-secondary no-print" onclick="window.print()">🖨️ Print plan</button>
+              </div>
+              <p class="muted" style="margin-bottom:10px;"><strong>Timeline:</strong> ${state.plan.timeline}</p>
+              <div class="notice notice-sky">
+                <strong>Why this plan?</strong> ${state.plan.whyRule}
+              </div>
+            </div>
+
+            <div class="grid grid-2">
+              ${state.plan.items.map(item => `
+                <article class="card stack" style="gap:10px;">
+                  <div class="space-between">
+                    <h3 style="margin:0;">${item.name}</h3>
+                    <span class="chip">${item.priceLabel}</span>
+                  </div>
+                  <p class="small" style="margin:0;"><strong>Why it’s in your plan:</strong> ${state.plan.reasons[item.id] || 'Supports your daily routine.'}</p>
+                  <p class="small muted" style="margin:0;"><strong>Schedule:</strong> ${state.plan.schedule[item.id] || 'Daily as directed'}</p>
+                </article>
+              `).join('')}
+            </div>
+
+            <div class="card space-between no-print">
+              <div>
+                <h3 style="margin:0;">Estimated monthly demo total: ₹${total}</h3>
+                <p class="small muted" style="margin:0;">Placeholder prices. You can remove items in the demo cart.</p>
+              </div>
+              <div class="row">
+                <button type="button" id="add-plan-cart-btn" class="btn btn-primary">Add plan to cart</button>
+                <a href="#journey" class="btn btn-secondary">Start tracking in Journey</a>
+              </div>
+            </div>
+          </div>
+        `;
+      }
+
+      function renderJourney() {
+        if (!state.profile) {
+          return `
+            <div class="card" style="max-width:600px; margin:20px auto; text-align:center;">
+              <h2>Your streak garden is waiting</h2>
+              <p class="muted">Pick a goal or load our 45-day sample journey to see how daily check-ins grow your plant.</p>
+              <div class="row" style="justify-content:center;">
+                <a href="#quiz" class="btn btn-primary">Start a journey</a>
+                <button type="button" id="journey-sample-btn" class="btn btn-secondary">Try 45-day sample</button>
+              </div>
+            </div>
+          `;
+        }
+
+        const brand = getBrand(state.profile.brand);
+        const goal = brand?.goals.find(g => g.id === state.profile.goal);
+        const isKids = brand?.id === 'little-joys';
+        const stats = computeJourneyStats(state.profile, state.log);
+        const pct = Math.min(100, Math.round((stats.doneCount / 90) * 100));
+
+        // Build last 14 days mini calendar
+        const today = todayISO();
+        const logMap = new Map(state.log.map(e => [e.date, e]));
+        const last14 = Array.from({ length: 14 }, (_, i) => {
+          const d = addDaysISO(today, i - 13);
+          const entry = logMap.get(d);
+          return { date: d, entry };
+        });
+
+        return `
+          <div class="stack">
+            <div class="space-between">
+              <div>
+                <span class="chip" style="border-color:${brand?.accent || 'var(--green)'}; margin-bottom:6px;">${brand?.name} · ${goal?.title}</span>
+                <h1>Your daily journey</h1>
+              </div>
+              <div class="chip chip-green">🌱 ${state.seeds.balance} Seeds</div>
+            </div>
+
+            ${isKids ? `
+              <div class="notice notice-sky">
+                <strong>Parent-controlled mode:</strong> Your child never sees streaks or points. You confirm the single daily dose below.
+              </div>
+            ` : ''}
+
+            ${stats.paused ? `
+              <div class="notice notice-warn">
+                <strong>Welcome back. Your plant is waiting.</strong> A missed day only pauses growth — it never resets your progress.
+              </div>
+            ` : ''}
+
+            <div class="grid grid-2">
+              <div class="card" style="text-align:center;">
+                <div id="journey-plant-wrap">
+                  ${renderPlantSVG(stats.stage, stats.paused, 176)}
+                </div>
+                <h2 style="margin-top:8px; margin-bottom:4px;">${stats.stageLabel} stage</h2>
+                <p class="small muted">${stats.doneCount} days completed · ${stats.consistencyPct}% consistency</p>
+
+                <div class="stack" style="margin-top:16px;">
+                  <button type="button" id="done-today-btn" class="btn btn-primary btn-block" ${stats.doneToday ? 'disabled' : ''}>
+                    ${stats.doneToday ? '✓ Logged for today' : (isKids ? '✓ Parent confirms today’s dose' : '✓ Done today (+10 Seeds)')}
+                  </button>
+                  <button type="button" id="rest-day-btn" class="btn btn-secondary btn-block" ${stats.doneToday || stats.restUsedThisWeek ? 'disabled' : ''}>
+                    ${stats.restUsedThisWeek ? 'Free rest day used this week' : 'Take 1 free rest day this week'}
+                  </button>
+                </div>
+              </div>
+
+              <div class="card stack">
+                <h3>90-day consistency timeline</h3>
+                <div class="progress-track" role="progressbar" aria-valuenow="${pct}" aria-valuemin="0" aria-valuemax="100">
+                  <div class="progress-fill" style="width:${pct}%;"></div>
+                </div>
+                <p class="small muted" style="margin:0;">Day ${stats.totalDaysSinceStart} of 90 · Next milestone at ${stats.nextMilestone} days</p>
+
+                <div class="notice" style="margin-top:4px;">
+                  <strong>Next monthly check-up:</strong> ${stats.nextCheckupDate}
+                  <div style="margin-top:8px;">
+                    <a href="#checkup" class="small green-text" style="font-weight:700; text-decoration:none;">Open check-up →</a>
+                  </div>
+                </div>
+
+                <div>
+                  <h3 style="font-size:0.98rem; margin-bottom:8px;">Last 14 days</h3>
+                  <div style="display:grid; grid-template-columns:repeat(7, 1fr); gap:6px;">
+                    ${last14.map(item => {
+                      const bg = item.entry?.done ? 'var(--green)' : (item.entry?.rest ? 'var(--sky)' : 'var(--card-muted)');
+                      const fg = (item.entry?.done || item.entry?.rest) ? '#fff' : 'var(--ink-muted)';
+                      const label = item.entry?.done ? 'Done' : (item.entry?.rest ? 'Rest' : 'Open');
+                      return `<div title="${item.date}: ${label}" style="background:${bg}; color:${fg}; border-radius:10px; padding:8px 4px; text-align:center; font-size:0.75rem; font-weight:700; border:1px solid var(--border);">${item.date.slice(8)}</div>`;
+                    }).join('')}
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        `;
+      }
+
+      async function renderCheckup() {
+        const brand = getBrand(state.profile?.brand) || BRANDS_CONFIG.brands[0];
+        const isParent = brand.checkupType === 'parent-checkin';
+        const stats = computeJourneyStats(state.profile, state.log);
+        const checkups = state.checkups || [];
+
+        // Honest verdict calculation
+        let verdict = 'Can’t tell yet — log at least 2 monthly check-ups and 14+ days of your routine to spot a trend.';
+        if (checkups.length >= 2 && stats.doneCount >= 14) {
+          const firstR = checkups[0].rating;
+          const lastR = checkups[checkups.length - 1].rating;
+          verdict = `You logged ${stats.consistencyPct}% of days. Your self-rating moved from ${firstR} to ${lastR} out of 5.`;
+        }
+
+        // Load photos for comparison if photo check-up
+        let firstPhoto = null;
+        let lastPhoto = null;
+        const filmstripItems = [];
+
+        if (!isParent && checkups.length > 0) {
+          for (const c of checkups) {
+            const url = await getPhotoIDB(c.photoKey);
+            filmstripItems.push({ ...c, url });
+          }
+          firstPhoto = filmstripItems[0]?.url || null;
+          lastPhoto = filmstripItems[filmstripItems.length - 1]?.url || null;
+        }
+
+        return `
+          <div class="stack">
+            <div class="notice notice-sky">
+              <strong>${isParent ? 'Parent check-in only — no child photos.' : 'Your photos never leave this device.'}</strong>
+              ${isParent
+                ? ' Track height and weekly signals privately in your browser.'
+                : ' Photos are downscaled to ~800px JPEG on-device and stored only in your browser’s IndexedDB.'}
+            </div>
+
+            <div class="card stack">
+              <div class="space-between">
+                <div>
+                  <h1>${brand.checkupGuide?.title || 'Monthly check-up'}</h1>
+                  <p class="muted" style="margin:0;">Honest tracking — no AI scoring, no diagnosis.</p>
+                </div>
+                ${!isParent && checkups.length > 0 ? `<button type="button" id="delete-photos-btn" class="btn btn-danger">Delete all photos</button>` : ''}
+              </div>
+
+              <div class="notice">
+                <strong>Honest verdict:</strong> ${verdict}
+              </div>
+            </div>
+
+            ${isParent ? renderParentCheckinForm(checkups) : renderPhotoCheckupForm(brand, checkups, firstPhoto, lastPhoto, filmstripItems)}
+          </div>
+        `;
+      }
+
+      function renderParentCheckinForm(checkups) {
+        return `
+          <div class="card stack">
+            <h2>Add monthly parent check-in</h2>
+            <form id="parent-checkin-form" class="stack">
+              <div class="grid grid-2">
+                <label class="stack" style="gap:6px;">
+                  <span class="small" style="font-weight:700;">Child’s height (cm)</span>
+                  <input type="number" name="heightCm" min="60" max="190" placeholder="e.g. 112" required style="min-height:46px; padding:10px 12px; border-radius:12px; border:2px solid var(--border); background:var(--card); color:var(--ink); font:inherit;">
+                </label>
+                <label class="stack" style="gap:6px;">
+                  <span class="small" style="font-weight:700;">How does this month look overall? (1–5)</span>
+                  <select name="rating" style="min-height:46px; padding:10px 12px; border-radius:12px; border:2px solid var(--border); background:var(--card); color:var(--ink); font:inherit;">
+                    <option value="1">1 — Still struggling</option>
+                    <option value="2">2 — Slight change</option>
+                    <option value="3" selected>3 — Steady</option>
+                    <option value="4">4 — Better</option>
+                    <option value="5">5 — Great month</option>
+                  </select>
+                </label>
+              </div>
+              <label class="stack" style="gap:6px;">
+                <span class="small" style="font-weight:700;">Weekly signals (appetite, energy, sick days)</span>
+                <input type="text" name="note" placeholder="e.g. Good appetite, 0 missed school days" style="min-height:46px; padding:10px 12px; border-radius:12px; border:2px solid var(--border); background:var(--card); color:var(--ink); font:inherit;">
+              </label>
+              <button type="submit" class="btn btn-primary" style="width:fit-content;">Save parent check-in</button>
+            </form>
+
+            ${checkups.length > 0 ? `
+              <h3 style="margin-top:8px;">Check-in history</h3>
+              <div class="stack" style="gap:8px;">
+                ${checkups.map(c => `
+                  <div class="card card-sm" style="background:var(--card-muted);">
+                    <strong>Month ${c.month}</strong> (${c.date}) · Height: ${c.heightCm || '—'} cm · Rating: ${c.rating}/5
+                    ${c.note ? `<div class="small muted">${c.note}</div>` : ''}
+                  </div>
+                `).join('')}
+              </div>
+            ` : ''}
+          </div>
+        `;
+      }
+
+      function renderPhotoCheckupForm(brand, checkups, firstPhoto, lastPhoto, filmstripItems) {
+        return `
+          <div class="grid grid-2">
+            <div class="card stack">
+              <h2>Capture or upload Month ${checkups.length}</h2>
+              <div class="guide-frame">
+                <p style="font-weight:700; margin-bottom:6px;">${brand.checkupGuide?.frameLabel || 'Centre inside frame'}</p>
+                <ul class="small muted" style="text-align:left; margin:0; padding-left:18px;">
+                  ${(brand.checkupGuide?.tips || []).map(t => `<li>${t}</li>`).join('')}
+                </ul>
+              </div>
+
+              <label class="stack" style="gap:6px;">
+                <span class="small" style="font-weight:700;">Choose photo (camera or gallery)</span>
+                <input type="file" id="photo-input" accept="image/*" capture="environment" style="min-height:44px;">
+              </label>
+
+              <div id="photo-preview-area" class="stack" style="display:none;">
+                <img id="photo-preview-img" alt="Preview of check-up photo" style="width:100%; max-height:240px; object-fit:cover; border-radius:14px; border:2px solid var(--border);">
+                <div id="photo-quality-box" class="notice" style="display:none;"></div>
+                <label class="stack" style="gap:6px;">
+                  <span class="small" style="font-weight:700;">How does it look to you? (1 = worse, 5 = much better)</span>
+                  <select id="photo-rating" style="min-height:46px; padding:10px 12px; border-radius:12px; border:2px solid var(--border); background:var(--card); color:var(--ink); font:inherit;">
+                    <option value="1">1 — Not great</option>
+                    <option value="2">2 — Early / unsure</option>
+                    <option value="3" selected>3 — Steady</option>
+                    <option value="4">4 — Looking better</option>
+                    <option value="5">5 — Clear improvement</option>
+                  </select>
+                </label>
+                <div class="row">
+                  <button type="button" id="save-photo-btn" class="btn btn-primary">Save on-device</button>
+                  <button type="button" id="retake-photo-btn" class="btn btn-secondary">Retake</button>
+                </div>
+              </div>
+            </div>
+
+            <div class="card stack">
+              <h2>Compare Month 0 vs. Latest</h2>
+              ${firstPhoto && lastPhoto && checkups.length >= 2 ? `
+                <div class="compare-box" id="compare-box">
+                  <img src="${firstPhoto}" alt="Month 0 baseline" class="compare-img">
+                  <div class="compare-after-wrap" id="compare-after" style="clip-path: inset(0 0 0 50%);">
+                    <img src="${lastPhoto}" alt="Latest check-up" class="compare-img">
+                  </div>
+                  <div class="compare-divider" id="compare-divider" style="left:50%;"></div>
+                  <div class="compare-handle" id="compare-handle" style="left:50%;">↔</div>
+                  <span class="compare-label compare-label-left">Month 0</span>
+                  <span class="compare-label compare-label-right">Month ${checkups[checkups.length - 1].month}</span>
+                </div>
+                <label class="stack" style="gap:4px;">
+                  <span class="small muted">Slide to compare (keyboard: Left/Right arrows)</span>
+                  <input type="range" id="compare-slider" min="0" max="100" value="50" aria-label="Before and after comparison slider" style="width:100%; min-height:44px;">
+                </label>
+              ` : `
+                <div class="notice">
+                  Save at least 2 monthly photos (or load the 45-day sample journey) to unlock the before/after slider.
+                </div>
+              `}
+
+              ${filmstripItems.length > 0 ? `
+                <div>
+                  <h3 style="margin-bottom:8px;">Month-by-month filmstrip</h3>
+                  <div class="filmstrip">
+                    ${filmstripItems.map(item => `
+                      <div class="filmstrip-item">
+                        ${item.url ? `<img src="${item.url}" alt="Month ${item.month} photo">` : `<div style="height:96px; display:flex; align-items:center; justify-content:center;" class="small muted">No photo</div>`}
+                        <div class="small" style="font-weight:700;">Month ${item.month}</div>
+                        <div class="small muted">Rating: ${item.rating}/5</div>
+                      </div>
+                    `).join('')}
+                  </div>
+                </div>
+              ` : ''}
+            </div>
+          </div>
+        `;
+      }
+
+      function renderRewards() {
+        const redeemedMap = new Map((state.seeds.redeemed || []).map(r => [r.id, r]));
+
+        return `
+          <div class="stack">
+            <div class="card space-between">
+              <div>
+                <h1>Consistency Rewards</h1>
+                <p class="muted" style="margin:0;">You earn Seeds by showing up — never for buying more or taking more than directed.</p>
+              </div>
+              <div class="chip chip-green" style="font-size:1.05rem; padding:10px 16px;">🌱 ${state.seeds.balance} Seeds</div>
+            </div>
+
+            <div class="grid grid-2">
+              ${BRANDS_CONFIG.rewardsCatalog.map(r => {
+                const redeemed = redeemedMap.get(r.id);
+                const canRedeem = !redeemed && state.seeds.balance >= r.cost;
+                return `
+                  <article class="card stack" style="justify-content:space-between;">
+                    <div>
+                      <div class="space-between" style="margin-bottom:8px;">
+                        <span class="chip">${r.days}-day milestone</span>
+                        <span class="chip chip-green">${r.cost} Seeds</span>
+                      </div>
+                      <h3>${r.title}</h3>
+                      <p class="small muted">${r.desc}</p>
+                    </div>
+                    ${redeemed ? `
+                      <div class="notice notice-sky">
+                        <strong>Single-use demo code:</strong> <code>${redeemed.code}</code>
+                      </div>
+                    ` : `
+                      <button type="button" class="btn ${canRedeem ? 'btn-primary' : 'btn-secondary'} redeem-btn" data-reward="${r.id}" ${canRedeem ? '' : 'disabled'}>
+                        ${canRedeem ? `Redeem for ${r.cost} Seeds` : `Need ${r.cost - state.seeds.balance} more Seeds`}
+                      </button>
+                    `}
+                  </article>
+                `;
+              }).join('')}
+            </div>
+          </div>
+        `;
+      }
+
+      function renderCart() {
+        const total = state.cart.reduce((s, item) => s + item.price, 0);
+        return `
+          <div style="max-width:680px; margin:0 auto;" class="stack">
+            <div class="notice notice-warn">
+              <strong>Demo cart only.</strong> No payments, no real checkout, and placeholder prices only.
+            </div>
+            <div class="card stack">
+              <h1>Your plan cart</h1>
+              ${state.cart.length === 0 ? `
+                <p class="muted">Your demo cart is empty. Generate a plan first and tap “Add plan to cart”.</p>
+                <a href="#plan" class="btn btn-primary" style="width:fit-content;">View my plan</a>
+              ` : `
+                <div class="stack" style="gap:10px;">
+                  ${state.cart.map((item, idx) => `
+                    <div class="card card-sm space-between cart-drop" style="background:var(--card-muted);">
+                      <div>
+                        <strong>${item.name}</strong>
+                        <div class="small muted">${item.priceLabel}</div>
+                      </div>
+                      <button type="button" class="btn btn-secondary remove-cart-btn" data-idx="${idx}" style="min-height:44px; padding:8px 14px;">Remove</button>
+                    </div>
+                  `).join('')}
+                </div>
+                <div class="space-between" style="border-top:2px solid var(--border); padding-top:14px;">
+                  <strong>Demo Total: ₹${total}</strong>
+                  <button type="button" id="demo-checkout-btn" class="btn btn-primary">Complete demo order</button>
+                </div>
+              `}
+            </div>
+          </div>
+        `;
+      }
+
+      /* =========================================================
+       * 9. ROUTER & EVENT WIRING
+       * ========================================================= */
+      let pendingPhoto = null;
+
+      async function renderRoute() {
+        const hash = (location.hash || '#home').replace(/^#/, '');
+        const app = document.getElementById('app');
+
+        // Highlight nav
+        document.querySelectorAll('[data-nav]').forEach(el => {
+          const target = el.getAttribute('data-nav');
+          const isBrandRoute = ['brands', 'man-matters', 'be-bodywise', 'little-joys', 'root-labs'].includes(hash);
+          const active = target === hash || (target === 'brands' && isBrandRoute);
+          el.classList.toggle('active', active);
+        });
+
+        let html = '';
+        if (hash === 'home' || hash === '') {
+          html = renderHome();
+        } else if (hash === 'brands') {
+          html = renderBrandsHub();
+        } else if (['man-matters', 'be-bodywise', 'little-joys', 'root-labs'].includes(hash)) {
+          html = renderBrandPage(hash);
+        } else if (hash === 'quiz') {
+          html = renderQuiz();
+        } else if (hash === 'plan') {
+          html = renderPlan();
+        } else if (hash === 'journey') {
+          html = renderJourney();
+        } else if (hash === 'checkup') {
+          html = await renderCheckup();
+        } else if (hash === 'rewards') {
+          html = renderRewards();
+        } else if (hash === 'cart') {
+          html = renderCart();
+        } else {
+          html = renderHome();
+        }
+
+        app.innerHTML = html;
+        bindViewEvents();
+        updateCartBadge();
+      }
+
+      function bindViewEvents() {
+        // Hero/Journey sample buttons
+        document.getElementById('hero-sample-btn')?.addEventListener('click', seedSampleJourney);
+        document.getElementById('journey-sample-btn')?.addEventListener('click', seedSampleJourney);
+
+        // Brand goal start
+        document.querySelectorAll('.start-goal-btn').forEach(btn => {
+          btn.addEventListener('click', () => {
+            state.quizDraft = {
+              brandId: btn.dataset.brand,
+              goalId: btn.dataset.goal,
+              step: 0,
+              answers: {}
+            };
+            location.hash = '#quiz';
+          });
+        });
+
+        // Quiz options
+        document.querySelectorAll('.quiz-option').forEach(btn => {
+          btn.addEventListener('click', () => {
+            state.quizDraft.answers[btn.dataset.qid] = btn.dataset.val;
+            renderRoute();
+          });
+        });
+
+        document.getElementById('quiz-back')?.addEventListener('click', () => {
+          if (state.quizDraft.step > 0) {
+            state.quizDraft.step -= 1;
+            renderRoute();
+          }
+        });
+
+        document.getElementById('quiz-next')?.addEventListener('click', () => {
+          const brand = getBrand(state.quizDraft.brandId);
+          if (state.quizDraft.step < brand.quizQuestions.length - 1) {
+            state.quizDraft.step += 1;
+            renderRoute();
+          } else {
+            const plan = generatePlan(state.quizDraft.brandId, state.quizDraft.goalId, state.quizDraft.answers);
+            state.profile = {
+              brand: state.quizDraft.brandId,
+              goal: state.quizDraft.goalId,
+              quiz: { ...state.quizDraft.answers },
+              startDate: todayISO()
+            };
+            state.plan = plan;
+            persistState();
+            location.hash = '#plan';
+          }
+        });
+
+        // Safety gate demo consult
+        document.getElementById('demo-consult-btn')?.addEventListener('click', () => {
+          showToast('Demo consult request noted. No personal data was collected.');
+        });
+
+        // Add plan to cart
+        document.getElementById('add-plan-cart-btn')?.addEventListener('click', () => {
+          if (!state.plan || state.plan.blocked) return;
+          state.cart = [...state.plan.items];
+          persistState();
+          showToast('Plan added to demo cart!');
+          location.hash = '#cart';
+        });
+
+        // Remove from cart
+        document.querySelectorAll('.remove-cart-btn').forEach(btn => {
+          btn.addEventListener('click', () => {
+            const idx = Number(btn.dataset.idx);
+            state.cart.splice(idx, 1);
+            persistState();
+            renderRoute();
+          });
+        });
+
+        document.getElementById('demo-checkout-btn')?.addEventListener('click', () => {
+          showToast('Demo order complete! No payment was processed.');
+          state.cart = [];
+          persistState();
+          location.hash = '#journey';
+        });
+
+        // Journey check-in
+        document.getElementById('done-today-btn')?.addEventListener('click', () => {
+          const today = todayISO();
+          if (state.log.some(e => e.date === today)) return;
+          state.log.push({ date: today, done: true, rest: false });
+          state.seeds.balance += 10;
+          persistState();
+          showToast('+10 Seeds! Your plant grew a little today.');
+          renderRoute();
+          document.querySelector('#journey-plant-wrap svg')?.classList.add('leaf-unfurl');
+        });
+
+        document.getElementById('rest-day-btn')?.addEventListener('click', () => {
+          const today = todayISO();
+          if (state.log.some(e => e.date === today)) return;
+          state.log.push({ date: today, done: false, rest: true });
+          persistState();
+          showToast('Rest day logged. Your plant is safe and waiting.');
+          renderRoute();
+        });
+
+        // Rewards redeem
+        document.querySelectorAll('.redeem-btn').forEach(btn => {
+          btn.addEventListener('click', () => {
+            const reward = BRANDS_CONFIG.rewardsCatalog.find(r => r.id === btn.dataset.reward);
+            if (!reward || state.seeds.balance < reward.cost) return;
+            state.seeds.balance -= reward.cost;
+            const code = `${reward.codePrefix}-${Math.random().toString(36).slice(2, 6).toUpperCase()}`;
+            state.seeds.redeemed.push({ id: reward.id, code });
+            persistState();
+            showToast(`Redeemed! Code: ${code}`);
+            renderRoute();
+          });
+        });
+
+        // Photo check-up
+        document.getElementById('photo-input')?.addEventListener('change', async (e) => {
+          const file = e.target.files?.[0];
+          if (!file) return;
+          try {
+            pendingPhoto = await processPhotoOnDevice(file);
+            const area = document.getElementById('photo-preview-area');
+            const img = document.getElementById('photo-preview-img');
+            const qBox = document.getElementById('photo-quality-box');
+            img.src = pendingPhoto.dataUrl;
+            area.style.display = 'flex';
+            if (pendingPhoto.warnings.length > 0) {
+              qBox.className = 'notice notice-warn';
+              qBox.innerHTML = `<strong>Gentle quality check — retake?</strong><ul style="margin:6px 0 0 18px; padding:0;">${pendingPhoto.warnings.map(w => `<li>${w}</li>`).join('')}</ul>`;
+              qBox.style.display = 'block';
+            } else {
+              qBox.className = 'notice notice-sky';
+              qBox.textContent = 'Lighting and framing look clear!';
+              qBox.style.display = 'block';
+            }
+          } catch (err) {
+            showToast('Could not process that image.');
+          }
+        });
+
+        document.getElementById('retake-photo-btn')?.addEventListener('click', () => {
+          pendingPhoto = null;
+          const input = document.getElementById('photo-input');
+          if (input) input.value = '';
+          const area = document.getElementById('photo-preview-area');
+          if (area) area.style.display = 'none';
+        });
+
+        document.getElementById('save-photo-btn')?.addEventListener('click', async () => {
+          if (!pendingPhoto) return;
+          const rating = Number(document.getElementById('photo-rating')?.value || 3);
+          const month = state.checkups.length;
+          const key = `photo-m${month}-${Date.now()}`;
+          await savePhotoIDB(key, pendingPhoto.dataUrl);
+          state.checkups.push({ month, date: todayISO(), photoKey: key, rating });
+          pendingPhoto = null;
+          persistState();
+          showToast('Saved privately on this device.');
+          renderRoute();
+        });
+
+        document.getElementById('delete-photos-btn')?.addEventListener('click', async () => {
+          await clearPhotosIDB();
+          state.checkups = [];
+          persistState();
+          showToast('All on-device photos deleted.');
+          renderRoute();
+        });
+
+        // Parent check-in form
+        document.getElementById('parent-checkin-form')?.addEventListener('submit', (e) => {
+          e.preventDefault();
+          const fd = new FormData(e.target);
+          state.checkups.push({
+            month: state.checkups.length,
+            date: todayISO(),
+            heightCm: Number(fd.get('heightCm')),
+            rating: Number(fd.get('rating')),
+            note: String(fd.get('note') || '').trim()
+          });
+          persistState();
+          showToast('Parent check-in saved.');
+          renderRoute();
+        });
+
+        // Before/after slider
+        const slider = document.getElementById('compare-slider');
+        if (slider) {
+          const updateSlider = (val) => {
+            const after = document.getElementById('compare-after');
+            const div = document.getElementById('compare-divider');
+            const handle = document.getElementById('compare-handle');
+            if (after) after.style.clipPath = `inset(0 0 0 ${val}%)`;
+            if (div) div.style.left = `${val}%`;
+            if (handle) handle.style.left = `${val}%`;
+          };
+          slider.addEventListener('input', (e) => updateSlider(e.target.value));
+        }
+      }
+
+      /* =========================================================
+       * 10. THEME & GLOBAL CONTROLS
+       * ========================================================= */
+      function applyTheme(theme) {
+        document.documentElement.setAttribute('data-theme', theme);
+        const icon = document.getElementById('theme-icon');
+        if (icon) icon.textContent = theme === 'dark' ? '☀️' : '🌙';
+        safeWrite(STORAGE_KEYS.theme, theme);
+      }
+
+      const savedTheme = safeRead(STORAGE_KEYS.theme, null)
+        || (window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+      applyTheme(savedTheme);
+
+      document.getElementById('theme-toggle')?.addEventListener('click', () => {
+        const next = document.documentElement.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+        applyTheme(next);
+      });
+
+      document.getElementById('btn-sample-demo')?.addEventListener('click', seedSampleJourney);
+      document.getElementById('btn-reset-all')?.addEventListener('click', resetEverything);
+
+      window.addEventListener('hashchange', renderRoute);
+      renderRoute();
+    })();
+  </script>
+</body>
+</html>
