@@ -34,12 +34,8 @@ test.describe('Mosaic Journeys E2E & Accessibility', () => {
       homeAxe.violations.filter((v) => v.impact === 'serious' || v.impact === 'critical')
     ).toEqual([]);
 
-    // Navigate to Man Matters -> Reduce hair loss -> Quiz -> Plan
-    await page.getByRole('button', { name: /Explore Man Matters goals/i }).click();
-    await page
-      .getByRole('button', { name: /Start this journey/i })
-      .first()
-      .click();
+    // Start goal check -> Quiz -> Plan
+    await page.getByRole('button', { name: /Start a 60-second goal check/i }).click();
 
     await page.getByRole('button', { name: /Early signs/i }).click();
     await page.getByRole('button', { name: 'Next' }).click();

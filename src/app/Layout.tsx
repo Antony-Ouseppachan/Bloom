@@ -1,19 +1,9 @@
 import { useEffect } from 'react';
 import { NavLink, Outlet, useLocation } from 'react-router-dom';
-import {
-  Camera,
-  Gift,
-  Home,
-  Moon,
-  RotateCcw,
-  ShoppingCart,
-  Sparkles,
-  Sprout,
-  Sun
-} from 'lucide-react';
+import { Moon, RotateCcw, Sparkles, Sun } from 'lucide-react';
 import { BRAND } from '@/brand/constants';
 import { Logo } from '@/brand/Logo';
-import { useActiveJourney, useJourneyStore } from '@/store/useJourneyStore';
+import { useJourneyStore } from '@/store/useJourneyStore';
 import { Toast } from '@/ui/Toast';
 
 export function AppLayout() {
@@ -23,37 +13,15 @@ export function AppLayout() {
   const exitSampleJourney = useJourneyStore((s) => s.exitSampleJourney);
   const resetEverything = useJourneyStore((s) => s.resetEverything);
   const isSample = useJourneyStore((s) => Boolean(s.sampleData));
-  const cartCount = useActiveJourney().cart.length;
   const { pathname } = useLocation();
+  const isHome = pathname === '/home' || pathname === '/';
 
   useEffect(() => {
     document.documentElement.setAttribute('data-theme', theme);
   }, [theme]);
 
-  const isBrandRoute = [
-    '/brands',
-    '/man-matters',
-    '/be-bodywise',
-    '/little-joys',
-    '/root-labs'
-  ].includes(pathname);
-
-  const navLinkClass = ({ isActive }: { isActive: boolean }) =>
-    `inline-flex items-center min-h-[44px] px-3.5 py-2 rounded-[12px] text-[0.95rem] font-semibold transition-colors ${
-      isActive
-        ? 'bg-[var(--green-soft)] text-[var(--green-btn)] dark:text-[var(--green-light)] font-bold'
-        : 'text-[var(--ink-muted)] hover:bg-[var(--card-muted)] hover:text-[var(--ink)]'
-    }`;
-
-  const bottomTabClass = ({ isActive }: { isActive: boolean }) =>
-    `flex flex-col items-center justify-center gap-0.5 min-h-[44px] rounded-[12px] text-xs font-semibold ${
-      isActive
-        ? 'bg-[var(--green-soft)] text-[var(--green-btn)] dark:text-[var(--green-light)] font-bold'
-        : 'text-[var(--ink-muted)]'
-    }`;
-
   return (
-    <div className="min-h-screen flex flex-col pb-[84px] md:pb-8 relative">
+    <div className="min-h-screen flex flex-col pb-8 relative">
       <div className="film-grain" aria-hidden="true" />
       <a
         href="#main-content"
@@ -62,61 +30,41 @@ export function AppLayout() {
         Skip to main content
       </a>
 
-      <header className="sticky top-0 z-40 glass-nav border-b-2 border-[var(--border)] min-h-[64px] flex items-center px-4 py-2 no-print">
-        <div className="w-full max-w-[1100px] mx-auto flex items-center justify-between gap-3">
+      <div className="w-full max-w-[1100px] mx-auto px-4 pt-4 pb-1 flex items-center justify-between gap-3 no-print">
+        <div className="flex items-center gap-3">
           <NavLink
             to="/home"
             aria-label={`${BRAND.name} Home`}
-            className="inline-flex items-center min-h-[44px] px-1.5 rounded-[12px]"
+            className="inline-flex items-center min-h-[44px] px-1 rounded-[12px]"
           >
             <Logo variant="horizontal" size="md" animated />
           </NavLink>
-
-          <nav className="hidden md:flex items-center gap-1.5" aria-label="Primary">
-            <NavLink to="/home" className={navLinkClass}>
-              Home
-            </NavLink>
-            <NavLink to="/brands" className={() => navLinkClass({ isActive: isBrandRoute })}>
-              Brands
-            </NavLink>
-            <NavLink to="/journey" className={navLinkClass}>
-              Journey
-            </NavLink>
-            <NavLink to="/checkup" className={navLinkClass}>
-              Check-up
-            </NavLink>
-            <NavLink to="/rewards" className={navLinkClass}>
-              Rewards
-            </NavLink>
-          </nav>
-
-          <div className="flex items-center gap-2">
+          {!isHome && (
             <NavLink
-              to="/cart"
-              aria-label={`Demo cart with ${cartCount} items`}
-              className="inline-flex items-center justify-center gap-1.5 min-w-[44px] min-h-[44px] px-3 rounded-[12px] bg-[var(--card-muted)] border-2 border-[var(--border)] text-[var(--ink)] font-bold text-sm"
+              to="/home"
+              className="text-sm font-bold text-[var(--ink-muted)] hover:text-[var(--ink)] min-h-[44px] inline-flex items-center px-2"
             >
-              <ShoppingCart className="w-4 h-4" aria-hidden="true" />
-              <span>{cartCount}</span>
+              ← Home
             </NavLink>
-            <button
-              type="button"
-              onClick={toggleTheme}
-              aria-label={theme === 'dark' ? 'Switch to light mode' : 'Switch to dark mode'}
-              className="inline-flex items-center justify-center min-w-[44px] min-h-[44px] px-3 rounded-[12px] bg-[var(--card-muted)] border-2 border-[var(--border)] text-[var(--ink)] cursor-pointer"
-            >
-              {theme === 'dark' ? (
-                <Sun className="w-4 h-4" aria-hidden="true" />
-              ) : (
-                <Moon className="w-4 h-4" aria-hidden="true" />
-              )}
-            </button>
-          </div>
+          )}
         </div>
-      </header>
+
+        <button
+          type="button"
+          onClick={toggleTheme}
+          aria-label={theme === 'dark' ? 'Switch to light mode' : 'Switch to dark mode'}
+          className="inline-flex items-center justify-center min-w-[44px] min-h-[44px] px-3 rounded-[12px] bg-[var(--card-muted)] border-2 border-[var(--border)] text-[var(--ink)] cursor-pointer"
+        >
+          {theme === 'dark' ? (
+            <Sun className="w-4 h-4" aria-hidden="true" />
+          ) : (
+            <Moon className="w-4 h-4" aria-hidden="true" />
+          )}
+        </button>
+      </div>
 
       {isSample && (
-        <div className="bg-[var(--sky-soft)] border-b-2 border-[var(--sky)] px-4 py-2 text-sm no-print">
+        <div className="bg-[var(--sky-soft)] border-y-2 border-[var(--sky)] px-4 py-2 text-sm mt-2 no-print">
           <div className="max-w-[1100px] mx-auto flex flex-wrap items-center justify-between gap-2">
             <span>
               <strong>Sample mode:</strong> Viewing a 45-day demo journey (your saved data is
@@ -169,28 +117,6 @@ export function AppLayout() {
           </button>
         </div>
       </footer>
-
-      <nav
-        className="md:hidden fixed bottom-0 left-0 right-0 z-40 glass-nav border-t-2 border-[var(--border)] h-[68px] grid grid-cols-4 px-1.5 py-1 no-print"
-        aria-label="Mobile navigation"
-      >
-        <NavLink to="/home" className={bottomTabClass}>
-          <Home className="w-5 h-5" aria-hidden="true" />
-          <span>Home</span>
-        </NavLink>
-        <NavLink to="/journey" className={bottomTabClass}>
-          <Sprout className="w-5 h-5" aria-hidden="true" />
-          <span>Journey</span>
-        </NavLink>
-        <NavLink to="/checkup" className={bottomTabClass}>
-          <Camera className="w-5 h-5" aria-hidden="true" />
-          <span>Check-up</span>
-        </NavLink>
-        <NavLink to="/rewards" className={bottomTabClass}>
-          <Gift className="w-5 h-5" aria-hidden="true" />
-          <span>Rewards</span>
-        </NavLink>
-      </nav>
 
       <Toast />
     </div>
