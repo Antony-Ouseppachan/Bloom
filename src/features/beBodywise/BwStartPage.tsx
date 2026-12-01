@@ -31,38 +31,28 @@ export function BwStartPage() {
   }
 
   return (
-    <div className="space-y-6 max-w-[820px] mx-auto">
-      <section
-        className="rounded-[28px] p-7 sm:p-10 text-white border border-white/15 relative overflow-hidden shadow-[var(--shadow-lifted)]"
-        style={{
-          background:
-            'radial-gradient(circle at 85% 15%, rgba(111, 214, 155, 0.25), transparent 45%), linear-gradient(135deg, #215794 0%, #0d2b1c 75%, #07170f 100%)'
-        }}
-      >
-        <span className="inline-block px-3.5 py-1 rounded-full text-xs font-bold bg-white/15 backdrop-blur-md border border-white/25 mb-4">
+    <div className="space-y-8 max-w-[680px] mx-auto pt-2">
+      <header className="space-y-3">
+        <span className="inline-block px-3 py-1 rounded-full text-xs font-semibold bg-[var(--green-soft)] text-[var(--green-btn)] dark:text-[var(--green-light)]">
           be bodywise · skin &amp; hair
         </span>
-        <h1 className="text-3xl sm:text-5xl font-extrabold tracking-[-0.03em] leading-[1.06] mb-3">
+        <h1 className="text-3xl sm:text-5xl font-extrabold tracking-[-0.03em] leading-[1.06] m-0">
           A routine you can actually tell is working.
         </h1>
-        <p className="text-white/85 max-w-prose m-0 text-base">
-          Answer a 2-minute check, bring what you already own on your shelf, and track weekly
-          progress privately on your device.
+        <p className="text-[var(--ink-muted)] max-w-prose m-0 text-base">
+          A 2-minute check for a tailored skin or hair routine.
         </p>
-      </section>
-
-      <Notice tone="sky">
-        <strong>Privacy promise:</strong> No names, phone numbers, or emails. Your photos never
-        leave this device.
-      </Notice>
+      </header>
 
       {isAdult === null ? (
         <Card className="space-y-4">
-          <h2 className="text-xl font-extrabold m-0">First, a quick age check</h2>
-          <p className="text-sm text-[var(--ink-muted)] m-0">
-            Personalised skin and hair routines are designed for adults (18+).
-          </p>
-          <div className="flex flex-wrap gap-3">
+          <div className="space-y-1">
+            <h2 className="text-lg font-bold m-0">Are you 18 or older?</h2>
+            <p className="text-sm text-[var(--ink-muted)] m-0">
+              Personalised plans are for adults (18+).
+            </p>
+          </div>
+          <div className="flex flex-wrap gap-2.5">
             <Button type="button" onClick={() => setAdult(true)}>
               I’m 18 or older
             </Button>
@@ -72,10 +62,10 @@ export function BwStartPage() {
           </div>
         </Card>
       ) : (
-        <div className="space-y-4">
+        <div className="space-y-5">
           {profile && (
             <Notice>
-              You already have an active <strong>{profile.track}</strong> plan.{' '}
+              Active <strong>{profile.track}</strong> plan.{' '}
               <button
                 type="button"
                 onClick={() => navigate('/be-bodywise/today')}
@@ -86,16 +76,13 @@ export function BwStartPage() {
             </Notice>
           )}
 
-          <h2 className="text-2xl font-extrabold m-0">Choose your track</h2>
           <div className="grid gap-4 sm:grid-cols-2">
-            <Card className="flex flex-col justify-between gap-4">
-              <div>
-                <Chip tone="green" className="mb-2">
-                  Skin
-                </Chip>
-                <h3 className="text-xl font-extrabold mb-1">Skin clarity &amp; barrier</h3>
+            <Card className="flex flex-col justify-between gap-5">
+              <div className="space-y-1.5">
+                <Chip tone="green">Skin</Chip>
+                <h2 className="text-xl font-bold m-0 pt-1">Skin clarity &amp; barrier</h2>
                 <p className="text-sm text-[var(--ink-muted)] m-0">
-                  Acne and marks, dullness and uneven tone, or dryness and sensitivity.
+                  Acne, marks, dullness, or sensitivity.
                 </p>
               </div>
               <Button
@@ -110,14 +97,12 @@ export function BwStartPage() {
               </Button>
             </Card>
 
-            <Card className="flex flex-col justify-between gap-4">
-              <div>
-                <Chip tone="green" className="mb-2">
-                  Hair
-                </Chip>
-                <h3 className="text-xl font-extrabold mb-1">Hair fall &amp; scalp calm</h3>
+            <Card className="flex flex-col justify-between gap-5">
+              <div className="space-y-1.5">
+                <Chip tone="green">Hair</Chip>
+                <h2 className="text-xl font-bold m-0 pt-1">Hair fall &amp; scalp calm</h2>
                 <p className="text-sm text-[var(--ink-muted)] m-0">
-                  Hair fall, thinning along the parting, or flaky dandruff.
+                  Hair fall, thinning, or dandruff.
                 </p>
               </div>
               <Button
@@ -133,10 +118,9 @@ export function BwStartPage() {
             </Card>
           </div>
 
-          <Notice tone="warn">
-            <strong>PCOS, cycle care, intimate care, or pregnancy?</strong> Those are out of scope
-            for self-guided plans — talk to a doctor first.
-          </Notice>
+          <p className="text-xs text-[var(--ink-muted)] m-0">
+            PCOS, cycle care, intimate care, or pregnancy are out of scope — talk to a doctor first.
+          </p>
         </div>
       )}
     </div>

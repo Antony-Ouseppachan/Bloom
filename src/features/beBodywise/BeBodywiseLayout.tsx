@@ -22,15 +22,15 @@ export function BeBodywiseLayout() {
     }`;
 
   return (
-    <div className="space-y-5 pb-24">
-      <div className="rounded-full px-4 py-2 border border-[var(--border)] bg-[var(--card-muted)]/80 text-xs text-[var(--ink-muted)] flex flex-wrap items-center justify-between gap-2">
+    <div className="space-y-6 pb-24">
+      <div className="max-w-[680px] mx-auto px-1 text-xs text-[var(--ink-muted)] flex flex-wrap items-center justify-between gap-2">
         <span>
-          <strong className="text-[var(--ink)]">be bodywise</strong> · Draft protocol, to be
-          validated by Be Bodywise specialists. Not medical advice.
+          <strong className="text-[var(--ink)]">be bodywise</strong> · Draft protocol, not medical
+          advice.
         </span>
         <NavLink
           to="/be-bodywise/learn"
-          className="inline-flex items-center gap-1 font-bold text-[var(--green-btn)] dark:text-[var(--green-light)] hover:underline"
+          className="inline-flex items-center gap-1 font-semibold text-[var(--green-btn)] dark:text-[var(--green-light)] hover:underline"
         >
           <BookOpen className="w-3.5 h-3.5" aria-hidden="true" />
           Myth or fact
