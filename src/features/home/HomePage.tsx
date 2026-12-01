@@ -18,7 +18,7 @@ export function HomePage() {
           <Chip tone="green" className="mb-3.5">
             {BRAND.tagline}
           </Chip>
-          <h1 className="text-[clamp(1.85rem,5vw,2.85rem)] font-extrabold leading-[1.15] tracking-tight mb-3">
+          <h1 className="text-[clamp(2.85rem,6.5vw,5.25rem)] font-extrabold leading-[1.04] tracking-[-0.03em] mb-4">
             Building habits{' '}
             <span className="text-[var(--green-btn)] dark:text-[var(--green-light)]">
               that show.

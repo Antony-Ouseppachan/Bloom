@@ -53,7 +53,8 @@ export function AppLayout() {
     }`;
 
   return (
-    <div className="min-h-screen flex flex-col pb-[84px] md:pb-8">
+    <div className="min-h-screen flex flex-col pb-[84px] md:pb-8 relative">
+      <div className="film-grain" aria-hidden="true" />
       <a
         href="#main-content"
         className="sr-only focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-50 focus:bg-[var(--green-btn)] focus:text-white focus:px-4 focus:py-2 focus:rounded-[10px] focus:font-bold"
@@ -61,7 +62,7 @@ export function AppLayout() {
         Skip to main content
       </a>
 
-      <header className="sticky top-0 z-40 bg-[var(--card)] border-b-2 border-[var(--border)] min-h-[64px] flex items-center px-4 py-2 no-print">
+      <header className="sticky top-0 z-40 glass-nav border-b-2 border-[var(--border)] min-h-[64px] flex items-center px-4 py-2 no-print">
         <div className="w-full max-w-[1100px] mx-auto flex items-center justify-between gap-3">
           <NavLink
             to="/home"
@@ -170,7 +171,7 @@ export function AppLayout() {
       </footer>
 
       <nav
-        className="md:hidden fixed bottom-0 left-0 right-0 z-40 bg-[var(--card)] border-t-2 border-[var(--border)] h-[68px] grid grid-cols-4 px-1.5 py-1 no-print"
+        className="md:hidden fixed bottom-0 left-0 right-0 z-40 glass-nav border-t-2 border-[var(--border)] h-[68px] grid grid-cols-4 px-1.5 py-1 no-print"
         aria-label="Mobile navigation"
       >
         <NavLink to="/home" className={bottomTabClass}>
