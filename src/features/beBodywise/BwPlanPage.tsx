@@ -83,17 +83,12 @@ export function BwPlanPage() {
         <div className="flex flex-wrap items-start justify-between gap-4">
           <div className="flex items-center gap-3.5">
             {gender && <Avatar3D variant={gender} selected size={54} />}
-            <div className="space-y-1">
-              <div className="flex flex-wrap items-center gap-2">
-                <Chip tone="green">
-                  {plan.tier} tier · {profile.track === 'skin' ? 'Skin' : 'Hair'}
-                </Chip>
-                {name && (
-                  <span className="text-xs font-semibold text-[var(--ink-muted)]">
-                    Built for {name}
-                  </span>
-                )}
-              </div>
+            <div className="space-y-0.5">
+              {name && (
+                <span className="block text-xs font-semibold text-[var(--ink-muted)]">
+                  Built for {name}
+                </span>
+              )}
               <h1 className="text-3xl sm:text-4xl font-extrabold tracking-[-0.03em] m-0">
                 Your draft routine
               </h1>
