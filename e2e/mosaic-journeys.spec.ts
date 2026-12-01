@@ -115,8 +115,11 @@ test.describe('Bloom Cube Home & Per-Brand Journeys E2E', () => {
       page.getByRole('heading', { level: 1, name: /A routine you can actually tell is working/i })
     ).toBeVisible();
 
-    // Complete 18+ gate -> Skin quiz -> Baseline skip -> Plan -> Shelf -> Today
-    await page.getByRole('button', { name: /I’m 18 or older/i }).click();
+    // Complete interactive onboarding (Gender -> Age 18+ -> Name -> Track)
+    await page.getByRole('button', { name: /Woman/i }).click();
+    await page.getByRole('button', { name: /Continue/i }).click();
+    await page.getByLabel(/How do I call you\?/i).fill('Maya');
+    await page.getByRole('button', { name: /Continue/i }).click();
     await page.getByRole('button', { name: /Start Skin quiz/i }).click();
 
     for (let i = 0; i < 12; i++) {

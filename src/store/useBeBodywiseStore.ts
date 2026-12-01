@@ -15,7 +15,12 @@ import { systemClock, todayLocalISO, type Clock } from '@/lib/date';
 import { safeLocalStorage } from '@/lib/storage/localStorageAdapter';
 import { clearAllPhotos, savePhoto } from '@/lib/storage/photoStore';
 
+export type BwGender = 'female' | 'male' | 'non-binary';
+
 export interface BeBodywiseState {
+  gender: BwGender | null;
+  age: number | null;
+  name: string;
   isAdult: boolean | null;
   track: Track | null;
   quizStep: number;
@@ -28,6 +33,9 @@ export interface BeBodywiseState {
   petals: number;
   checkups: CheckupRecord[];
 
+  setGender: (gender: BwGender) => void;
+  setAge: (age: number) => void;
+  setName: (name: string) => void;
   setAdult: (isAdult: boolean) => void;
   startTrack: (track: Track) => void;
   setQuizAnswer: (qid: string, value: string) => void;
@@ -46,6 +54,9 @@ export interface BeBodywiseState {
 }
 
 const INITIAL_BW_STATE = {
+  gender: null as BwGender | null,
+  age: null as number | null,
+  name: '',
   isAdult: null as boolean | null,
   track: null as Track | null,
   quizStep: 0,
@@ -64,6 +75,9 @@ export const useBeBodywiseStore = create<BeBodywiseState>()(
     (set, get) => ({
       ...INITIAL_BW_STATE,
 
+      setGender: (gender) => set({ gender }),
+      setAge: (age) => set({ age, isAdult: age >= 18 }),
+      setName: (name) => set({ name: name.trim() }),
       setAdult: (isAdult) => set({ isAdult }),
 
       startTrack: (track) =>
