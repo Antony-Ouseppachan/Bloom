@@ -1,15 +1,16 @@
 import { lazy, Suspense } from 'react';
 import { createHashRouter, Navigate } from 'react-router-dom';
+import { BrandLoaderGate } from '@/features/loaders/BrandLoaderGate';
 import { AppLayout } from './Layout';
 
-const HomePage = lazy(() =>
-  import('@/features/home/HomePage').then((m) => ({ default: m.HomePage }))
-);
-const BrandsHubPage = lazy(() =>
-  import('@/features/brands/BrandsPage').then((m) => ({ default: m.BrandsHubPage }))
+const CubeHomePage = lazy(() =>
+  import('@/features/cube/CubeHomePage').then((m) => ({ default: m.CubeHomePage }))
 );
 const BrandDetailPage = lazy(() =>
   import('@/features/brands/BrandsPage').then((m) => ({ default: m.BrandDetailPage }))
+);
+const HowItWorksPage = lazy(() =>
+  import('@/features/brands/HowItWorksPage').then((m) => ({ default: m.HowItWorksPage }))
 );
 const QuizPage = lazy(() =>
   import('@/features/quiz/QuizPage').then((m) => ({ default: m.QuizPage }))
@@ -26,20 +27,16 @@ const CheckupPage = lazy(() =>
 const RewardsPage = lazy(() =>
   import('@/features/rewards/RewardsPage').then((m) => ({ default: m.RewardsPage }))
 );
-const BrandSheetPage = lazy(() =>
-  import('@/features/brand/BrandSheetPage').then((m) => ({ default: m.BrandSheetPage }))
-);
 const CartPage = lazy(() =>
   import('@/features/cart/CartPage').then((m) => ({ default: m.CartPage }))
+);
+const BrandSheetPage = lazy(() =>
+  import('@/features/brand/BrandSheetPage').then((m) => ({ default: m.BrandSheetPage }))
 );
 
 function PageLoader({ children }: { children: React.ReactNode }) {
   return (
-    <Suspense
-      fallback={
-        <div className="py-12 text-center text-[var(--ink-muted)] font-semibold">Loading…</div>
-      }
-    >
+    <Suspense fallback={<div className="min-h-screen bg-[#0f2a1b]" aria-busy="true" />}>
       {children}
     </Suspense>
   );
@@ -48,30 +45,23 @@ function PageLoader({ children }: { children: React.ReactNode }) {
 export const router = createHashRouter([
   {
     path: '/',
+    element: (
+      <PageLoader>
+        <CubeHomePage />
+      </PageLoader>
+    )
+  },
+  {
+    path: '/',
     element: <AppLayout />,
     children: [
-      { index: true, element: <Navigate to="/home" replace /> },
-      {
-        path: 'home',
-        element: (
-          <PageLoader>
-            <HomePage />
-          </PageLoader>
-        )
-      },
-      {
-        path: 'brands',
-        element: (
-          <PageLoader>
-            <BrandsHubPage />
-          </PageLoader>
-        )
-      },
       {
         path: 'man-matters',
         element: (
           <PageLoader>
-            <BrandDetailPage brandId="man-matters" />
+            <BrandLoaderGate loaderId="man-matters">
+              <BrandDetailPage brandId="man-matters" />
+            </BrandLoaderGate>
           </PageLoader>
         )
       },
@@ -79,7 +69,9 @@ export const router = createHashRouter([
         path: 'be-bodywise',
         element: (
           <PageLoader>
-            <BrandDetailPage brandId="be-bodywise" />
+            <BrandLoaderGate loaderId="be-bodywise">
+              <BrandDetailPage brandId="be-bodywise" />
+            </BrandLoaderGate>
           </PageLoader>
         )
       },
@@ -87,7 +79,9 @@ export const router = createHashRouter([
         path: 'little-joys',
         element: (
           <PageLoader>
-            <BrandDetailPage brandId="little-joys" />
+            <BrandLoaderGate loaderId="little-joys">
+              <BrandDetailPage brandId="little-joys" />
+            </BrandLoaderGate>
           </PageLoader>
         )
       },
@@ -95,7 +89,29 @@ export const router = createHashRouter([
         path: 'root-labs',
         element: (
           <PageLoader>
-            <BrandDetailPage brandId="root-labs" />
+            <BrandLoaderGate loaderId="root-labs">
+              <BrandDetailPage brandId="root-labs" />
+            </BrandLoaderGate>
+          </PageLoader>
+        )
+      },
+      {
+        path: 'bloom',
+        element: (
+          <PageLoader>
+            <BrandLoaderGate loaderId="bloom">
+              <JourneyPage />
+            </BrandLoaderGate>
+          </PageLoader>
+        )
+      },
+      {
+        path: 'how',
+        element: (
+          <PageLoader>
+            <BrandLoaderGate loaderId="how">
+              <HowItWorksPage />
+            </BrandLoaderGate>
           </PageLoader>
         )
       },
@@ -155,7 +171,7 @@ export const router = createHashRouter([
           </PageLoader>
         )
       },
-      { path: '*', element: <Navigate to="/home" replace /> }
+      { path: '*', element: <Navigate to="/" replace /> }
     ]
   }
 ]);
