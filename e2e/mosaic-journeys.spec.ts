@@ -83,14 +83,12 @@ test.describe('Bloom Cube Home & Per-Brand Journeys E2E', () => {
     await page.getByRole('button', { name: /Done today/i }).click();
     await expect(page.getByRole('button', { name: /Logged for today/i })).toBeDisabled();
 
-    // Return to Cube via header Switch menu
+    // Open 3D Cube overlay via header Switch button
     await page.getByRole('button', { name: /Switch brand/i }).click();
-    await page.getByRole('menuitem', { name: /3D Cube home/i }).click();
-    await expect(page.getByRole('heading', { level: 1 })).toContainText(
-      'Pick a goal. Show up. See the change.'
-    );
-    // Allow staged header/tagline/footer generation (530ms) to settle before axe check
-    await page.waitForTimeout(700);
+    const switchDialog = page.getByRole('dialog', { name: /Switch brand/i });
+    await expect(switchDialog.getByRole('application')).toBeVisible();
+    await switchDialog.getByRole('button', { name: 'Close brand switcher', exact: true }).click();
+    await expect(switchDialog).toHaveCount(0);
 
     expect(externalRequests).toEqual([]);
   });

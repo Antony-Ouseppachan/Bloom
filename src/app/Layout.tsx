@@ -1,28 +1,29 @@
-import { useEffect, useRef, useState } from 'react';
+import { lazy, Suspense, useEffect, useState } from 'react';
 import { NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom';
-import { ArrowLeftRight, ChevronDown, Moon, Sun } from 'lucide-react';
+import { ArrowLeftRight, Moon, Sun, X } from 'lucide-react';
 import { BRAND } from '@/brand/constants';
 import { Logo } from '@/brand/Logo';
+import type { CubeFace, CubeFaceId } from '@/data/cube';
 import { computeStreak } from '@/domain/streak/streakEngine';
-import { useBeBodywiseStore } from '@/store/useBeBodywiseStore';
 import { useActiveJourney, useJourneyStore } from '@/store/useJourneyStore';
 import { Chip } from '@/ui/Chip';
 import { Toast } from '@/ui/Toast';
 
+const BloomCube = lazy(() =>
+  import('@/features/cube/BloomCube').then((m) => ({ default: m.BloomCube }))
+);
+
 const BRAND_ROUTES_KEY = 'bloom-brand-routes-v1';
 
-interface SwitchBrand {
-  id: 'be-bodywise' | 'man-matters' | 'little-joys' | 'root-labs';
+const SWITCH_BRANDS: {
+  id: Extract<CubeFaceId, 'be-bodywise' | 'man-matters' | 'little-joys' | 'root-labs'>;
   name: string;
   basePath: string;
-  dot: string;
-}
-
-const SWITCH_BRANDS: SwitchBrand[] = [
-  { id: 'be-bodywise', name: 'Be Bodywise', basePath: '/be-bodywise', dot: '#2f855a' },
-  { id: 'man-matters', name: 'Man Matters', basePath: '/man-matters', dot: '#215794' },
-  { id: 'little-joys', name: 'Little Joys', basePath: '/little-joys', dot: '#e07a5f' },
-  { id: 'root-labs', name: 'Root Labs', basePath: '/root-labs', dot: '#6b4c9a' }
+}[] = [
+  { id: 'be-bodywise', name: 'Be Bodywise', basePath: '/be-bodywise' },
+  { id: 'man-matters', name: 'Man Matters', basePath: '/man-matters' },
+  { id: 'little-joys', name: 'Little Joys', basePath: '/little-joys' },
+  { id: 'root-labs', name: 'Root Labs', basePath: '/root-labs' }
 ];
 
 function readSavedBrandRoutes(): Record<string, string> {
@@ -50,16 +51,12 @@ export function AppLayout() {
   const exitSampleJourney = useJourneyStore((s) => s.exitSampleJourney);
   const showToast = useJourneyStore((s) => s.showToast);
   const isSample = useJourneyStore((s) => Boolean(s.sampleData));
-  const bwHasProgress = useBeBodywiseStore((s) =>
-    Boolean(s.profile || s.gender || Object.keys(s.quizAnswers).length > 0)
-  );
   const active = useActiveJourney();
   const stats = computeStreak(active.profile?.startDate, active.log);
 
   const { pathname } = useLocation();
   const navigate = useNavigate();
-  const [menuOpen, setMenuOpen] = useState(false);
-  const menuRef = useRef<HTMLDivElement | null>(null);
+  const [cubeOverlayOpen, setCubeOverlayOpen] = useState(false);
 
   const currentBrand = SWITCH_BRANDS.find((b) => pathname.startsWith(b.basePath)) ?? null;
 
@@ -74,35 +71,23 @@ export function AppLayout() {
   }, [currentBrand, pathname]);
 
   useEffect(() => {
-    if (!menuOpen) return;
-    const onPointerDown = (e: PointerEvent) => {
-      if (menuRef.current && !menuRef.current.contains(e.target as Node)) {
-        setMenuOpen(false);
-      }
-    };
+    if (!cubeOverlayOpen) return;
     const onKeyDown = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') setMenuOpen(false);
+      if (e.key === 'Escape') setCubeOverlayOpen(false);
     };
-    window.addEventListener('pointerdown', onPointerDown);
     window.addEventListener('keydown', onKeyDown);
-    return () => {
-      window.removeEventListener('pointerdown', onPointerDown);
-      window.removeEventListener('keydown', onKeyDown);
-    };
-  }, [menuOpen]);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [cubeOverlayOpen]);
 
-  const handleSwitchTo = (targetPath: string, brandId?: SwitchBrand['id']) => {
-    if (currentBrand && currentBrand.id !== brandId) {
+  const handleSelectCubeFace = (face: CubeFace) => {
+    if (currentBrand && currentBrand.id !== face.id) {
       saveBrandRoute(currentBrand.id, pathname);
       showToast(`${currentBrand.name} progress saved locally`);
     }
-    setMenuOpen(false);
-    if (brandId) {
-      const saved = readSavedBrandRoutes();
-      navigate(saved[brandId] || targetPath);
-      return;
-    }
-    navigate(targetPath);
+    setCubeOverlayOpen(false);
+    const saved = readSavedBrandRoutes();
+    const target = saved[face.id] || face.route;
+    navigate(target);
   };
 
   return (
@@ -118,71 +103,15 @@ export function AppLayout() {
       <header className="sticky top-3 z-40 w-full max-w-[1060px] mx-auto px-4 no-print">
         <div className="glass-nav border-[1.5px] border-[var(--border)] rounded-full px-3 py-1.5 shadow-[var(--shadow-card)] flex items-center justify-between gap-3">
           <div className="flex items-center gap-2.5">
-            <div className="relative" ref={menuRef}>
-              <button
-                type="button"
-                aria-label="Switch brand"
-                aria-expanded={menuOpen}
-                aria-haspopup="menu"
-                onClick={() => setMenuOpen((o) => !o)}
-                className="inline-flex items-center gap-1.5 min-h-[40px] px-3.5 rounded-full bg-[var(--card-muted)] border border-[var(--border)] text-[var(--ink)] font-bold text-xs hover:border-[var(--green)] transition-colors cursor-pointer"
-              >
-                <ArrowLeftRight className="w-3.5 h-3.5" aria-hidden="true" />
-                <span>{currentBrand ? currentBrand.name : 'Switch'}</span>
-                <ChevronDown className="w-3.5 h-3.5 opacity-70" aria-hidden="true" />
-              </button>
-
-              {menuOpen && (
-                <div
-                  role="menu"
-                  aria-label="Brands"
-                  className="absolute left-0 mt-2 w-56 rounded-[20px] border-[1.5px] border-[var(--border)] bg-[var(--card)] shadow-[var(--shadow-lifted)] p-1.5 z-50"
-                >
-                  {SWITCH_BRANDS.map((brand) => {
-                    const isCurrent = currentBrand?.id === brand.id;
-                    const hasSaved =
-                      (brand.id === 'be-bodywise' && bwHasProgress) ||
-                      (brand.id === 'man-matters' && Boolean(active.profile));
-                    return (
-                      <button
-                        key={brand.id}
-                        type="button"
-                        role="menuitem"
-                        onClick={() => handleSwitchTo(brand.basePath, brand.id)}
-                        className={`w-full text-left px-3 py-2.5 rounded-[14px] text-xs font-bold flex items-center justify-between gap-2 transition-colors cursor-pointer ${
-                          isCurrent
-                            ? 'bg-[var(--green-soft)] text-[var(--green-btn)] dark:text-[var(--green-light)]'
-                            : 'text-[var(--ink)] hover:bg-[var(--card-muted)]'
-                        }`}
-                      >
-                        <span className="flex items-center gap-2">
-                          <span
-                            className="w-2.5 h-2.5 rounded-full shrink-0"
-                            style={{ backgroundColor: brand.dot }}
-                            aria-hidden="true"
-                          />
-                          {brand.name}
-                        </span>
-                        {hasSaved && (
-                          <span className="text-[10px] font-semibold text-[var(--ink-muted)]">
-                            Saved
-                          </span>
-                        )}
-                      </button>
-                    );
-                  })}
-                  <div className="my-1 border-t border-[var(--border)]" />
-                  <button
-                    type="button"
-                    role="menuitem"
-                    onClick={() => handleSwitchTo('/')}
-                    className="w-full text-left px-3 py-2 rounded-[14px] text-xs font-semibold text-[var(--ink-muted)] hover:text-[var(--ink)] hover:bg-[var(--card-muted)] transition-colors cursor-pointer"
-                  >
-                    3D Cube home
-                  </button>
-                </div>
-              )}
-            </div>
+            <button
+              type="button"
+              aria-label="Switch brand"
+              onClick={() => setCubeOverlayOpen(true)}
+              className="inline-flex items-center gap-1.5 min-h-[40px] px-3.5 rounded-full bg-[var(--card-muted)] border border-[var(--border)] text-[var(--ink)] font-bold text-xs hover:border-[var(--green)] transition-colors cursor-pointer"
+            >
+              <ArrowLeftRight className="w-3.5 h-3.5" aria-hidden="true" />
+              <span>Switch</span>
+            </button>
 
             <Logo variant="horizontal" size="sm" />
           </div>
@@ -236,6 +165,48 @@ export function AppLayout() {
       >
         <Outlet />
       </main>
+
+      {cubeOverlayOpen && (
+        <div
+          role="dialog"
+          aria-modal="true"
+          aria-label="Switch brand"
+          className="fixed inset-0 z-50 bg-black/60 backdrop-blur-md flex flex-col items-center justify-center p-4 no-print"
+        >
+          <button
+            type="button"
+            aria-label="Close brand switcher backdrop"
+            tabIndex={-1}
+            onClick={() => setCubeOverlayOpen(false)}
+            className="absolute inset-0 w-full h-full cursor-default"
+          />
+          <button
+            type="button"
+            aria-label="Close brand switcher"
+            onClick={() => setCubeOverlayOpen(false)}
+            className="absolute top-5 right-5 z-10 w-11 h-11 rounded-full bg-white/15 border border-white/25 text-white flex items-center justify-center hover:bg-white/25 transition-colors cursor-pointer"
+          >
+            <X className="w-5 h-5" aria-hidden="true" />
+          </button>
+
+          <div className="relative z-10 flex flex-col items-center">
+            <Suspense
+              fallback={<div className="text-sm font-semibold text-white/80">Loading 3D cube…</div>}
+            >
+              <BloomCube
+                initialFace={currentBrand?.id ?? 'man-matters'}
+                divingFace={null}
+                assembling={false}
+                onSelectFace={handleSelectCubeFace}
+              />
+            </Suspense>
+
+            <p className="mt-4 text-xs font-semibold text-white/75">
+              Drag to rotate · Tap a face to switch (current progress is saved locally)
+            </p>
+          </div>
+        </div>
+      )}
 
       <Toast />
     </div>
