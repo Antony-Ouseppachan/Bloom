@@ -1,4 +1,4 @@
-# Architecture — Mosaic Journeys
+# Architecture — Bloom
 
 ## Layered Architecture
 
@@ -20,6 +20,6 @@ flowchart TD
 
 ## Storage Model
 
-- **`localStorage` (`mosaic-journeys-store`):** Persists `profile`, `plan`, `log`, `seeds`, `checkups` (metadata + `photoKey` references), `cart`, and `theme` with versioned migration (`STORE_VERSION = 2`).
+- **`localStorage` (`bloom-v1`):** Persists `profile`, `plan`, `log`, `seeds` (mapped to **Petals** in UI), `checkups` (metadata + `photoKey` references), `cart`, and `theme` with versioned migration (`STORE_VERSION = 3`, automatically migrating legacy `mosaic-journeys-store`).
 - **`IndexedDB` (`mosaic_journeys_photos_v1`):** Stores `{ key, blob, month }` for on-device downscaled JPEG check-up photos. Photos never leave the browser.
 - **In-memory Sample Mode:** `loadSampleJourney()` populates `sampleData` in memory without touching `localStorage` or user photos.

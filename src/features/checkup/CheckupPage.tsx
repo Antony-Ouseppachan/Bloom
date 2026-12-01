@@ -323,7 +323,12 @@ export function CheckupPage() {
                     min={0}
                     max={100}
                     value={sliderPos}
-                    onChange={(e) => setSliderPos(Number(e.target.value))}
+                    onChange={(e) => {
+                      const raw = Number(e.target.value);
+                      const snapped =
+                        Math.abs(raw - 50) <= 4 ? 50 : raw <= 4 ? 0 : raw >= 96 ? 100 : raw;
+                      setSliderPos(snapped);
+                    }}
                     aria-label="Before and after comparison slider"
                     className="w-full min-h-[44px]"
                   />

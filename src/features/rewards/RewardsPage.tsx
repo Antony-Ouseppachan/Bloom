@@ -1,3 +1,4 @@
+import { motion } from 'motion/react';
 import { BRAND } from '@/brand/constants';
 import { REWARDS_CATALOG } from '@/data';
 import { useActiveJourney, useJourneyStore } from '@/store/useJourneyStore';
@@ -42,9 +43,15 @@ export function RewardsPage() {
               </div>
 
               {redeemed ? (
-                <Notice tone="sky">
-                  <strong>Single-use demo code:</strong> <code>{redeemed.code}</code>
-                </Notice>
+                <motion.div
+                  initial={{ scaleY: 0.75, opacity: 0 }}
+                  animate={{ scaleY: 1, opacity: 1 }}
+                  transition={{ duration: 0.25 }}
+                >
+                  <Notice tone="sky" className="border-dashed">
+                    <strong>Single-use demo ticket:</strong> <code>{redeemed.code}</code>
+                  </Notice>
+                </motion.div>
               ) : (
                 <Button
                   type="button"

@@ -1,8 +1,8 @@
-# Mosaic Journeys
+# Bloom
 
-> **Pick a goal. Get a plan. Stay consistent. See the change.**
+> **Pick a goal. Show up. See the change.**
 
-A concept built for a fellowship application to **Mosaic Wellness** (_Man Matters, Be Bodywise, Little Joys, Root Labs_). Sample protocols, not medical advice; no backend by design.
+A concept built for **Mosaic Wellness** (_Man Matters, Be Bodywise, Little Joys, Root Labs_). Sample protocols, not medical advice; no backend by design.
 
 ## The Problem
 
@@ -10,11 +10,11 @@ Wellness customers buy products, but they often can’t tell whether they’re w
 
 ## The Solution
 
-**Mosaic Journeys** shifts the experience from a product shelf to a guided 90-day journey:
+**Bloom** shifts the experience from a product shelf to a guided 90-day journey:
 
 1. **Goal-first intake & explainable plan:** Deterministic, rule-based recommendations with per-item reasons, schedules, safety gates (_“Talk to a doctor first”_), and a 3-month expectation.
-2. **Kind daily streak garden:** One-tap _“Done today”_ check-in, 1 free rest day per week, and a plant that pauses on missed days rather than resetting.
-3. **Consistency rewards:** Seeds earned for showing up (never for buying more) and redeemed for capped, single-use demo codes.
+2. **Kind daily bloom:** One-tap _“Done today”_ check-in, 1 free rest day per week, and a bloom that rests on missed days rather than resetting.
+3. **Consistency rewards:** Petals earned for showing up (never for buying more) and redeemed for capped, single-use demo tickets.
 4. **Private on-device check-up:** Monthly photo comparison slider (downscaled on-device via Canvas and stored only in IndexedDB) or a parent check-in for _Little Joys_—paired with an honest progress verdict.
 
 ## Tech Stack
