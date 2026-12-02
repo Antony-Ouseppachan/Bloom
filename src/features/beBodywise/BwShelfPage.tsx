@@ -1,9 +1,8 @@
-import { useState, type FormEvent } from 'react';
 import { BW_CATALOG } from '@/data/beBodywise';
 import { resolveProductMedia } from '@/data/productMedia';
-import type { BwProduct } from '@/data/beBodywise/schemas';
+import { PhysicalProductAdder } from '@/features/brandJourney/PhysicalProductAdder';
 import { useBeBodywiseStore } from '@/store/useBeBodywiseStore';
-import { Button, Card, Chip, Notice, ProductThumb } from '@/ui';
+import { Card, Chip, Notice, ProductThumb } from '@/ui';
 
 export function BwShelfPage() {
   const track = useBeBodywiseStore((s) => s.track) ?? 'skin';
@@ -12,18 +11,8 @@ export function BwShelfPage() {
   const addCustomShelfItem = useBeBodywiseStore((s) => s.addCustomShelfItem);
   const removeShelfItem = useBeBodywiseStore((s) => s.removeShelfItem);
 
-  const [customName, setCustomName] = useState('');
-  const [customStep, setCustomStep] = useState<BwProduct['step']>('cleanse');
-
   const trackProducts = BW_CATALOG.filter((p) => p.track === track);
-  const ownedIds = new Set(shelf.map((s) => s.catalogId).filter(Boolean));
-
-  const handleAddCustom = (e: FormEvent) => {
-    e.preventDefault();
-    if (!customName.trim()) return;
-    addCustomShelfItem(customName, customStep);
-    setCustomName('');
-  };
+  const ownedIds = new Set(shelf.map((s) => s.catalogId).filter((id): id is string => Boolean(id)));
 
   return (
     <div className="space-y-4">
@@ -66,53 +55,47 @@ export function BwShelfPage() {
       </div>
 
       <Card className="space-y-3">
-        <h2 className="text-lg font-extrabold m-0">Add another offline product you own</h2>
-        <form onSubmit={handleAddCustom} className="flex flex-wrap gap-2.5 items-end">
-          <label className="flex-1 min-w-[180px] flex flex-col gap-1">
-            <span className="text-xs font-bold">Product name</span>
-            <input
-              type="text"
-              value={customName}
-              onChange={(e) => setCustomName(e.target.value)}
-              placeholder="e.g. My gentle face wash"
-              className="min-h-[44px] px-3 py-2 rounded-[12px] border border-[var(--border)] bg-[var(--card)]"
-            />
-          </label>
-          <label className="flex flex-col gap-1">
-            <span className="text-xs font-bold">Routine step</span>
-            <select
-              value={customStep}
-              onChange={(e) => setCustomStep(e.target.value as BwProduct['step'])}
-              className="min-h-[44px] px-3 py-2 rounded-[12px] border border-[var(--border)] bg-[var(--card)]"
-            >
-              <option value="cleanse">Cleanse</option>
-              <option value="treat">Treat</option>
-              <option value="nourish">Nourish / Moisturise</option>
-              <option value="protect">Protect / SPF</option>
-            </select>
-          </label>
-          <Button type="submit">Add to shelf</Button>
-        </form>
+        <PhysicalProductAdder
+          brandName="Be Bodywise"
+          serialPrefix="BW"
+          catalog={BW_CATALOG}
+          ownedCatalogIds={ownedIds}
+          onAddCatalogProduct={(productId) => {
+            const product = BW_CATALOG.find((p) => p.id === productId);
+            if (product && !ownedIds.has(product.id)) {
+              toggleCatalogOnShelf(product);
+            }
+          }}
+          onAddUnmatchedBarcode={(label, step) => addCustomShelfItem(label, step)}
+        />
 
         {shelf.length > 0 ? (
           <div className="space-y-2 pt-2">
-            {shelf.map((item) => (
-              <div
-                key={item.id}
-                className="flex items-center justify-between gap-2 px-3 py-2 rounded-[12px] bg-[var(--card-muted)] text-sm"
-              >
-                <span>
-                  <strong>{item.name}</strong> ({item.step})
-                </span>
-                <button
-                  type="button"
-                  onClick={() => removeShelfItem(item.id)}
-                  className="text-xs font-bold underline cursor-pointer"
+            {shelf.map((item) => {
+              const media = item.catalogId
+                ? resolveProductMedia(item.catalogId, item.name)
+                : { name: item.name, imageUrl: undefined };
+              return (
+                <div
+                  key={item.id}
+                  className="flex items-center justify-between gap-2 px-3 py-2 rounded-[12px] bg-[var(--card-muted)] text-sm"
                 >
-                  Remove
-                </button>
-              </div>
-            ))}
+                  <div className="flex items-center gap-2.5 min-w-0">
+                    <ProductThumb name={media.name} imageUrl={media.imageUrl} size="xs" />
+                    <span className="truncate">
+                      <strong>{media.name}</strong> ({item.step})
+                    </span>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => removeShelfItem(item.id)}
+                    className="text-xs font-bold underline cursor-pointer shrink-0"
+                  >
+                    Remove
+                  </button>
+                </div>
+              );
+            })}
           </div>
         ) : (
           <Notice>No items on your shelf yet.</Notice>

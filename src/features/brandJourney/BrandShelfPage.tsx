@@ -1,11 +1,7 @@
-import { useState, type FormEvent } from 'react';
 import { useNavigate } from 'react-router-dom';
-import {
-  BRAND_JOURNEY_CONFIGS,
-  type BrandProduct,
-  type JourneyBrandId
-} from '@/data/brands/brandConfigs';
+import { BRAND_JOURNEY_CONFIGS, type JourneyBrandId } from '@/data/brands/brandConfigs';
 import { resolveProductMedia } from '@/data/productMedia';
+import { PhysicalProductAdder } from '@/features/brandJourney/PhysicalProductAdder';
 import { useBrandStore } from '@/store/useBrandStore';
 import { Button, Card, Chip, ProductThumb } from '@/ui';
 
@@ -17,18 +13,11 @@ export function BrandShelfPage({ brandId }: { brandId: JourneyBrandId }) {
   const addCustomShelfItem = useBrandStore((s) => s.addCustomShelfItem);
   const removeShelfItem = useBrandStore((s) => s.removeShelfItem);
 
-  const [customName, setCustomName] = useState('');
-  const [customStep, setCustomStep] = useState<BrandProduct['step']>('cleanse');
-
   const track = slice.profile?.track ?? slice.track ?? cfg.tracks[0].id;
   const trackCatalog = cfg.catalog.filter((p) => p.track === track);
-
-  const handleAddCustom = (e: FormEvent) => {
-    e.preventDefault();
-    if (!customName.trim()) return;
-    addCustomShelfItem(brandId, customName, customStep);
-    setCustomName('');
-  };
+  const ownedIds = new Set(
+    slice.shelf.map((i) => i.catalogId).filter((id): id is string => Boolean(id))
+  );
 
   return (
     <div className="space-y-4 max-w-[780px] mx-auto">
@@ -41,7 +30,7 @@ export function BrandShelfPage({ brandId }: { brandId: JourneyBrandId }) {
 
         <div className="grid gap-3 sm:grid-cols-2 pt-2">
           {trackCatalog.map((product) => {
-            const onShelf = slice.shelf.some((i) => i.catalogId === product.id);
+            const onShelf = ownedIds.has(product.id);
             const media = resolveProductMedia(product.id, product.name, product.imageUrl);
             return (
               <button
@@ -71,63 +60,54 @@ export function BrandShelfPage({ brandId }: { brandId: JourneyBrandId }) {
       </Card>
 
       <Card className="space-y-3">
-        <h2 className="text-lg font-extrabold m-0">Add another product you own</h2>
-        <form onSubmit={handleAddCustom} className="flex flex-wrap gap-2.5 items-end">
-          <label className="flex-1 min-w-[200px] flex flex-col gap-1 text-xs font-bold">
-            <span>Product name</span>
-            <input
-              type="text"
-              value={customName}
-              onChange={(e) => setCustomName(e.target.value)}
-              placeholder="e.g. Existing daily cleanser"
-              className="min-h-[44px] px-3 py-2 rounded-[12px] border border-[var(--border)] bg-[var(--card)] text-sm"
-            />
-          </label>
-          <label className="flex flex-col gap-1 text-xs font-bold">
-            <span>Step</span>
-            <select
-              value={customStep}
-              onChange={(e) => setCustomStep(e.target.value as BrandProduct['step'])}
-              className="min-h-[44px] px-3 py-2 rounded-[12px] border border-[var(--border)] bg-[var(--card)] text-sm"
-            >
-              <option value="cleanse">Cleanse</option>
-              <option value="treat">Treat</option>
-              <option value="protect">Protect</option>
-              <option value="nourish">Nourish</option>
-            </select>
-          </label>
-          <Button type="submit">Add to shelf</Button>
-        </form>
+        <PhysicalProductAdder
+          brandName={cfg.name}
+          serialPrefix={cfg.serialPrefix}
+          catalog={cfg.catalog}
+          ownedCatalogIds={ownedIds}
+          onAddCatalogProduct={(productId) => {
+            const product = cfg.catalog.find((p) => p.id === productId);
+            if (product && !ownedIds.has(product.id)) {
+              toggleCatalogOnShelf(brandId, product);
+            }
+          }}
+          onAddUnmatchedBarcode={(label, step) => addCustomShelfItem(brandId, label, step)}
+        />
 
         {slice.shelf.length > 0 && (
           <div className="space-y-2 pt-2">
-            {slice.shelf.map((item) => (
-              <div
-                key={item.id}
-                className="flex items-center justify-between gap-2 px-3 py-2 rounded-[12px] bg-[var(--card-muted)] border border-[var(--border)] text-sm"
-              >
-                <span>
-                  <strong>{item.name}</strong> ({item.step})
-                </span>
-                <button
-                  type="button"
-                  onClick={() => removeShelfItem(brandId, item.id)}
-                  className="text-xs font-bold text-[#c92a2a] cursor-pointer min-h-[36px] px-2"
+            {slice.shelf.map((item) => {
+              const media = item.catalogId
+                ? resolveProductMedia(item.catalogId, item.name)
+                : { name: item.name, imageUrl: undefined };
+              return (
+                <div
+                  key={item.id}
+                  className="flex items-center justify-between gap-2 px-3 py-2 rounded-[12px] bg-[var(--card-muted)] border border-[var(--border)] text-sm"
                 >
-                  Remove
-                </button>
-              </div>
-            ))}
+                  <div className="flex items-center gap-2.5 min-w-0">
+                    <ProductThumb name={media.name} imageUrl={media.imageUrl} size="xs" />
+                    <span className="truncate">
+                      <strong>{media.name}</strong> ({item.step})
+                    </span>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => removeShelfItem(brandId, item.id)}
+                    className="text-xs font-bold text-[#c92a2a] cursor-pointer min-h-[36px] px-2 shrink-0"
+                  >
+                    Remove
+                  </button>
+                </div>
+              );
+            })}
           </div>
         )}
       </Card>
 
-      <div className="flex flex-wrap gap-3">
+      <div className="flex justify-end">
         <Button type="button" onClick={() => navigate(`${cfg.basePath}/plan`)}>
-          Back to updated plan
-        </Button>
-        <Button type="button" variant="secondary" onClick={() => navigate(`${cfg.basePath}/today`)}>
-          Go to Today’s routine
+          View updated plan
         </Button>
       </div>
     </div>
