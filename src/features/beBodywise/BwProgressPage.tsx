@@ -508,13 +508,6 @@ export function BwProgressPage() {
                       </Button>
                       <Button
                         type="button"
-                        variant="secondary"
-                        onClick={() => void handleSave('unverified')}
-                      >
-                        Save as unverified, won’t count toward my progress
-                      </Button>
-                      <Button
-                        type="button"
                         onClick={() => {
                           clearPending();
                           setUpdatingProfile(true);
