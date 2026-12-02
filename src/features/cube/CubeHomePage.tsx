@@ -1,10 +1,9 @@
 import { useCallback, useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { motion, useReducedMotion } from 'motion/react';
-import { Flame, ShoppingBag } from 'lucide-react';
+import { ShoppingBag } from 'lucide-react';
 import { BRAND } from '@/brand/constants';
-import { getCubeFace, type CubeFace } from '@/data/cube';
-import { computeStreak } from '@/domain/streak/streakEngine';
+import type { CubeFace } from '@/data/cube';
 import { PetalsStoreModal } from '@/features/rewards/PetalsStoreModal';
 import { useBeBodywiseStore } from '@/store/useBeBodywiseStore';
 import { useBrandStore } from '@/store/useBrandStore';
@@ -20,31 +19,11 @@ export function CubeHomePage() {
   const bwSlice = useBeBodywiseStore((s) => s);
   const brandSlices = useBrandStore((s) => s.brands);
 
-  const brandStreaks = [
-    ...(bwSlice.profile
-      ? [
-          {
-            id: 'be-bodywise' as const,
-            name: 'Be Bodywise',
-            streak: computeStreak(bwSlice.startDate, bwSlice.log).streak
-          }
-        ]
-      : []),
-    ...(['man-matters', 'little-joys', 'root-labs'] as const).flatMap((id) => {
-      const slice = brandSlices[id];
-      if (!slice?.profile) return [];
-      const face = getCubeFace(id);
-      return [
-        {
-          id,
-          name: face.name,
-          streak: computeStreak(slice.startDate, slice.log).streak
-        }
-      ];
-    })
-  ];
-
-  const hasAnyBrandProfile = brandStreaks.length > 0;
+  const hasAnyBrandProfile =
+    Boolean(bwSlice.profile) ||
+    (['man-matters', 'little-joys', 'root-labs'] as const).some((id) =>
+      Boolean(brandSlices[id]?.profile)
+    );
   const hasActiveJourney = Boolean(activeJourney.profile) || hasAnyBrandProfile;
 
   const introSeen = useCubeUIStore((s) => s.introSeen);
@@ -170,25 +149,9 @@ export function CubeHomePage() {
           {BRAND.wordmark}
         </span>
         <div className="flex flex-wrap items-center justify-end gap-2">
-          {brandStreaks.length > 0 ? (
-            brandStreaks.map((b) => (
-              <button
-                key={b.id}
-                type="button"
-                onClick={() => handleSelectFace(getCubeFace(b.id))}
-                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-[#1b4a2f]/80 border border-[#6fd69b]/40 text-xs font-bold text-[#eef6f0] hover:border-[#6fd69b] transition-colors cursor-pointer"
-              >
-                <Flame className="w-3.5 h-3.5 text-[#ffd43b]" aria-hidden="true" />
-                <span>
-                  {b.name} · {b.streak}d streak
-                </span>
-              </button>
-            ))
-          ) : (
-            <span className="text-xs text-[#b0c4b6] font-semibold">
-              {hasActiveJourney ? 'Welcome back' : 'Spin to explore'}
-            </span>
-          )}
+          <span className="text-xs text-[#b0c4b6] font-semibold">
+            {hasActiveJourney ? 'Welcome back' : 'Spin to explore'}
+          </span>
           <button
             type="button"
             onClick={() => setStoreOpen(true)}
