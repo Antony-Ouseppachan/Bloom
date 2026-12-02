@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState, type ChangeEvent, type FormEvent } from 'react';
 import { Headset, ImagePlus, Loader2, Send, Sparkles, X } from 'lucide-react';
+import { SpecialistEmblem } from '@/features/brandJourney/SpecialistEmblem';
 import { useBeBodywiseStore } from '@/store/useBeBodywiseStore';
 
 interface ChatMessage {
@@ -193,37 +194,24 @@ export function SpecialistLiveChat() {
           type="button"
           onClick={() => setOpen(true)}
           aria-label="Live chat with specialist"
-          className="fixed bottom-20 right-4 sm:bottom-6 sm:right-6 z-40 group inline-flex items-center gap-2.5 h-13 pl-2 pr-4 rounded-full bg-[var(--green-btn)] hover:bg-[var(--green-btn-hover)] text-white shadow-[var(--shadow-lifted)] ring-1 ring-white/20 hover:-translate-y-0.5 transition-all cursor-pointer"
+          className="fixed bottom-20 right-4 sm:bottom-6 sm:right-6 z-40 group inline-flex items-center gap-2.5 h-[52px] pl-2 pr-4 rounded-full bg-gradient-to-br from-[#1b5e3b] via-[var(--green-btn)] to-[#114228] text-white shadow-[0_14px_34px_-6px_rgba(14,68,39,0.55)] ring-1 ring-white/25 hover:-translate-y-0.5 hover:shadow-[0_18px_40px_-6px_rgba(14,68,39,0.68)] transition-all cursor-pointer"
         >
-          <span className="relative w-9 h-9 rounded-full bg-white/18 border border-white/25 flex items-center justify-center shrink-0">
-            <svg
-              width="20"
-              height="20"
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="currentColor"
-              strokeWidth="1.9"
-              strokeLinecap="round"
-              strokeLinejoin="round"
-              aria-hidden="true"
-              className="transition-transform group-hover:scale-105"
-            >
-              <path d="M4 13a8 8 0 0 1 16 0" />
-              <rect x="2.5" y="12" width="3" height="5" rx="1.5" fill="currentColor" fillOpacity="0.25" />
-              <rect x="18.5" y="12" width="3" height="5" rx="1.5" fill="currentColor" fillOpacity="0.25" />
-              <circle cx="12" cy="12" r="4.2" />
-              <path d="M12 19.5c2.8 0 4.5-.8 5.2-2.5" />
-              <path d="M10.2 13.3c.5.6 1.1.9 1.8.9s1.3-.3 1.8-.9" />
-            </svg>
+          <span className="relative w-9 h-9 rounded-full bg-white/15 backdrop-blur-sm border border-white/30 flex items-center justify-center shrink-0">
+            <SpecialistEmblem
+              size={20}
+              className="transition-transform duration-200 group-hover:scale-110"
+            />
             <span
               aria-hidden="true"
-              className="absolute -bottom-0.5 -right-0.5 w-2.5 h-2.5 rounded-full bg-[#69db7c] ring-2 ring-[var(--green-btn)]"
+              className="absolute -bottom-0.5 -right-0.5 w-2.5 h-2.5 rounded-full bg-[#69db7c] ring-2 ring-[#144c2e]"
             />
           </span>
           <span className="flex flex-col items-start text-left">
-            <span className="text-xs font-extrabold leading-tight">Live specialist</span>
+            <span className="text-[12.5px] font-extrabold tracking-[-0.01em] leading-tight">
+              Ask Specialist
+            </span>
             <span className="text-[10px] font-medium text-white/80 leading-tight">
-              Ask about routine
+              Instant AI &amp; routine help
             </span>
           </span>
         </button>
@@ -233,33 +221,36 @@ export function SpecialistLiveChat() {
         <div
           role="dialog"
           aria-label="Live specialist chat"
-          className="fixed bottom-20 right-4 sm:bottom-6 sm:right-6 z-50 w-[calc(100vw-2rem)] max-w-[360px] rounded-[22px] border-[1.5px] border-[var(--border)] bg-[var(--card)] shadow-[var(--shadow-lifted)] overflow-hidden flex flex-col"
+          className="fixed bottom-20 right-4 sm:bottom-6 sm:right-6 z-50 w-[calc(100vw-2rem)] max-w-[380px] rounded-[26px] border border-[var(--border)] bg-[var(--card)] shadow-[0_24px_60px_-12px_rgba(0,0,0,0.38)] overflow-hidden flex flex-col"
         >
-          <div className="px-4 py-3 bg-[var(--green-btn)] text-white flex items-center justify-between gap-2">
+          <div className="px-4 py-3.5 bg-gradient-to-r from-[#164b2f] via-[var(--green-btn)] to-[#1f6b43] text-white flex items-center justify-between gap-2">
             <div className="flex items-center gap-2.5 min-w-0">
-              <span className="w-8 h-8 rounded-full bg-white/15 text-xs font-extrabold flex items-center justify-center shrink-0">
-                BB
+              <span className="relative w-9 h-9 rounded-full bg-white/15 border border-white/25 flex items-center justify-center shrink-0">
+                <SpecialistEmblem size={19} />
+                <span
+                  aria-hidden="true"
+                  className={`absolute -bottom-0.5 -right-0.5 w-2.5 h-2.5 rounded-full ring-2 ring-[#195636] ${
+                    humanStatus === 'connecting' ? 'bg-[#ffd43b] animate-pulse' : 'bg-[#69db7c]'
+                  }`}
+                />
               </span>
               <div className="min-w-0">
-                <p className="m-0 text-xs font-extrabold truncate">Be Bodywise Specialist</p>
-                <p className="m-0 text-[11px] text-white/85 flex items-center gap-1">
-                  <span
-                    className={`w-1.5 h-1.5 rounded-full inline-block ${
-                      humanStatus === 'connecting' ? 'bg-[#ffd43b] animate-pulse' : 'bg-[#69db7c]'
-                    }`}
-                  />
+                <p className="m-0 text-[13px] font-extrabold tracking-[-0.01em] truncate">
+                  Be Bodywise Specialist
+                </p>
+                <p className="m-0 text-[11px] text-white/80 truncate">
                   {humanStatus === 'connecting'
                     ? 'Connecting to representative…'
-                    : 'Online · On-device guidance'}
+                    : 'AI Specialist · Instant care guide'}
                 </p>
               </div>
             </div>
-            <div className="flex items-center gap-1 shrink-0">
+            <div className="flex items-center gap-1.5 shrink-0">
               <button
                 type="button"
                 disabled={humanStatus === 'connecting'}
                 onClick={handleConnectHuman}
-                className="inline-flex items-center gap-1 h-7 px-2.5 rounded-full bg-white/15 hover:bg-white/25 disabled:opacity-50 text-white text-[11px] font-bold transition-colors cursor-pointer"
+                className="inline-flex items-center gap-1 h-7 px-2.5 rounded-full bg-white/14 hover:bg-white/24 border border-white/20 disabled:opacity-50 text-white text-[11px] font-bold transition-colors cursor-pointer"
               >
                 <Headset className="w-3.5 h-3.5" aria-hidden="true" />
                 <span>Human</span>
@@ -268,7 +259,7 @@ export function SpecialistLiveChat() {
                 type="button"
                 aria-label="Close live chat"
                 onClick={() => setOpen(false)}
-                className="w-8 h-8 rounded-full hover:bg-white/15 flex items-center justify-center cursor-pointer"
+                className="w-8 h-8 rounded-full hover:bg-white/15 flex items-center justify-center transition-colors cursor-pointer"
               >
                 <X className="w-4 h-4" aria-hidden="true" />
               </button>
@@ -277,7 +268,7 @@ export function SpecialistLiveChat() {
 
           <div
             ref={listRef}
-            className="p-3.5 space-y-2.5 max-h-[300px] overflow-y-auto bg-[var(--bg)]/40"
+            className="p-4 space-y-3 max-h-[320px] overflow-y-auto bg-[var(--bg)]/55"
           >
             {messages.map((m) => (
               <div
@@ -285,26 +276,26 @@ export function SpecialistLiveChat() {
                 className={`flex flex-col ${m.sender === 'user' ? 'items-end' : 'items-start'}`}
               >
                 <div
-                  className={`max-w-[85%] rounded-[16px] px-3.5 py-2 text-xs leading-relaxed ${
+                  className={`max-w-[85%] rounded-[18px] px-3.5 py-2.5 text-[12.5px] leading-relaxed shadow-xs ${
                     m.sender === 'user'
-                      ? 'bg-[var(--green-btn)] text-white rounded-br-sm'
-                      : 'bg-[var(--card)] border border-[var(--border)] text-[var(--ink)] rounded-bl-sm'
+                      ? 'bg-[var(--green-btn)] text-white rounded-br-[4px]'
+                      : 'bg-[var(--card)] border border-[var(--border)] text-[var(--ink)] rounded-bl-[4px]'
                   }`}
                 >
                   {m.imageUrl && (
                     <img
                       src={m.imageUrl}
                       alt="Uploaded in chat"
-                      className="w-full max-h-[160px] object-cover rounded-[10px] mb-1.5"
+                      className="w-full max-h-[160px] object-cover rounded-[12px] mb-1.5"
                     />
                   )}
                   {m.text}
                 </div>
-                <span className="text-[10px] text-[var(--ink-muted)] mt-0.5 px-1">{m.time}</span>
+                <span className="text-[10px] text-[var(--ink-muted)] mt-1 px-1">{m.time}</span>
               </div>
             ))}
             {typing && (
-              <div className="flex items-center gap-2 px-3 py-2 rounded-[14px] bg-[var(--card)] border border-[var(--border)] w-fit text-xs text-[var(--ink-muted)]">
+              <div className="flex items-center gap-2 px-3.5 py-2 rounded-[16px] bg-[var(--card)] border border-[var(--border)] w-fit text-xs text-[var(--ink-muted)] shadow-xs">
                 {humanStatus === 'connecting' ? (
                   <>
                     <Loader2
@@ -315,7 +306,7 @@ export function SpecialistLiveChat() {
                   </>
                 ) : (
                   <>
-                    <Sparkles className="w-3 h-3 animate-pulse" aria-hidden="true" />
+                    <Sparkles className="w-3.5 h-3.5 text-[var(--green-btn)] animate-pulse" aria-hidden="true" />
                     <span>Specialist is typing…</span>
                   </>
                 )}
@@ -323,7 +314,7 @@ export function SpecialistLiveChat() {
             )}
           </div>
 
-          <div className="px-3 pt-2 pb-1 flex flex-wrap gap-1.5 border-t border-[var(--border)] bg-[var(--card)]">
+          <div className="px-3.5 pt-2.5 pb-1.5 flex flex-wrap gap-1.5 border-t border-[var(--border)] bg-[var(--card)]">
             <button
               type="button"
               disabled={humanStatus === 'connecting'}
@@ -338,7 +329,7 @@ export function SpecialistLiveChat() {
                 key={prompt}
                 type="button"
                 onClick={() => sendMessage(prompt)}
-                className="text-[11px] font-bold px-2.5 py-1 rounded-full border border-[var(--border)] bg-[var(--card-muted)] hover:border-[var(--green-btn)] text-[var(--ink)] transition-colors cursor-pointer"
+                className="text-[11px] font-semibold px-2.5 py-1 rounded-full border border-[var(--border)] bg-[var(--card-muted)]/70 hover:border-[var(--green-btn)] hover:bg-[var(--card-muted)] text-[var(--ink)] transition-colors cursor-pointer"
               >
                 {prompt}
               </button>
@@ -347,37 +338,39 @@ export function SpecialistLiveChat() {
 
           <form
             onSubmit={handleSubmit}
-            className="p-2.5 flex items-center gap-1.5 border-t border-[var(--border)] bg-[var(--card)]"
+            className="p-3 border-t border-[var(--border)] bg-[var(--card)]"
           >
-            <label
-              aria-label="Upload image"
-              className="w-9 h-9 rounded-full border border-[var(--border)] bg-[var(--card-muted)] hover:border-[var(--green-btn)] text-[var(--ink)] flex items-center justify-center shrink-0 cursor-pointer transition-colors"
-            >
-              <ImagePlus className="w-4 h-4" aria-hidden="true" />
+            <div className="flex items-center gap-1.5 p-1 rounded-full border border-[var(--border)] bg-[var(--card-muted)]/80 focus-within:border-[var(--green-btn)] focus-within:ring-2 focus-within:ring-[var(--green-btn)]/15 transition-all">
+              <label
+                aria-label="Upload image"
+                className="w-8 h-8 rounded-full hover:bg-[var(--card)] text-[var(--ink-muted)] hover:text-[var(--ink)] flex items-center justify-center shrink-0 cursor-pointer transition-colors"
+              >
+                <ImagePlus className="w-4 h-4" aria-hidden="true" />
+                <input
+                  type="file"
+                  accept="image/*"
+                  disabled={typing}
+                  onChange={handleImageUpload}
+                  className="sr-only"
+                />
+              </label>
               <input
-                type="file"
-                accept="image/*"
-                disabled={typing}
-                onChange={handleImageUpload}
-                className="sr-only"
+                type="text"
+                value={input}
+                onChange={(e) => setInput(e.target.value)}
+                placeholder="Ask your specialist..."
+                aria-label="Message specialist"
+                className="flex-1 min-w-0 bg-transparent px-1.5 py-1.5 text-xs text-[var(--ink)] placeholder:text-[var(--ink-muted)] focus:outline-none"
               />
-            </label>
-            <input
-              type="text"
-              value={input}
-              onChange={(e) => setInput(e.target.value)}
-              placeholder="Ask your specialist..."
-              aria-label="Message specialist"
-              className="flex-1 min-h-[38px] px-3 py-1.5 rounded-full border border-[var(--border)] bg-[var(--card-muted)] text-xs text-[var(--ink)]"
-            />
-            <button
-              type="submit"
-              aria-label="Send message"
-              disabled={!input.trim() || typing}
-              className="w-9 h-9 rounded-full bg-[var(--green-btn)] hover:bg-[var(--green-btn-hover)] disabled:opacity-40 text-white flex items-center justify-center shrink-0 cursor-pointer"
-            >
-              <Send className="w-3.5 h-3.5" aria-hidden="true" />
-            </button>
+              <button
+                type="submit"
+                aria-label="Send message"
+                disabled={!input.trim() || typing}
+                className="w-8 h-8 rounded-full bg-[var(--green-btn)] hover:bg-[var(--green-btn-hover)] disabled:opacity-35 text-white flex items-center justify-center shrink-0 transition-colors cursor-pointer"
+              >
+                <Send className="w-3.5 h-3.5" aria-hidden="true" />
+              </button>
+            </div>
           </form>
         </div>
       )}
