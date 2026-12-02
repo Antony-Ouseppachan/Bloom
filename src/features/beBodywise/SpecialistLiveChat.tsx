@@ -1,0 +1,249 @@
+import { useEffect, useRef, useState, type FormEvent } from 'react';
+import { MessageCircle, Send, Sparkles, X } from 'lucide-react';
+import { useBeBodywiseStore } from '@/store/useBeBodywiseStore';
+
+interface ChatMessage {
+  id: string;
+  sender: 'specialist' | 'user';
+  text: string;
+  time: string;
+}
+
+function nowTime(): string {
+  return new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+}
+
+function buildSpecialistReply(
+  query: string,
+  ctx: {
+    name: string | null;
+    concern?: string;
+    routineSteps: string[];
+    prescriptionsCount: number;
+    shelfCount: number;
+    checkupCount: number;
+  }
+): string {
+  const q = query.toLowerCase();
+  const greeting = ctx.name ? `${ctx.name}, ` : '';
+
+  if (/prescrip|doctor|med|retinoid|tretinoin|antibiotic/.test(q)) {
+    if (ctx.prescriptionsCount > 0) {
+      return `${greeting}I see ${ctx.prescriptionsCount} prescription${ctx.prescriptionsCount > 1 ? 's' : ''} saved on your Shelf. Keep active prescription treatments on alternate nights from exfoliating acids, and always follow your dermatologist's exact directions.`;
+    }
+    return `${greeting}you haven't added any prescriptions on your Shelf yet. If a doctor prescribed a treatment, add it under Shelf → Medical prescriptions so your routine stays safe around it.`;
+  }
+
+  if (/irritat|red|burn|sting|rash|peel|itch/.test(q)) {
+    return `${greeting}if you're feeling stinging or redness, pause all actives right away and stick to a gentle cleanser, plain moisturizer, and broad-spectrum SPF for 3–5 days. Stop any product that burns and check with a dermatologist if it persists.`;
+  }
+
+  if (/photo|week|progress|camera|check/.test(q)) {
+    return `${greeting}you have ${ctx.checkupCount} check-in photo${ctx.checkupCount === 1 ? '' : 's'} saved. Any photo taken 7+ days after your last weekly check-in counts as your next Weekly photo; anything sooner is saved as a Progress photo so you can track day-to-day changes.`;
+  }
+
+  if (/routine|plan|product|shelf|step/.test(q)) {
+    const steps =
+      ctx.routineSteps.length > 0 ? ctx.routineSteps.join(' → ') : 'Cleanse → Treat → Protect';
+    return `${greeting}your current ${ctx.concern || 'care'} routine is ${steps}, with ${ctx.shelfCount} item${ctx.shelfCount === 1 ? '' : 's'} on your Shelf. Consistency over 4–6 weeks matters most—stick to gentle, steady daily steps.`;
+  }
+
+  return `${greeting}thanks for reaching out! Based on your ${ctx.concern || 'Be Bodywise'} plan (${ctx.shelfCount} shelf item${ctx.shelfCount === 1 ? '' : 's'}, ${ctx.checkupCount} photo${ctx.checkupCount === 1 ? '' : 's'}), stay consistent with your core steps and SPF. Ask me about your routine, prescriptions, irritation, or weekly photos anytime.`;
+}
+
+const QUICK_PROMPTS = [
+  'Review my routine',
+  'Check my prescriptions',
+  'Skin irritation help',
+  'Next weekly photo?'
+];
+
+export function SpecialistLiveChat() {
+  const name = useBeBodywiseStore((s) => s.name);
+  const profile = useBeBodywiseStore((s) => s.profile);
+  const plan = useBeBodywiseStore((s) => s.plan);
+  const shelf = useBeBodywiseStore((s) => s.shelf);
+  const prescriptions = useBeBodywiseStore((s) => s.prescriptions ?? []);
+  const checkups = useBeBodywiseStore((s) => s.checkups);
+
+  const [open, setOpen] = useState(false);
+  const [input, setInput] = useState('');
+  const [typing, setTyping] = useState(false);
+  const [messages, setMessages] = useState<ChatMessage[]>(() => [
+    {
+      id: 'welcome',
+      sender: 'specialist',
+      text: `Hi${name ? ` ${name}` : ''}! I'm your Be Bodywise specialist. Ask me anything about your routine, shelf products, prescriptions, or photo check-ins.`,
+      time: nowTime()
+    }
+  ]);
+
+  const listRef = useRef<HTMLDivElement | null>(null);
+
+  useEffect(() => {
+    if (open && listRef.current) {
+      listRef.current.scrollTop = listRef.current.scrollHeight;
+    }
+  }, [messages, open, typing]);
+
+  useEffect(() => {
+    if (!open) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') setOpen(false);
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [open]);
+
+  const sendMessage = (text: string) => {
+    const trimmed = text.trim();
+    if (!trimmed || typing) return;
+    const userMsg: ChatMessage = {
+      id: `u-${Date.now()}`,
+      sender: 'user',
+      text: trimmed,
+      time: nowTime()
+    };
+    setMessages((prev) => [...prev, userMsg]);
+    setInput('');
+    setTyping(true);
+
+    window.setTimeout(() => {
+      const reply = buildSpecialistReply(trimmed, {
+        name,
+        concern: profile?.concerns?.[0],
+        routineSteps: plan?.items.map((i) => i.product.name) ?? [],
+        prescriptionsCount: prescriptions.length,
+        shelfCount: shelf.length,
+        checkupCount: checkups.length
+      });
+      setMessages((prev) => [
+        ...prev,
+        { id: `s-${Date.now()}`, sender: 'specialist', text: reply, time: nowTime() }
+      ]);
+      setTyping(false);
+    }, 450);
+  };
+
+  const handleSubmit = (e: FormEvent) => {
+    e.preventDefault();
+    sendMessage(input);
+  };
+
+  return (
+    <div className="no-print">
+      {!open && (
+        <button
+          type="button"
+          onClick={() => setOpen(true)}
+          aria-label="Live chat with specialist"
+          className="fixed bottom-20 right-4 sm:bottom-6 sm:right-6 z-40 inline-flex items-center gap-2 h-12 px-4 rounded-full bg-[var(--green-btn)] hover:bg-[var(--green-btn-hover)] text-white text-xs font-extrabold shadow-[var(--shadow-lifted)] transition-all cursor-pointer"
+        >
+          <span className="relative flex items-center justify-center">
+            <MessageCircle className="w-4 h-4" aria-hidden="true" />
+            <span
+              aria-hidden="true"
+              className="absolute -top-0.5 -right-0.5 w-2 h-2 rounded-full bg-[#69db7c] ring-2 ring-[var(--green-btn)]"
+            />
+          </span>
+          <span>Live chat</span>
+        </button>
+      )}
+
+      {open && (
+        <div
+          role="dialog"
+          aria-label="Live specialist chat"
+          className="fixed bottom-20 right-4 sm:bottom-6 sm:right-6 z-50 w-[calc(100vw-2rem)] max-w-[360px] rounded-[22px] border-[1.5px] border-[var(--border)] bg-[var(--card)] shadow-[var(--shadow-lifted)] overflow-hidden flex flex-col"
+        >
+          <div className="px-4 py-3 bg-[var(--green-btn)] text-white flex items-center justify-between gap-2">
+            <div className="flex items-center gap-2.5 min-w-0">
+              <span className="w-8 h-8 rounded-full bg-white/15 text-xs font-extrabold flex items-center justify-center shrink-0">
+                BB
+              </span>
+              <div className="min-w-0">
+                <p className="m-0 text-xs font-extrabold truncate">Be Bodywise Specialist</p>
+                <p className="m-0 text-[11px] text-white/85 flex items-center gap-1">
+                  <span className="w-1.5 h-1.5 rounded-full bg-[#69db7c] inline-block" />
+                  Online · On-device guidance
+                </p>
+              </div>
+            </div>
+            <button
+              type="button"
+              aria-label="Close live chat"
+              onClick={() => setOpen(false)}
+              className="w-8 h-8 rounded-full hover:bg-white/15 flex items-center justify-center cursor-pointer"
+            >
+              <X className="w-4 h-4" aria-hidden="true" />
+            </button>
+          </div>
+
+          <div
+            ref={listRef}
+            className="p-3.5 space-y-2.5 max-h-[300px] overflow-y-auto bg-[var(--bg)]/40"
+          >
+            {messages.map((m) => (
+              <div
+                key={m.id}
+                className={`flex flex-col ${m.sender === 'user' ? 'items-end' : 'items-start'}`}
+              >
+                <div
+                  className={`max-w-[85%] rounded-[16px] px-3.5 py-2 text-xs leading-relaxed ${
+                    m.sender === 'user'
+                      ? 'bg-[var(--green-btn)] text-white rounded-br-sm'
+                      : 'bg-[var(--card)] border border-[var(--border)] text-[var(--ink)] rounded-bl-sm'
+                  }`}
+                >
+                  {m.text}
+                </div>
+                <span className="text-[10px] text-[var(--ink-muted)] mt-0.5 px-1">{m.time}</span>
+              </div>
+            ))}
+            {typing && (
+              <div className="flex items-center gap-1.5 px-3 py-2 rounded-[14px] bg-[var(--card)] border border-[var(--border)] w-fit text-xs text-[var(--ink-muted)]">
+                <Sparkles className="w-3 h-3 animate-pulse" aria-hidden="true" />
+                <span>Specialist is typing…</span>
+              </div>
+            )}
+          </div>
+
+          <div className="px-3 pt-2 pb-1 flex flex-wrap gap-1.5 border-t border-[var(--border)] bg-[var(--card)]">
+            {QUICK_PROMPTS.map((prompt) => (
+              <button
+                key={prompt}
+                type="button"
+                onClick={() => sendMessage(prompt)}
+                className="text-[11px] font-bold px-2.5 py-1 rounded-full border border-[var(--border)] bg-[var(--card-muted)] hover:border-[var(--green-btn)] text-[var(--ink)] transition-colors cursor-pointer"
+              >
+                {prompt}
+              </button>
+            ))}
+          </div>
+
+          <form
+            onSubmit={handleSubmit}
+            className="p-2.5 flex items-center gap-2 border-t border-[var(--border)] bg-[var(--card)]"
+          >
+            <input
+              type="text"
+              value={input}
+              onChange={(e) => setInput(e.target.value)}
+              placeholder="Ask your specialist..."
+              aria-label="Message specialist"
+              className="flex-1 min-h-[38px] px-3 py-1.5 rounded-full border border-[var(--border)] bg-[var(--card-muted)] text-xs text-[var(--ink)]"
+            />
+            <button
+              type="submit"
+              aria-label="Send message"
+              disabled={!input.trim() || typing}
+              className="w-9 h-9 rounded-full bg-[var(--green-btn)] hover:bg-[var(--green-btn-hover)] disabled:opacity-40 text-white flex items-center justify-center shrink-0 cursor-pointer"
+            >
+              <Send className="w-3.5 h-3.5" aria-hidden="true" />
+            </button>
+          </form>
+        </div>
+      )}
+    </div>
+  );
+}

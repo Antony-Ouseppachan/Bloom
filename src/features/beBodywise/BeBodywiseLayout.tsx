@@ -2,6 +2,7 @@ import { NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom';
 import { Camera, ClipboardList, Layers, Lock, Sparkles } from 'lucide-react';
 import { useBeBodywiseStore } from '@/store/useBeBodywiseStore';
 import { Button, Card, Chip } from '@/ui';
+import { SpecialistLiveChat } from './SpecialistLiveChat';
 
 export function BeBodywiseLayout() {
   const profile = useBeBodywiseStore((s) => s.profile);
@@ -57,29 +58,32 @@ export function BeBodywiseLayout() {
       )}
 
       {showTabs && !isOnboarding && (
-        <div className="fixed bottom-4 left-0 right-0 z-40 px-4 no-print pointer-events-none">
-          <nav
-            aria-label="Be Bodywise journey"
-            className="pointer-events-auto glass-nav border-[1.5px] border-[var(--border)] shadow-[var(--shadow-lifted)] rounded-full h-[54px] grid grid-cols-4 p-1 gap-1 max-w-[420px] mx-auto"
-          >
-            <NavLink to="/be-bodywise/today" className={tabClass}>
-              <Sparkles className="w-4 h-4" aria-hidden="true" />
-              <span>Today</span>
-            </NavLink>
-            <NavLink to="/be-bodywise/shelf" className={tabClass}>
-              <Layers className="w-4 h-4" aria-hidden="true" />
-              <span>Shelf</span>
-            </NavLink>
-            <NavLink to="/be-bodywise/progress" className={tabClass}>
-              <Camera className="w-4 h-4" aria-hidden="true" />
-              <span>Progress</span>
-            </NavLink>
-            <NavLink to="/be-bodywise/plan" className={tabClass}>
-              <ClipboardList className="w-4 h-4" aria-hidden="true" />
-              <span>Plan</span>
-            </NavLink>
-          </nav>
-        </div>
+        <>
+          <SpecialistLiveChat />
+          <div className="fixed bottom-4 left-0 right-0 z-40 px-4 no-print pointer-events-none">
+            <nav
+              aria-label="Be Bodywise journey"
+              className="pointer-events-auto glass-nav border-[1.5px] border-[var(--border)] shadow-[var(--shadow-lifted)] rounded-full h-[54px] grid grid-cols-4 p-1 gap-1 max-w-[420px] mx-auto"
+            >
+              <NavLink to="/be-bodywise/today" className={tabClass}>
+                <Sparkles className="w-4 h-4" aria-hidden="true" />
+                <span>Today</span>
+              </NavLink>
+              <NavLink to="/be-bodywise/shelf" className={tabClass}>
+                <Layers className="w-4 h-4" aria-hidden="true" />
+                <span>Shelf</span>
+              </NavLink>
+              <NavLink to="/be-bodywise/progress" className={tabClass}>
+                <Camera className="w-4 h-4" aria-hidden="true" />
+                <span>Progress</span>
+              </NavLink>
+              <NavLink to="/be-bodywise/plan" className={tabClass}>
+                <ClipboardList className="w-4 h-4" aria-hidden="true" />
+                <span>Plan</span>
+              </NavLink>
+            </nav>
+          </div>
+        </>
       )}
     </div>
   );
