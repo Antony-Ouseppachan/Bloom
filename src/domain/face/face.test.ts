@@ -182,6 +182,16 @@ describe('domain/face', () => {
     ];
     expect(evaluateSamePerson(embBlemishMasked, gallery).outcome).toBe('match');
 
+    // A clearly different face pattern must be rejected as no-match
+    const otherPersonImg = makeRegion(48, 48, (_x, y) => {
+      const inDarkCoat = y >= 32;
+      const inBrightBg = y < 14;
+      const v = inDarkCoat ? 25 : inBrightBg ? 235 : 185;
+      return [v, v, v];
+    });
+    const embOther = computeFaceEmbedding(otherPersonImg, landmarks, { downweightSkin: true });
+    expect(evaluateSamePerson(embOther, gallery).outcome).toBe('no-match');
+
     const vecA = l2Normalize([1, 0, 0, 0]);
     const vecUncertain = l2Normalize([0.65, 0.76, 0, 0]);
     const vecDiff = l2Normalize([0, 1, 0, 0]);

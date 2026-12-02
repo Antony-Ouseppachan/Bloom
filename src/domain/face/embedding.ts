@@ -78,23 +78,80 @@ export function l2Normalize(vec: readonly number[]): number[] {
   return vec.map((v) => v / norm);
 }
 
+function extractFaceCrop(image: PixelRegion, landmarks: readonly LandmarkPoint[]): PixelRegion {
+  if (landmarks.length < 10) return image;
+  let minX = 1;
+  let maxX = 0;
+  let minY = 1;
+  let maxY = 0;
+  for (const p of landmarks) {
+    if (p.x < minX) minX = p.x;
+    if (p.x > maxX) maxX = p.x;
+    if (p.y < minY) minY = p.y;
+    if (p.y > maxY) maxY = p.y;
+  }
+  const padX = (maxX - minX) * 0.08;
+  const padY = (maxY - minY) * 0.08;
+  const x0 = Math.max(0, Math.floor((minX - padX) * image.width));
+  const x1 = Math.min(image.width, Math.ceil((maxX + padX) * image.width));
+  const y0 = Math.max(0, Math.floor((minY - padY) * image.height));
+  const y1 = Math.min(image.height, Math.ceil((maxY + padY) * image.height));
+  const w = x1 - x0;
+  const h = y1 - y0;
+  if (w < 8 || h < 8) return image;
+
+  const out = new Uint8ClampedArray(w * h * 4);
+  for (let y = 0; y < h; y++) {
+    for (let x = 0; x < w; x++) {
+      const srcIdx = ((y0 + y) * image.width + (x0 + x)) * 4;
+      const dstIdx = (y * w + x) * 4;
+      out[dstIdx] = image.data[srcIdx] ?? 0;
+      out[dstIdx + 1] = image.data[srcIdx + 1] ?? 0;
+      out[dstIdx + 2] = image.data[srcIdx + 2] ?? 0;
+      out[dstIdx + 3] = 255;
+    }
+  }
+  return { data: out, width: w, height: h };
+}
+
+function zeroMeanNormalize(vals: readonly number[]): number[] {
+  if (vals.length === 0) return [];
+  let mean = 0;
+  for (const v of vals) mean += v;
+  mean /= vals.length;
+  return l2Normalize(vals.map((v) => v - mean));
+}
+
 export function computeFaceEmbedding(
   image: PixelRegion,
   landmarks: readonly LandmarkPoint[],
   opts: { downweightSkin?: boolean } = {}
 ): number[] {
   const useMask = opts.downweightSkin ?? true;
-  const grid = downweightSkinZones(image, 8, useMask);
+  const faceCrop = extractFaceCrop(image, landmarks);
+  const gridSize = 10;
+  const grid = downweightSkinZones(faceCrop, gridSize, useMask);
 
-  let mean = 0;
-  for (let i = 0; i < grid.length; i++) mean += grid[i] ?? 0;
-  mean /= grid.length;
-
-  const vec: number[] = [];
-  for (let i = 0; i < 64; i++) {
-    vec.push((grid[i] ?? 0) - mean);
+  const appRaw: number[] = [];
+  for (let i = 0; i < grid.length; i++) {
+    appRaw.push(grid[i] ?? 0);
   }
+  const appNorm = zeroMeanNormalize(appRaw);
 
+  // Horizontal & vertical gradient magnitudes on the downweighted face grid
+  const edgeRaw: number[] = [];
+  for (let gy = 0; gy < gridSize; gy++) {
+    for (let gx = 0; gx < gridSize; gx++) {
+      const left = grid[gy * gridSize + Math.max(0, gx - 1)] ?? 0;
+      const right = grid[gy * gridSize + Math.min(gridSize - 1, gx + 1)] ?? 0;
+      const up = grid[Math.max(0, gy - 1) * gridSize + gx] ?? 0;
+      const down = grid[Math.min(gridSize - 1, gy + 1) * gridSize + gx] ?? 0;
+      edgeRaw.push(Math.hypot(right - left, down - up));
+    }
+  }
+  const edgeNorm = zeroMeanNormalize(edgeRaw);
+
+  // Centered structural geometry (zero-mean so shared human proportions don't inflate similarity)
   const sampleIndices = [
     1, 10, 33, 61, 70, 105, 133, 152, 159, 172, 199, 234, 263, 291, 300, 334, 362, 386, 397, 454
   ];
@@ -103,14 +160,21 @@ export function computeFaceEmbedding(
   const nose = landmarks[1] ?? { x: 0.5, y: 0.55 };
   const iod = Math.max(0.02, Math.hypot(rightEye.x - leftEye.x, rightEye.y - leftEye.y));
 
-  for (let i = 0; i < 64; i++) {
+  const geomRaw: number[] = [];
+  for (let i = 0; i < 32; i++) {
     const idxA = sampleIndices[i % sampleIndices.length]!;
     const idxB = sampleIndices[(i * 7 + 3) % sampleIndices.length]!;
     const pA = landmarks[idxA] ?? nose;
     const pB = landmarks[idxB] ?? nose;
-    const d = Math.hypot(pA.x - pB.x, pA.y - pB.y) / iod;
-    vec.push(d);
+    geomRaw.push(Math.hypot(pA.x - pB.x, pA.y - pB.y) / iod);
   }
+  const geomNorm = zeroMeanNormalize(geomRaw);
 
-  return l2Normalize(vec);
+  const combined: number[] = [
+    ...appNorm.map((v) => v * 0.55),
+    ...edgeNorm.map((v) => v * 0.35),
+    ...geomNorm.map((v) => v * 0.1)
+  ];
+
+  return l2Normalize(combined);
 }

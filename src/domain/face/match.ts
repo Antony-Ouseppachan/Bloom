@@ -17,8 +17,8 @@ export interface SamePersonEvaluation {
 }
 
 export function cosineSimilarity(a: readonly number[], b: readonly number[]): number {
-  const len = Math.min(a.length, b.length);
-  if (len === 0) return 0;
+  if (a.length === 0 || a.length !== b.length) return 0;
+  const len = a.length;
   let dot = 0;
   let normA = 0;
   let normB = 0;
