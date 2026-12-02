@@ -1,10 +1,10 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { Camera, X } from 'lucide-react';
+import { X } from 'lucide-react';
 import { useReducedMotion } from 'motion/react';
 import { CoachHysteresis, type EnrolTargetPose } from '@/domain/face/coach';
 import { FACE_CHECK_CONFIG } from '@/domain/face/config';
 import type { LandmarkPoint } from '@/domain/face/pose';
-import { Button, Notice } from '@/ui';
+import { Notice } from '@/ui';
 import { useFaceLandmarker, type FrameAnalysisResult } from './useFaceLandmarker';
 
 export interface CapturedFrameResult {
@@ -176,7 +176,9 @@ export function CaptureCoach({
           if (!active) return;
           lastAnalysisRef.current = result;
           if (result.modelFallback) {
-            setCoachMessage('Centre your face in the oval and tap Take photo now.');
+            setCoachMessage(
+              'Live face detection is unavailable on this device. Please upload a photo instead.'
+            );
             setIsReady(false);
             readySinceRef.current = null;
             setCountdown(null);
@@ -303,12 +305,9 @@ export function CaptureCoach({
             {coachMessage}
           </div>
 
-          <div className="flex flex-wrap gap-2">
-            <Button type="button" fullWidth onClick={() => void performCapture()}>
-              <Camera className="w-4 h-4 mr-1.5" aria-hidden="true" />
-              Take photo now
-            </Button>
-          </div>
+          <p className="text-center text-xs text-[var(--ink-soft)]">
+            Auto-captures automatically once your face is aligned.
+          </p>
         </>
       )}
     </div>
