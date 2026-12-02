@@ -1,5 +1,17 @@
 import { useEffect, useRef, useState, type ChangeEvent } from 'react';
-import { Camera, Check, Trash2, Upload, X } from 'lucide-react';
+import {
+  AlertTriangle,
+  CalendarCheck,
+  Camera,
+  Check,
+  CheckCircle2,
+  ScanFace,
+  ShieldAlert,
+  Sparkles,
+  Trash2,
+  Upload,
+  X
+} from 'lucide-react';
 import { adaptBwPlan } from '@/domain/beBodywise/specialistEngine';
 import { getVerifiedCheckups, summariseProgress } from '@/domain/checkup/progressEngine';
 import { FACE_CHECK_CONFIG } from '@/domain/face/config';
@@ -320,40 +332,54 @@ export function BwProgressPage() {
 
       <div className="grid gap-4 md:grid-cols-2">
         <Card className="space-y-4">
-          <div className="space-y-2">
-            <h2 className="text-lg font-extrabold m-0">Add a photo</h2>
-            <div
-              role="tablist"
-              aria-label="Photo check-in type"
-              className="inline-flex p-1 rounded-full border border-[var(--border)] bg-[var(--card-muted)]"
-            >
-              <button
-                type="button"
-                role="tab"
-                aria-selected={captureKind === 'weekly'}
-                onClick={() => setCaptureKind('weekly')}
-                className={`px-3.5 py-1.5 rounded-full text-xs font-bold transition-colors cursor-pointer ${
-                  captureKind === 'weekly'
-                    ? 'bg-[var(--green-btn)] text-white'
-                    : 'text-[var(--ink-muted)] hover:text-[var(--ink)]'
-                }`}
-              >
-                Weekly {weeklyDue ? '(Required)' : ''}
-              </button>
-              <button
-                type="button"
-                role="tab"
-                aria-selected={captureKind === 'snap'}
-                onClick={() => setCaptureKind('snap')}
-                className={`px-3.5 py-1.5 rounded-full text-xs font-bold transition-colors cursor-pointer ${
-                  captureKind === 'snap'
-                    ? 'bg-[var(--green-btn)] text-white'
-                    : 'text-[var(--ink-muted)] hover:text-[var(--ink)]'
-                }`}
-              >
-                In-between snap (Anytime)
-              </button>
+          <div className="flex items-start justify-between gap-3">
+            <div className="flex items-center gap-2.5">
+              <span className="w-9 h-9 rounded-xl bg-[var(--green-soft)] text-[var(--green-btn)] flex items-center justify-center shrink-0">
+                <Camera className="w-4 h-4" aria-hidden="true" />
+              </span>
+              <div>
+                <h2 className="text-base font-extrabold m-0 leading-tight">Add a photo</h2>
+                <p className="text-xs text-[var(--ink-muted)] m-0">Private on-device check-in</p>
+              </div>
             </div>
+          </div>
+
+          <div
+            role="tablist"
+            aria-label="Photo check-in type"
+            className="grid grid-cols-2 p-1 rounded-xl border border-[var(--border)] bg-[var(--card-muted)] gap-1"
+          >
+            <button
+              type="button"
+              role="tab"
+              aria-selected={captureKind === 'weekly'}
+              onClick={() => setCaptureKind('weekly')}
+              className={`inline-flex items-center justify-center gap-1.5 py-2 px-3 rounded-lg text-xs font-bold transition-all cursor-pointer ${
+                captureKind === 'weekly'
+                  ? 'bg-[var(--card)] text-[var(--ink)] shadow-sm'
+                  : 'text-[var(--ink-muted)] hover:text-[var(--ink)]'
+              }`}
+            >
+              <CalendarCheck className="w-3.5 h-3.5" aria-hidden="true" />
+              <span>Weekly</span>
+              {weeklyDue && (
+                <span className="w-1.5 h-1.5 rounded-full bg-[var(--green-btn)]" aria-label="Due" />
+              )}
+            </button>
+            <button
+              type="button"
+              role="tab"
+              aria-selected={captureKind === 'snap'}
+              onClick={() => setCaptureKind('snap')}
+              className={`inline-flex items-center justify-center gap-1.5 py-2 px-3 rounded-lg text-xs font-bold transition-all cursor-pointer ${
+                captureKind === 'snap'
+                  ? 'bg-[var(--card)] text-[var(--ink)] shadow-sm'
+                  : 'text-[var(--ink-muted)] hover:text-[var(--ink)]'
+              }`}
+            >
+              <Sparkles className="w-3.5 h-3.5" aria-hidden="true" />
+              <span>In-between</span>
+            </button>
           </div>
 
           {cameraOpen ? (
@@ -402,12 +428,10 @@ export function BwProgressPage() {
                 </div>
               </div>
             )
-          ) : (
-            <div className="space-y-2.5">
-              <Button
+          ) : !pending ? (
+            <div className="grid grid-cols-2 gap-2.5">
+              <button
                 type="button"
-                variant="secondary"
-                fullWidth
                 onClick={() => {
                   if (samePersonActive) {
                     setCameraOpen(true);
@@ -415,13 +439,20 @@ export function BwProgressPage() {
                     void handleOpenSimpleCamera();
                   }
                 }}
+                className="flex flex-col items-center justify-center gap-1.5 min-h-[96px] p-3.5 rounded-[16px] border border-[var(--green-btn)]/30 bg-[var(--green-soft)]/55 hover:bg-[var(--green-soft)] hover:border-[var(--green-btn)] transition-all cursor-pointer text-center"
               >
-                <Camera className="w-4 h-4 mr-1.5" aria-hidden="true" />
-                {samePersonActive ? 'Use live capture coach' : 'Use camera'}
-              </Button>
+                <span className="w-9 h-9 rounded-full bg-[var(--green-btn)] text-white flex items-center justify-center shadow-sm">
+                  <ScanFace className="w-4 h-4" aria-hidden="true" />
+                </span>
+                <span className="text-xs font-extrabold text-[var(--ink)]">Live camera</span>
+                <span className="text-[11px] text-[var(--ink-muted)]">
+                  {samePersonActive ? 'Auto-capture' : 'Quick snap'}
+                </span>
+              </button>
 
               {samePersonActive ? (
                 <UploadCheck
+                  variant="tile"
                   gallery={gallery}
                   isRetakeAfterUncertain={isRetakeAfterUncertain}
                   onAnalyzed={(res) => {
@@ -436,9 +467,12 @@ export function BwProgressPage() {
                   }}
                 />
               ) : (
-                <label className="inline-flex items-center justify-center rounded-full px-4 min-h-[44px] text-sm font-bold border border-[var(--border)] bg-[var(--card-muted)] text-[var(--ink)] hover:border-[var(--green-btn)] transition-colors cursor-pointer w-full">
-                  <Upload className="w-4 h-4 mr-1.5" aria-hidden="true" />
-                  <span>Upload</span>
+                <label className="flex flex-col items-center justify-center gap-1.5 min-h-[96px] p-3.5 rounded-[16px] border border-[var(--border)] bg-[var(--card-muted)]/60 hover:bg-[var(--card-muted)] hover:border-[var(--green-btn)] transition-all cursor-pointer text-center">
+                  <span className="w-9 h-9 rounded-full bg-[var(--card)] border border-[var(--border)] flex items-center justify-center text-[var(--ink)]">
+                    <Upload className="w-4 h-4" aria-hidden="true" />
+                  </span>
+                  <span className="text-xs font-extrabold text-[var(--ink)]">Upload photo</span>
+                  <span className="text-[11px] text-[var(--ink-muted)]">From device</span>
                   <input
                     type="file"
                     accept="image/*"
@@ -450,32 +484,48 @@ export function BwProgressPage() {
                 </label>
               )}
             </div>
-          )}
+          ) : null}
 
           {error && <Notice tone="berry">{error}</Notice>}
 
           {pending && (
             <div className="space-y-3">
-              <img
-                src={pending.previewUrl}
-                alt="Progress check-in preview"
-                className="w-full max-h-[220px] object-cover rounded-[14px]"
-              />
+              <div className="relative rounded-[16px] overflow-hidden border border-[var(--border)] bg-black/5">
+                <img
+                  src={pending.previewUrl}
+                  alt="Progress check-in preview"
+                  className="w-full max-h-[220px] object-cover"
+                />
+                <button
+                  type="button"
+                  aria-label="Discard photo"
+                  onClick={clearPending}
+                  className="absolute top-2 right-2 w-8 h-8 rounded-full bg-black/65 text-white flex items-center justify-center hover:bg-black/80 transition-colors cursor-pointer"
+                >
+                  <X className="w-4 h-4" aria-hidden="true" />
+                </button>
+              </div>
 
               {pending.warnings.length > 0 && (
                 <Notice tone="warn">{pending.warnings.join(' ')}</Notice>
               )}
 
               {pendingEval && pendingEval.outcome === 'match' && (
-                <Notice tone="sky">
-                  <strong>{pendingEval.message}</strong> Counts toward progress.
-                </Notice>
+                <div className="flex items-center gap-2 px-3.5 py-2.5 rounded-xl bg-[var(--green-soft)] text-[var(--green-btn)] text-xs font-bold">
+                  <CheckCircle2 className="w-4 h-4 shrink-0" aria-hidden="true" />
+                  <span>
+                    <strong>{pendingEval.message}</strong> Counts toward progress.
+                  </span>
+                </div>
               )}
 
               {pendingEval && pendingEval.outcome === 'uncertain' && (
                 <Notice tone="warn">
                   <div className="space-y-2">
-                    <p className="m-0">{pendingEval.message}</p>
+                    <p className="m-0 flex items-center gap-1.5 font-bold">
+                      <AlertTriangle className="w-4 h-4 shrink-0" aria-hidden="true" />
+                      <span>{pendingEval.message}</span>
+                    </p>
                     <Button
                       type="button"
                       variant="secondary"
@@ -494,7 +544,10 @@ export function BwProgressPage() {
               {pendingEval && pendingEval.outcome === 'no-match' ? (
                 <Notice tone="berry">
                   <div className="space-y-2.5">
-                    <p className="m-0 font-bold">{pendingEval.message}</p>
+                    <p className="m-0 flex items-center gap-1.5 font-bold">
+                      <ShieldAlert className="w-4 h-4 shrink-0" aria-hidden="true" />
+                      <span>{pendingEval.message}</span>
+                    </p>
                     <div className="flex flex-wrap gap-2">
                       <Button
                         type="button"

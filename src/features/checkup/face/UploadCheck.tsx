@@ -1,5 +1,5 @@
 import { useState, type ChangeEvent } from 'react';
-import { Upload } from 'lucide-react';
+import { ImagePlus } from 'lucide-react';
 import { FACE_CHECK_CONFIG } from '@/domain/face/config';
 import type { FaceReferenceEntry, SamePersonEvaluation } from '@/domain/face/match';
 import { evaluateUploadQuality, type UploadQualityReport } from '@/domain/face/quality';
@@ -18,6 +18,7 @@ interface UploadCheckProps {
   gallery: readonly FaceReferenceEntry[];
   isRetakeAfterUncertain?: boolean;
   onAnalyzed: (result: AnalyzedUploadResult) => void;
+  variant?: 'default' | 'tile';
 }
 
 async function decodeAndStripExif(
@@ -64,7 +65,12 @@ async function decodeAndStripExif(
   });
 }
 
-export function UploadCheck({ gallery, isRetakeAfterUncertain, onAnalyzed }: UploadCheckProps) {
+export function UploadCheck({
+  gallery,
+  isRetakeAfterUncertain,
+  onAnalyzed,
+  variant = 'default'
+}: UploadCheckProps) {
   const { analyzeFrame } = useFaceLandmarker(true);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -110,17 +116,38 @@ export function UploadCheck({ gallery, isRetakeAfterUncertain, onAnalyzed }: Upl
 
   return (
     <div className="space-y-2">
-      <label className="inline-flex items-center justify-center gap-2 min-h-[48px] px-5 py-3 rounded-full font-bold text-[0.95rem] border-[1.5px] border-[var(--border)] bg-[var(--card)] hover:bg-[var(--card-muted)] cursor-pointer w-full">
-        <Upload className="w-4 h-4" aria-hidden="true" />
-        <span>{busy ? 'Checking photo...' : 'Upload photo (device check)'}</span>
-        <input
-          type="file"
-          accept="image/*"
-          disabled={busy}
-          onChange={handleFile}
-          className="sr-only"
-        />
-      </label>
+      {variant === 'tile' ? (
+        <label className="flex flex-col items-center justify-center gap-1.5 min-h-[96px] p-3.5 rounded-[16px] border border-[var(--border)] bg-[var(--card-muted)]/60 hover:bg-[var(--card-muted)] hover:border-[var(--green-btn)] transition-all cursor-pointer text-center">
+          <span className="w-9 h-9 rounded-full bg-[var(--card)] border border-[var(--border)] flex items-center justify-center text-[var(--ink)]">
+            <ImagePlus className="w-4 h-4" aria-hidden="true" />
+          </span>
+          <span className="text-xs font-extrabold text-[var(--ink)]">
+            {busy ? 'Checking...' : 'Upload photo'}
+          </span>
+          <span className="text-[11px] text-[var(--ink-muted)]">From device</span>
+          <input
+            type="file"
+            accept="image/*"
+            aria-label="Upload photo (device check)"
+            disabled={busy}
+            onChange={handleFile}
+            className="sr-only"
+          />
+        </label>
+      ) : (
+        <label className="inline-flex items-center justify-center gap-2 min-h-[48px] px-5 py-3 rounded-full font-bold text-[0.95rem] border-[1.5px] border-[var(--border)] bg-[var(--card)] hover:bg-[var(--card-muted)] cursor-pointer w-full">
+          <ImagePlus className="w-4 h-4" aria-hidden="true" />
+          <span>{busy ? 'Checking photo...' : 'Upload photo (device check)'}</span>
+          <input
+            type="file"
+            accept="image/*"
+            aria-label="Upload photo (device check)"
+            disabled={busy}
+            onChange={handleFile}
+            className="sr-only"
+          />
+        </label>
+      )}
       {error && <Notice tone="warn">{error}</Notice>}
     </div>
   );
