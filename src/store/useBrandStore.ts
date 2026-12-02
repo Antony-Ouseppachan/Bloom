@@ -16,6 +16,7 @@ import { safeLocalStorage } from '@/lib/storage/localStorageAdapter';
 import {
   clearAllFaceData,
   clearAllPhotos,
+  deletePhotoByKey,
   getFaceGallery,
   saveFaceAvatar,
   saveFaceGallery,
@@ -221,6 +222,7 @@ interface MultiBrandStore {
     clock?: Clock
   ) => Promise<void>;
   deleteMyFaceData: (brandId: JourneyBrandId) => Promise<void>;
+  deletePhoto: (brandId: JourneyBrandId, photoKey: string) => Promise<void>;
   deleteAllPhotos: (brandId: JourneyBrandId) => Promise<void>;
   answerDailyMyth: (
     brandId: JourneyBrandId,
@@ -525,6 +527,17 @@ export const useBrandStore = create<MultiBrandStore>()(
             hasFaceReference: false,
             hasFaceAvatar: false,
             avatarUpdatedAt: 0
+          })
+        }));
+      },
+
+      deletePhoto: async (brandId, photoKey) => {
+        const s = get().brands[brandId];
+        if (!photoKey || s.checkups[0]?.photoKey === photoKey) return;
+        await deletePhotoByKey(photoKey);
+        set((state) => ({
+          brands: updateSlice(state.brands, brandId, {
+            checkups: s.checkups.filter((c) => c.photoKey !== photoKey)
           })
         }));
       },

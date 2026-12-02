@@ -230,7 +230,6 @@ export function BrandLiveChat({ brandId }: { brandId: JourneyBrandId }) {
         <button
           type="button"
           onClick={() => setOpen(true)}
-          aria-label={`Live chat with ${cfg.specialistName}`}
           className="fixed bottom-20 right-4 sm:bottom-6 sm:right-6 z-40 group inline-flex items-center gap-2.5 h-[52px] pl-2 pr-4 rounded-full bg-gradient-to-br from-[#1b5e3b] via-[var(--green-btn)] to-[#114228] text-white shadow-[0_14px_34px_-6px_rgba(14,68,39,0.55)] ring-1 ring-white/25 hover:-translate-y-0.5 hover:shadow-[0_18px_40px_-6px_rgba(14,68,39,0.68)] transition-all cursor-pointer"
         >
           <span className="relative w-9 h-9 rounded-full bg-white/15 backdrop-blur-sm border border-white/30 flex items-center justify-center shrink-0">

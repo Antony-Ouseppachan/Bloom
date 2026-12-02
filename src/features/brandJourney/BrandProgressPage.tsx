@@ -19,6 +19,7 @@ import {
   RotateCcw,
   ScanFace,
   ShieldAlert,
+  Trash2,
   Upload,
   X,
   ZoomIn,
@@ -142,6 +143,7 @@ export function BrandProgressPage({ brandId }: { brandId: JourneyBrandId }) {
   const setFaceConsent = useBrandStore((s) => s.setFaceConsent);
   const saveFaceEnrolment = useBrandStore((s) => s.saveFaceEnrolment);
   const updateRollingFaceGallery = useBrandStore((s) => s.updateRollingFaceGallery);
+  const deletePhoto = useBrandStore((s) => s.deletePhoto);
   const deleteAllPhotos = useBrandStore((s) => s.deleteAllPhotos);
   const faceCheckConsent = slice.faceCheckConsent ?? 'unset';
   const hasFaceReference = Boolean(slice.hasFaceReference);
@@ -337,11 +339,13 @@ export function BrandProgressPage({ brandId }: { brandId: JourneyBrandId }) {
 
   const handleSave = async () => {
     if (!pending) return;
+    if (samePersonActive && (!pendingEval || pendingEval.outcome !== 'match')) {
+      setError('Only photos matching your enrolled face can be saved.');
+      return;
+    }
     const status: SamePersonStatus | undefined = !samePersonActive
       ? undefined
-      : pendingEval?.outcome === 'match'
-        ? 'match'
-        : 'unverified';
+      : 'match';
     await addWeeklyPhoto(
       brandId,
       pending.blob,
@@ -626,7 +630,7 @@ export function BrandProgressPage({ brandId }: { brandId: JourneyBrandId }) {
                 <div className="rounded-[16px] border border-[#f0c7cd] bg-[#fdf4f5] dark:bg-[#2a1518] dark:border-[#6e2b33] p-3.5 space-y-2.5">
                   <p className="m-0 flex items-center gap-1.5 text-xs font-bold text-[#b4233c] dark:text-[#ff9aa8]">
                     <ShieldAlert className="w-4 h-4 shrink-0" aria-hidden="true" />
-                    <span>{pendingEval.message}</span>
+                    <span>{pendingEval.message} This photo cannot be saved.</span>
                   </p>
                   <button
                     type="button"
@@ -641,7 +645,9 @@ export function BrandProgressPage({ brandId }: { brandId: JourneyBrandId }) {
                   </button>
                 </div>
               )}
-              <label className="flex flex-col gap-1 text-sm font-bold">
+              {(!samePersonActive || pendingEval?.outcome === 'match') && (
+                <>
+                  <label className="flex flex-col gap-1 text-sm font-bold">
                 <span>
                   {isChild ? 'How is your child feeling? (1–5)' : 'How does it look/feel? (1–5)'}
                 </span>
@@ -678,9 +684,11 @@ export function BrandProgressPage({ brandId }: { brandId: JourneyBrandId }) {
                 maxLength={80}
                 className="w-full min-h-[44px] px-3 py-2 rounded-[12px] border border-[var(--border)] bg-[var(--card)] text-sm"
               />
-              <Button type="button" onClick={() => void handleSave()}>
-                Save {captureKind === 'snap' ? 'progress photo' : 'weekly check-in'}
-              </Button>
+                  <Button type="button" onClick={() => void handleSave()}>
+                    Save {captureKind === 'snap' ? 'progress photo' : 'weekly check-in'}
+                  </Button>
+                </>
+              )}
             </div>
           )}
         </Card>
@@ -724,31 +732,45 @@ export function BrandProgressPage({ brandId }: { brandId: JourneyBrandId }) {
               const thumb = c.photoKey ? urls[c.photoKey] : undefined;
               const isSnap = c.kind === 'snap';
               return (
-                <button
+                <div
                   key={c.photoKey ?? idx}
-                  type="button"
-                  onClick={() => thumb && setViewerIndex(idx)}
-                  className="rounded-[16px] border border-[var(--border)] bg-[var(--card-muted)]/60 overflow-hidden text-left hover:border-[var(--green-btn)] transition-colors cursor-pointer"
+                  className="relative rounded-[16px] border border-[var(--border)] bg-[var(--card-muted)]/60 overflow-hidden hover:border-[var(--green-btn)] transition-colors"
                 >
-                  {thumb ? (
-                    <img
-                      src={thumb}
-                      alt={c.note || (isSnap ? 'Progress photo' : `Check-in ${idx}`)}
-                      className="w-full aspect-square object-cover"
-                    />
-                  ) : (
-                    <div className="w-full aspect-square bg-[var(--card-muted)]" />
-                  )}
-                  <div className="p-2.5 space-y-0.5 text-xs">
-                    <div className="flex items-center justify-between gap-1">
-                      <span className="font-bold text-[var(--ink)]">
-                        {idx === 0 ? 'Week 0' : isSnap ? 'Progress' : 'Weekly'}
-                      </span>
-                      <span className="text-[var(--ink-muted)]">{c.rating}/5</span>
+                  <button
+                    type="button"
+                    onClick={() => thumb && setViewerIndex(idx)}
+                    className="w-full text-left cursor-pointer block"
+                  >
+                    {thumb ? (
+                      <img
+                        src={thumb}
+                        alt={c.note || (isSnap ? 'Progress photo' : `Check-in ${idx}`)}
+                        className="w-full aspect-square object-cover"
+                      />
+                    ) : (
+                      <div className="w-full aspect-square bg-[var(--card-muted)]" />
+                    )}
+                    <div className="p-2.5 space-y-0.5 text-xs">
+                      <div className="flex items-center justify-between gap-1">
+                        <span className="font-bold text-[var(--ink)]">
+                          {idx === 0 ? 'Week 0' : isSnap ? 'Progress' : 'Weekly'}
+                        </span>
+                        <span className="text-[var(--ink-muted)]">{c.rating}/5</span>
+                      </div>
+                      <div className="text-[11px] text-[var(--ink-muted)] truncate">{c.date}</div>
                     </div>
-                    <div className="text-[11px] text-[var(--ink-muted)] truncate">{c.date}</div>
-                  </div>
-                </button>
+                  </button>
+                  {idx > 0 && c.photoKey && (
+                    <button
+                      type="button"
+                      aria-label={`Delete ${isSnap ? 'progress' : 'weekly'} photo`}
+                      onClick={() => void deletePhoto(brandId, c.photoKey!)}
+                      className="absolute top-2 right-2 w-7 h-7 rounded-full bg-black/65 hover:bg-[#c92a2a] text-white flex items-center justify-center transition-colors cursor-pointer"
+                    >
+                      <Trash2 className="w-3.5 h-3.5" aria-hidden="true" />
+                    </button>
+                  )}
+                </div>
               );
             })}
           </div>
@@ -818,6 +840,21 @@ export function BrandProgressPage({ brandId }: { brandId: JourneyBrandId }) {
                           <Download className="w-3.5 h-3.5" aria-hidden="true" />
                           <span>Save</span>
                         </a>
+                        {viewerIndex > 0 && item.photoKey && (
+                          <button
+                            type="button"
+                            aria-label="Delete photo"
+                            onClick={() => {
+                              const key = item.photoKey!;
+                              setViewerIndex(null);
+                              void deletePhoto(brandId, key);
+                            }}
+                            className="inline-flex items-center gap-1 h-8 px-2.5 rounded-full bg-[#c92a2a]/10 hover:bg-[#c92a2a] text-[#c92a2a] hover:text-white text-xs font-bold transition-colors cursor-pointer"
+                          >
+                            <Trash2 className="w-3.5 h-3.5" aria-hidden="true" />
+                            <span>Delete</span>
+                          </button>
+                        )}
                       </>
                     )}
                     <button

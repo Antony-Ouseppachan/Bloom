@@ -54,6 +54,7 @@ export function BwProgressPage() {
   const saveFaceEnrolment = useBeBodywiseStore((s) => s.saveFaceEnrolment);
   const updateProfileAvatar = useBeBodywiseStore((s) => s.updateProfileAvatar);
   const updateRollingFaceGallery = useBeBodywiseStore((s) => s.updateRollingFaceGallery);
+  const deleteBwPhoto = useBeBodywiseStore((s) => s.deleteBwPhoto);
   const deleteMyFaceData = useBeBodywiseStore((s) => s.deleteMyFaceData);
 
   const stats = computeStreak(startDate, log);
@@ -263,13 +264,12 @@ export function BwProgressPage() {
 
   const handleSave = async (overrideStatus?: SamePersonStatus) => {
     if (!pending) return;
+    if (samePersonActive && (!pendingEval || pendingEval.outcome !== 'match')) {
+      setError('Only photos matching your enrolled face can be saved.');
+      return;
+    }
     const status: SamePersonStatus =
-      overrideStatus ??
-      (pendingEval?.outcome === 'match'
-        ? 'match'
-        : pendingEval?.outcome === 'no-match'
-          ? 'unverified'
-          : 'skipped');
+      overrideStatus ?? (pendingEval?.outcome === 'match' ? 'match' : 'skipped');
 
     await addWeeklyPhoto(
       pending.blob,
@@ -602,7 +602,7 @@ export function BwProgressPage() {
                           <p className="m-0 text-xs text-[var(--ink-muted)] leading-relaxed">
                             {isLegacyFormat
                               ? 'Your saved profile used an older format. Tap Update profile once to refresh it.'
-                              : pendingEval.message}
+                              : `${pendingEval.message} This photo cannot be saved.`}
                           </p>
                         </div>
                       </div>
@@ -633,7 +633,7 @@ export function BwProgressPage() {
                     </div>
                   );
                 })()
-              ) : (
+              ) : !samePersonActive || pendingEval?.outcome === 'match' ? (
                 <>
                   <label className="flex flex-col gap-1 text-sm font-bold">
                     <span>How does it look/feel? (1–5)</span>
@@ -662,7 +662,7 @@ export function BwProgressPage() {
                     Save {captureKind === 'snap' ? 'progress photo' : 'weekly check-in'}
                   </Button>
                 </>
-              )}
+              ) : null}
             </div>
           )}
         </Card>
@@ -701,36 +701,50 @@ export function BwProgressPage() {
               const isSnap = c.kind === 'snap';
               const isUnverified = c.samePersonStatus === 'unverified';
               return (
-                <button
+                <div
                   key={c.photoKey ?? idx}
-                  type="button"
-                  onClick={() => thumb && setViewerIndex(idx)}
-                  className="rounded-[16px] border border-[var(--border)] bg-[var(--card-muted)]/60 overflow-hidden text-left hover:border-[var(--green-btn)] transition-colors cursor-pointer"
+                  className="relative rounded-[16px] border border-[var(--border)] bg-[var(--card-muted)]/60 overflow-hidden hover:border-[var(--green-btn)] transition-colors"
                 >
-                  {thumb ? (
-                    <img
-                      src={thumb}
-                      alt={c.note || (isSnap ? 'In-between snap' : `Check-in ${idx}`)}
-                      className="w-full aspect-square object-cover"
-                    />
-                  ) : (
-                    <div className="w-full aspect-square bg-[var(--card-muted)]" />
-                  )}
-                  <div className="p-2.5 space-y-1 text-xs">
-                    <div className="flex items-center justify-between gap-1">
-                      <span className="font-bold text-[var(--ink)]">
-                        {idx === 0 ? 'Week 0' : isSnap ? 'In-between' : 'Weekly'}
-                      </span>
-                      <span className="text-[var(--ink-muted)]">{c.rating}/5</span>
-                    </div>
-                    {isUnverified && (
-                      <Chip tone="berry" className="text-[10px] px-2 py-0.5">
-                        Unverified
-                      </Chip>
+                  <button
+                    type="button"
+                    onClick={() => thumb && setViewerIndex(idx)}
+                    className="w-full text-left cursor-pointer block"
+                  >
+                    {thumb ? (
+                      <img
+                        src={thumb}
+                        alt={c.note || (isSnap ? 'In-between snap' : `Check-in ${idx}`)}
+                        className="w-full aspect-square object-cover"
+                      />
+                    ) : (
+                      <div className="w-full aspect-square bg-[var(--card-muted)]" />
                     )}
-                    <div className="text-[11px] text-[var(--ink-muted)] truncate">{c.date}</div>
-                  </div>
-                </button>
+                    <div className="p-2.5 space-y-1 text-xs">
+                      <div className="flex items-center justify-between gap-1">
+                        <span className="font-bold text-[var(--ink)]">
+                          {idx === 0 ? 'Week 0' : isSnap ? 'In-between' : 'Weekly'}
+                        </span>
+                        <span className="text-[var(--ink-muted)]">{c.rating}/5</span>
+                      </div>
+                      {isUnverified && (
+                        <Chip tone="berry" className="text-[10px] px-2 py-0.5">
+                          Unverified
+                        </Chip>
+                      )}
+                      <div className="text-[11px] text-[var(--ink-muted)] truncate">{c.date}</div>
+                    </div>
+                  </button>
+                  {idx > 0 && c.photoKey && (
+                    <button
+                      type="button"
+                      aria-label={`Delete ${isSnap ? 'in-between' : 'weekly'} photo`}
+                      onClick={() => void deleteBwPhoto(c.photoKey!)}
+                      className="absolute top-2 right-2 w-7 h-7 rounded-full bg-black/65 hover:bg-[#c92a2a] text-white flex items-center justify-center transition-colors cursor-pointer"
+                    >
+                      <Trash2 className="w-3.5 h-3.5" aria-hidden="true" />
+                    </button>
+                  )}
+                </div>
               );
             })}
           </div>
@@ -805,6 +819,21 @@ export function BwProgressPage() {
                           <Download className="w-3.5 h-3.5" aria-hidden="true" />
                           <span>Save</span>
                         </a>
+                        {viewerIndex > 0 && item.photoKey && (
+                          <button
+                            type="button"
+                            aria-label="Delete photo"
+                            onClick={() => {
+                              const key = item.photoKey!;
+                              setViewerIndex(null);
+                              void deleteBwPhoto(key);
+                            }}
+                            className="inline-flex items-center gap-1 h-8 px-2.5 rounded-full bg-[#c92a2a]/10 hover:bg-[#c92a2a] text-[#c92a2a] hover:text-white text-xs font-bold transition-colors cursor-pointer"
+                          >
+                            <Trash2 className="w-3.5 h-3.5" aria-hidden="true" />
+                            <span>Delete</span>
+                          </button>
+                        )}
                       </>
                     )}
                     <button

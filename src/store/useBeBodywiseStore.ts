@@ -26,6 +26,7 @@ import { safeLocalStorage } from '@/lib/storage/localStorageAdapter';
 import {
   clearAllFaceData,
   clearAllPhotos,
+  deletePhotoByKey,
   getFaceGallery,
   saveFaceAvatar,
   saveFaceGallery,
@@ -124,6 +125,7 @@ export interface BeBodywiseState {
     clock?: Clock
   ) => Promise<void>;
   deleteMyFaceData: () => Promise<void>;
+  deleteBwPhoto: (photoKey: string) => Promise<void>;
   deleteAllBwPhotos: () => Promise<void>;
   resetBeBodywise: () => Promise<void>;
 }
@@ -478,6 +480,13 @@ export const useBeBodywiseStore = create<BeBodywiseState>()(
           hasFaceAvatar: false,
           avatarUpdatedAt: 0
         });
+      },
+
+      deleteBwPhoto: async (photoKey) => {
+        const current = get().checkups;
+        if (!photoKey || current[0]?.photoKey === photoKey) return;
+        await deletePhotoByKey(photoKey);
+        set({ checkups: current.filter((c) => c.photoKey !== photoKey) });
       },
 
       deleteAllBwPhotos: async () => {

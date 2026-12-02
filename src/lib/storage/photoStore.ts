@@ -60,6 +60,15 @@ export async function getPhoto(key: string): Promise<StoredPhoto | undefined> {
   }
 }
 
+export async function deletePhotoByKey(key: string): Promise<void> {
+  try {
+    const db = await getDB();
+    await db.delete(STORE_NAME, key);
+  } catch {
+    // Ignore if IDB unavailable
+  }
+}
+
 export async function clearAllPhotos(): Promise<void> {
   try {
     const db = await getDB();
