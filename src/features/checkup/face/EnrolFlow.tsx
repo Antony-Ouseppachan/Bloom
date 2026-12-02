@@ -300,7 +300,7 @@ export function EnrolFlow({ onComplete, onCancel }: EnrolFlowProps) {
               <img
                 src={frame.previewUrl}
                 alt={`Captured frame ${idx + 1}`}
-                className="w-full h-full object-cover scale-x-[-1]"
+                className="w-full h-full object-cover"
               />
               <span className="absolute bottom-0.5 right-0.5 px-1 rounded bg-black/70 text-[10px] font-bold text-white">
                 {idx + 1}/3

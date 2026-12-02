@@ -31,11 +31,16 @@ function drawOverlay(
   canvas: HTMLCanvasElement,
   landmarks: LandmarkPoint[][],
   ready: boolean,
-  showGhostOutline: boolean
+  showGhostOutline: boolean,
+  frame?: HTMLCanvasElement
 ) {
   const ctx = canvas.getContext('2d');
   if (!ctx) return;
-  ctx.clearRect(0, 0, canvas.width, canvas.height);
+  if (frame) {
+    ctx.drawImage(frame, 0, 0, canvas.width, canvas.height);
+  } else {
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+  }
 
   // Subtle dark vignette outside the target oval so the framing zone is unmistakable
   const cx = canvas.width / 2;
@@ -94,6 +99,7 @@ export function CaptureCoach({
   const { ready: modelReady, analyzeFrame } = useFaceLandmarker(true);
   const videoRef = useRef<HTMLVideoElement | null>(null);
   const overlayRef = useRef<HTMLCanvasElement | null>(null);
+  const frameCanvasRef = useRef<HTMLCanvasElement | null>(null);
   const streamRef = useRef<MediaStream | null>(null);
   const hysteresisRef = useRef(new CoachHysteresis(FACE_CHECK_CONFIG.timing.hysteresisMs));
   const readySinceRef = useRef<number | null>(null);
@@ -128,7 +134,11 @@ export function CaptureCoach({
     cap.height = h;
     const ctx = cap.getContext('2d');
     if (!ctx) return;
+    ctx.save();
+    ctx.translate(w, 0);
+    ctx.scale(-1, 1);
     ctx.drawImage(video, 0, 0, w, h);
+    ctx.restore();
 
     const analysis =
       lastAnalysisRef.current ?? (await analyzeFrame(cap, { mode: 'IMAGE', enrol: enrolTarget }));
@@ -159,7 +169,7 @@ export function CaptureCoach({
       }
       try {
         const stream = await navigator.mediaDevices.getUserMedia({
-          video: { facingMode: 'user', width: { ideal: 720 }, height: { ideal: 720 } }
+          video: { facingMode: 'user', width: { ideal: 640 }, height: { ideal: 480 } }
         });
         if (cancelled) {
           stream.getTracks().forEach((t) => t.stop());
@@ -216,7 +226,21 @@ export function CaptureCoach({
           return prev && Math.abs(prev - next) < 0.01 ? prev : next;
         });
         try {
-          const result = await analyzeFrame(video, {
+          if (!frameCanvasRef.current) {
+            frameCanvasRef.current = document.createElement('canvas');
+          }
+          const frameCanvas = frameCanvasRef.current;
+          frameCanvas.width = video.videoWidth;
+          frameCanvas.height = video.videoHeight;
+          const fctx = frameCanvas.getContext('2d');
+          if (!fctx) return;
+          fctx.save();
+          fctx.translate(frameCanvas.width, 0);
+          fctx.scale(-1, 1);
+          fctx.drawImage(video, 0, 0, frameCanvas.width, frameCanvas.height);
+          fctx.restore();
+
+          const result = await analyzeFrame(frameCanvas, {
             mode: 'VIDEO',
             enrol: targetYaw ? { targetYaw } : undefined
           });
@@ -230,9 +254,9 @@ export function CaptureCoach({
             readySinceRef.current = null;
             setCountdown(null);
             if (overlayRef.current) {
-              overlayRef.current.width = video.videoWidth;
-              overlayRef.current.height = video.videoHeight;
-              drawOverlay(overlayRef.current, [], false, showGhostOutline);
+              overlayRef.current.width = frameCanvas.width;
+              overlayRef.current.height = frameCanvas.height;
+              drawOverlay(overlayRef.current, [], false, showGhostOutline, frameCanvas);
             }
           } else {
             const stabilized = hysteresisRef.current.update(result.coach, performance.now());
@@ -240,9 +264,15 @@ export function CaptureCoach({
             setIsReady(stabilized.ready);
 
             if (overlayRef.current) {
-              overlayRef.current.width = video.videoWidth;
-              overlayRef.current.height = video.videoHeight;
-              drawOverlay(overlayRef.current, result.landmarks, stabilized.ready, showGhostOutline);
+              overlayRef.current.width = frameCanvas.width;
+              overlayRef.current.height = frameCanvas.height;
+              drawOverlay(
+                overlayRef.current,
+                result.landmarks,
+                stabilized.ready,
+                showGhostOutline,
+                frameCanvas
+              );
             }
 
             if (stabilized.ready && result.coach.ready) {
@@ -320,13 +350,9 @@ export function CaptureCoach({
               autoPlay
               playsInline
               muted
-              className="w-full h-full object-contain scale-x-[-1]"
+              className="absolute w-px h-px opacity-0 pointer-events-none"
             />
-            <canvas
-              ref={overlayRef}
-              aria-hidden="true"
-              className="absolute inset-0 w-full h-full object-contain pointer-events-none scale-x-[-1]"
-            />
+            <canvas ref={overlayRef} className="w-full h-full block" />
             {justCaptured && (
               <div className="absolute inset-0 bg-white/75 flex items-center justify-center pointer-events-none">
                 <span className="px-3.5 py-1.5 rounded-full bg-[var(--green-btn)] text-white text-xs font-extrabold shadow">
