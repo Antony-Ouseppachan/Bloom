@@ -6,14 +6,19 @@ import {
   type PointerEvent as ReactPointerEvent
 } from 'react';
 import {
+  AlertTriangle,
   CalendarCheck,
   Camera,
   Check,
+  CheckCircle2,
   ChevronLeft,
   ChevronRight,
   Download,
   MoveHorizontal,
   Play,
+  RotateCcw,
+  ScanFace,
+  ShieldAlert,
   Upload,
   X,
   ZoomIn,
@@ -21,15 +26,23 @@ import {
 } from 'lucide-react';
 import { type JourneyBrandId } from '@/data/brands/brandConfigs';
 import { adaptBwPlan } from '@/domain/beBodywise/specialistEngine';
-import { summariseProgress } from '@/domain/checkup/progressEngine';
+import { getVerifiedCheckups, summariseProgress } from '@/domain/checkup/progressEngine';
+import {
+  evaluateSamePerson,
+  type FaceReferenceEntry,
+  type SamePersonEvaluation
+} from '@/domain/face/match';
 import { computeStreak } from '@/domain/streak/streakEngine';
+import type { SamePersonStatus } from '@/domain/types';
 import {
   JourneyMontageModal,
   type MontageFrame
 } from '@/features/beBodywise/JourneyMontageModal';
+import { CaptureCoach } from '@/features/checkup/face/CaptureCoach';
 import { FaceAlignedCompare } from '@/features/checkup/face/FaceAlignedCompare';
+import { UploadCheck } from '@/features/checkup/face/UploadCheck';
 import { processPhotoOnDevice, type ProcessedPhoto } from '@/lib/image/processPhoto';
-import { getPhoto } from '@/lib/storage/photoStore';
+import { getFaceGallery, getPhoto } from '@/lib/storage/photoStore';
 import { useBrandStore } from '@/store/useBrandStore';
 import { Button, Card, Chip, Notice } from '@/ui';
 
@@ -124,11 +137,19 @@ export function BrandProgressPage({ brandId }: { brandId: JourneyBrandId }) {
   const useFaceCompare = brandId === 'man-matters';
   const slice = useBrandStore((s) => s.brands[brandId]);
   const addWeeklyPhoto = useBrandStore((s) => s.addWeeklyPhoto);
+  const updateRollingFaceGallery = useBrandStore((s) => s.updateRollingFaceGallery);
   const deleteAllPhotos = useBrandStore((s) => s.deleteAllPhotos);
+  const samePersonActive =
+    !isChild &&
+    (slice.faceCheckConsent ?? 'unset') === 'granted' &&
+    Boolean(slice.hasFaceReference);
 
   const stats = computeStreak(slice.startDate, slice.log);
+  const verifiedCheckups = samePersonActive
+    ? getVerifiedCheckups(slice.checkups)
+    : slice.checkups;
   const verdict = summariseProgress(slice.checkups, stats.doneCount, stats.consistencyPct);
-  const latestRating = slice.checkups[slice.checkups.length - 1]?.rating ?? null;
+  const latestRating = verifiedCheckups[verifiedCheckups.length - 1]?.rating ?? null;
   const coachNote = adaptBwPlan(latestRating, stats.consistencyPct);
 
   const currentWeek = Math.floor(stats.totalDaysSinceStart / 7);
@@ -145,6 +166,11 @@ export function BrandProgressPage({ brandId }: { brandId: JourneyBrandId }) {
     daysSinceLastWeekly !== null && daysSinceLastWeekly < 7 ? 7 - daysSinceLastWeekly : 0;
 
   const [pending, setPending] = useState<ProcessedPhoto | null>(null);
+  const [pendingEval, setPendingEval] = useState<SamePersonEvaluation | null>(null);
+  const [pendingEmbedding, setPendingEmbedding] = useState<number[] | null>(null);
+  const [pendingGoodQuality, setPendingGoodQuality] = useState(false);
+  const [isRetakeAfterUncertain, setIsRetakeAfterUncertain] = useState(false);
+  const [gallery, setGallery] = useState<FaceReferenceEntry[]>([]);
   const [rating, setRating] = useState(3);
   const [note, setNote] = useState('');
   const [error, setError] = useState<string | null>(null);
@@ -204,6 +230,17 @@ export function BrandProgressPage({ brandId }: { brandId: JourneyBrandId }) {
       videoRef.current.srcObject = streamRef.current;
     }
   }, [cameraOpen]);
+
+  useEffect(() => {
+    if (!samePersonActive) return;
+    let active = true;
+    void getFaceGallery().then((g) => {
+      if (active) setGallery(g);
+    });
+    return () => {
+      active = false;
+    };
+  }, [samePersonActive, slice.hasFaceReference]);
 
   useEffect(() => {
     let active = true;
@@ -287,8 +324,21 @@ export function BrandProgressPage({ brandId }: { brandId: JourneyBrandId }) {
     }
   };
 
+  const clearPending = () => {
+    if (pending) URL.revokeObjectURL(pending.previewUrl);
+    setPending(null);
+    setPendingEval(null);
+    setPendingEmbedding(null);
+    setPendingGoodQuality(false);
+  };
+
   const handleSave = async () => {
     if (!pending) return;
+    const status: SamePersonStatus | undefined = !samePersonActive
+      ? undefined
+      : pendingEval?.outcome === 'match'
+        ? 'match'
+        : 'unverified';
     await addWeeklyPhoto(
       brandId,
       pending.blob,
@@ -300,16 +350,32 @@ export function BrandProgressPage({ brandId }: { brandId: JourneyBrandId }) {
             : 'Progress photo'
           : `Week ${currentWeek} check-in`),
       undefined,
-      captureKind
+      captureKind,
+      status
     );
-    URL.revokeObjectURL(pending.previewUrl);
-    setPending(null);
+    if (
+      samePersonActive &&
+      pendingEval?.outcome === 'match' &&
+      pendingEmbedding &&
+      typeof pendingEval.score === 'number'
+    ) {
+      await updateRollingFaceGallery(
+        brandId,
+        pendingEmbedding,
+        pendingEval.score,
+        pendingGoodQuality
+      );
+      const refreshed = await getFaceGallery();
+      setGallery(refreshed);
+    }
+    clearPending();
+    setIsRetakeAfterUncertain(false);
     setNote('');
   };
 
-  const firstUrl = slice.checkups[0]?.photoKey ? urls[slice.checkups[0].photoKey] : undefined;
-  const lastUrl = slice.checkups[slice.checkups.length - 1]?.photoKey
-    ? urls[slice.checkups[slice.checkups.length - 1]!.photoKey!]
+  const firstUrl = verifiedCheckups[0]?.photoKey ? urls[verifiedCheckups[0].photoKey] : undefined;
+  const lastUrl = verifiedCheckups[verifiedCheckups.length - 1]?.photoKey
+    ? urls[verifiedCheckups[verifiedCheckups.length - 1]!.photoKey!]
     : undefined;
 
   return (
@@ -367,57 +433,177 @@ export function BrandProgressPage({ brandId }: { brandId: JourneyBrandId }) {
           </div>
 
           {cameraOpen ? (
-            <div className="space-y-3">
-              <div className="relative rounded-[18px] overflow-hidden border border-[var(--border)] bg-black">
-                <video
-                  ref={videoRef}
-                  autoPlay
-                  playsInline
-                  muted
-                  className="w-full max-h-[240px] object-cover scale-x-[-1]"
-                />
+            samePersonActive ? (
+              <CaptureCoach
+                title="Weekly photo check"
+                onCapture={(captured) => {
+                  const evaluation =
+                    captured.analysis.embedding && gallery.length > 0
+                      ? evaluateSamePerson(captured.analysis.embedding, gallery, {
+                          isRetakeAfterUncertain
+                        })
+                      : null;
+                  setPending({
+                    blob: captured.blob,
+                    previewUrl: captured.previewUrl,
+                    warnings: captured.analysis.coach.ready ? [] : [captured.analysis.coach.message]
+                  });
+                  setPendingEval(evaluation);
+                  setPendingEmbedding(captured.analysis.embedding);
+                  setPendingGoodQuality(captured.analysis.coach.ready);
+                  setCameraOpen(false);
+                }}
+                onCancel={() => setCameraOpen(false)}
+              />
+            ) : (
+              <div className="space-y-3">
+                <div className="relative rounded-[18px] overflow-hidden border border-[var(--border)] bg-black">
+                  <video
+                    ref={videoRef}
+                    autoPlay
+                    playsInline
+                    muted
+                    className="w-full max-h-[240px] object-cover scale-x-[-1]"
+                  />
+                </div>
+                <div className="flex flex-wrap gap-2">
+                  <Button type="button" onClick={() => void handleCapture()}>
+                    <Camera className="w-4 h-4 mr-1.5" aria-hidden="true" />
+                    Capture
+                  </Button>
+                  <Button type="button" variant="secondary" onClick={stopCamera}>
+                    <X className="w-4 h-4 mr-1" aria-hidden="true" />
+                    Cancel
+                  </Button>
+                </div>
               </div>
-              <div className="flex flex-wrap gap-2">
-                <Button type="button" onClick={() => void handleCapture()}>
-                  <Camera className="w-4 h-4 mr-1.5" aria-hidden="true" />
-                  Capture
-                </Button>
-                <Button type="button" variant="secondary" onClick={stopCamera}>
-                  <X className="w-4 h-4 mr-1" aria-hidden="true" />
-                  Cancel
-                </Button>
-              </div>
-            </div>
-          ) : (
-            <div className="flex flex-wrap gap-2.5">
-              <Button type="button" variant="secondary" onClick={() => void handleOpenCamera()}>
-                <Camera className="w-4 h-4 mr-1.5" aria-hidden="true" />
-                Use camera
-              </Button>
-              <label className="inline-flex items-center justify-center rounded-full px-4 min-h-[44px] text-sm font-bold border border-[var(--border)] bg-[var(--card-muted)] text-[var(--ink)] hover:border-[var(--green-btn)] transition-colors cursor-pointer">
-                <Upload className="w-4 h-4 mr-1.5" aria-hidden="true" />
-                <span>Upload</span>
-                <input
-                  type="file"
-                  accept="image/*"
-                  capture="user"
-                  aria-label="Upload progress photo"
-                  onChange={(e) => void handleFile(e)}
-                  className="sr-only"
+            )
+          ) : !pending ? (
+            <div className="grid grid-cols-2 gap-2.5">
+              <button
+                type="button"
+                onClick={() => {
+                  if (samePersonActive) setCameraOpen(true);
+                  else void handleOpenCamera();
+                }}
+                className="flex flex-col items-center justify-center gap-1.5 min-h-[96px] p-3.5 rounded-[16px] border border-[var(--green-btn)]/30 bg-[var(--green-soft)]/55 hover:bg-[var(--green-soft)] hover:border-[var(--green-btn)] transition-all cursor-pointer text-center"
+              >
+                <span className="w-9 h-9 rounded-full bg-[var(--green-btn)] text-white flex items-center justify-center shadow-sm">
+                  {samePersonActive ? (
+                    <ScanFace className="w-4 h-4" aria-hidden="true" />
+                  ) : (
+                    <Camera className="w-4 h-4" aria-hidden="true" />
+                  )}
+                </span>
+                <span className="text-xs font-extrabold text-[var(--ink)]">Live camera</span>
+                <span className="text-[11px] text-[var(--ink-muted)]">
+                  {samePersonActive ? 'Auto-capture' : 'Quick snap'}
+                </span>
+              </button>
+
+              {samePersonActive ? (
+                <UploadCheck
+                  variant="tile"
+                  gallery={gallery}
+                  isRetakeAfterUncertain={isRetakeAfterUncertain}
+                  onAnalyzed={(res) => {
+                    setPending({
+                      blob: res.blob,
+                      previewUrl: res.previewUrl,
+                      warnings: res.quality.warnings
+                    });
+                    setPendingEval(res.evaluation);
+                    setPendingEmbedding(res.embedding);
+                    setPendingGoodQuality(res.quality.goodForGallery);
+                  }}
                 />
-              </label>
+              ) : (
+                <label className="flex flex-col items-center justify-center gap-1.5 min-h-[96px] p-3.5 rounded-[16px] border border-[var(--border)] bg-[var(--card-muted)]/60 hover:bg-[var(--card-muted)] hover:border-[var(--green-btn)] transition-all cursor-pointer text-center">
+                  <span className="w-9 h-9 rounded-full bg-[var(--card)] border border-[var(--border)] flex items-center justify-center text-[var(--ink)]">
+                    <Upload className="w-4 h-4" aria-hidden="true" />
+                  </span>
+                  <span className="text-xs font-extrabold text-[var(--ink)]">Upload photo</span>
+                  <span className="text-[11px] text-[var(--ink-muted)]">From device</span>
+                  <input
+                    type="file"
+                    accept="image/*"
+                    capture="user"
+                    aria-label="Upload progress photo"
+                    onChange={(e) => void handleFile(e)}
+                    className="sr-only"
+                  />
+                </label>
+              )}
             </div>
-          )}
+          ) : null}
 
           {error && <Notice tone="berry">{error}</Notice>}
 
           {pending && (
             <div className="space-y-3">
-              <img
-                src={pending.previewUrl}
-                alt="Progress check-in preview"
-                className="w-full max-h-[220px] object-cover rounded-[14px]"
-              />
+              <div className="relative rounded-[16px] overflow-hidden border border-[var(--border)] bg-black/5">
+                <img
+                  src={pending.previewUrl}
+                  alt="Progress check-in preview"
+                  className="w-full max-h-[220px] object-cover"
+                />
+                <button
+                  type="button"
+                  aria-label="Discard photo"
+                  onClick={clearPending}
+                  className="absolute top-2 right-2 w-8 h-8 rounded-full bg-black/65 text-white flex items-center justify-center hover:bg-black/80 transition-colors cursor-pointer"
+                >
+                  <X className="w-4 h-4" aria-hidden="true" />
+                </button>
+              </div>
+              {pendingEval && pendingEval.outcome === 'match' && (
+                <div className="flex items-center gap-2 px-3.5 py-2.5 rounded-xl bg-[var(--green-soft)] text-[var(--green-btn)] text-xs font-bold">
+                  <CheckCircle2 className="w-4 h-4 shrink-0" aria-hidden="true" />
+                  <span>
+                    <strong>{pendingEval.message}</strong> Counts toward progress.
+                  </span>
+                </div>
+              )}
+              {pendingEval && pendingEval.outcome === 'uncertain' && (
+                <Notice tone="warn">
+                  <div className="space-y-2">
+                    <p className="m-0 flex items-center gap-1.5 font-bold">
+                      <AlertTriangle className="w-4 h-4 shrink-0" aria-hidden="true" />
+                      <span>{pendingEval.message}</span>
+                    </p>
+                    <Button
+                      type="button"
+                      variant="secondary"
+                      onClick={() => {
+                        clearPending();
+                        setIsRetakeAfterUncertain(true);
+                        setCameraOpen(true);
+                      }}
+                    >
+                      Retake straight-on photo
+                    </Button>
+                  </div>
+                </Notice>
+              )}
+              {pendingEval && pendingEval.outcome === 'no-match' && (
+                <div className="rounded-[16px] border border-[#f0c7cd] bg-[#fdf4f5] dark:bg-[#2a1518] dark:border-[#6e2b33] p-3.5 space-y-2.5">
+                  <p className="m-0 flex items-center gap-1.5 text-xs font-bold text-[#b4233c] dark:text-[#ff9aa8]">
+                    <ShieldAlert className="w-4 h-4 shrink-0" aria-hidden="true" />
+                    <span>{pendingEval.message}</span>
+                  </p>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      clearPending();
+                      setCameraOpen(true);
+                    }}
+                    className="inline-flex items-center justify-center gap-1.5 min-h-[36px] px-3 py-1.5 rounded-xl border border-[var(--border)] bg-[var(--card)] hover:bg-[var(--card-muted)] text-xs font-bold text-[var(--ink)] transition-colors cursor-pointer"
+                  >
+                    <RotateCcw className="w-3.5 h-3.5" aria-hidden="true" />
+                    <span>Retake photo</span>
+                  </button>
+                </div>
+              )}
               <label className="flex flex-col gap-1 text-sm font-bold">
                 <span>
                   {isChild ? 'How is your child feeling? (1–5)' : 'How does it look/feel? (1–5)'}
@@ -465,7 +651,7 @@ export function BrandProgressPage({ brandId }: { brandId: JourneyBrandId }) {
         <Card className="space-y-3">
           <div className="flex items-center justify-between gap-2">
             <h2 className="text-lg font-extrabold m-0">Compare Week 0 vs. Latest</h2>
-            {firstUrl && lastUrl && slice.checkups.length >= 2 && (
+            {firstUrl && lastUrl && verifiedCheckups.length >= 2 && (
               <button
                 type="button"
                 onClick={() => setMontageOpen(true)}
@@ -476,7 +662,7 @@ export function BrandProgressPage({ brandId }: { brandId: JourneyBrandId }) {
               </button>
             )}
           </div>
-          {firstUrl && lastUrl && slice.checkups.length >= 2 ? (
+          {firstUrl && lastUrl && verifiedCheckups.length >= 2 ? (
             useFaceCompare ? (
               <FaceAlignedCompare firstUrl={firstUrl} lastUrl={lastUrl} />
             ) : (
@@ -727,7 +913,7 @@ export function BrandProgressPage({ brandId }: { brandId: JourneyBrandId }) {
 
       {montageOpen &&
         (() => {
-          const montageFrames: MontageFrame[] = slice.checkups.flatMap((c, idx) => {
+          const montageFrames: MontageFrame[] = verifiedCheckups.flatMap((c, idx) => {
             const url = c.photoKey ? urls[c.photoKey] : undefined;
             if (!url) return [];
             return [

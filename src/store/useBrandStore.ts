@@ -7,12 +7,20 @@ import {
   type JourneyBrandId
 } from '@/data/brands/brandConfigs';
 import { earnSeeds } from '@/domain/rewards/rewardsEngine';
+import { updateReferenceGallery, type FaceReferenceEntry } from '@/domain/face/match';
 import { restDayRule } from '@/domain/streak/streakEngine';
-import type { CheckupRecord, LogEntry } from '@/domain/types';
+import type { CheckupRecord, LogEntry, SamePersonStatus } from '@/domain/types';
 import type { ShelfPrescription } from '@/features/brandJourney/PrescriptionSection';
 import { systemClock, todayLocalISO, type Clock } from '@/lib/date';
 import { safeLocalStorage } from '@/lib/storage/localStorageAdapter';
-import { clearAllPhotos, savePhoto } from '@/lib/storage/photoStore';
+import {
+  clearAllFaceData,
+  clearAllPhotos,
+  getFaceGallery,
+  saveFaceAvatar,
+  saveFaceGallery,
+  savePhoto
+} from '@/lib/storage/photoStore';
 import type { BwGender } from './useBeBodywiseStore';
 
 export interface BrandShelfItem {
@@ -69,6 +77,10 @@ export interface BrandSliceState {
   mythCorrectCount: number;
   checkups: CheckupRecord[];
   prescriptions: ShelfPrescription[];
+  faceCheckConsent?: 'unset' | 'granted' | 'skipped';
+  hasFaceReference?: boolean;
+  hasFaceAvatar?: boolean;
+  avatarUpdatedAt?: number;
 }
 
 export function createInitialBrandSlice(): BrandSliceState {
@@ -93,7 +105,11 @@ export function createInitialBrandSlice(): BrandSliceState {
     mythDailyAnsweredIds: [],
     mythCorrectCount: 0,
     checkups: [],
-    prescriptions: []
+    prescriptions: [],
+    faceCheckConsent: 'unset',
+    hasFaceReference: false,
+    hasFaceAvatar: false,
+    avatarUpdatedAt: 0
   };
 }
 
@@ -187,8 +203,24 @@ interface MultiBrandStore {
     rating: number,
     note?: string,
     clock?: Clock,
-    kind?: 'weekly' | 'snap'
+    kind?: 'weekly' | 'snap',
+    samePersonStatus?: SamePersonStatus
   ) => Promise<void>;
+  setFaceConsent: (brandId: JourneyBrandId, consent: 'unset' | 'granted' | 'skipped') => void;
+  saveFaceEnrolment: (
+    brandId: JourneyBrandId,
+    gallery: FaceReferenceEntry[],
+    avatarBlob: Blob | null
+  ) => Promise<void>;
+  updateProfileAvatar: (brandId: JourneyBrandId, avatarBlob: Blob) => Promise<void>;
+  updateRollingFaceGallery: (
+    brandId: JourneyBrandId,
+    embedding: number[],
+    score: number,
+    goodQuality: boolean,
+    clock?: Clock
+  ) => Promise<void>;
+  deleteMyFaceData: (brandId: JourneyBrandId) => Promise<void>;
   deleteAllPhotos: (brandId: JourneyBrandId) => Promise<void>;
   answerDailyMyth: (
     brandId: JourneyBrandId,
@@ -405,7 +437,8 @@ export const useBrandStore = create<MultiBrandStore>()(
         rating,
         note = '',
         clock = systemClock,
-        kind = 'weekly'
+        kind = 'weekly',
+        samePersonStatus
       ) => {
         const s = get().brands[brandId];
         const weekIndex = s.checkups.length;
@@ -421,9 +454,77 @@ export const useBrandStore = create<MultiBrandStore>()(
                 photoKey: key,
                 rating,
                 note: note.trim(),
-                kind
+                kind,
+                ...(samePersonStatus ? { samePersonStatus } : {})
               }
             ]
+          })
+        }));
+      },
+
+      setFaceConsent: (brandId, consent) =>
+        set((state) => ({
+          brands: updateSlice(state.brands, brandId, { faceCheckConsent: consent })
+        })),
+
+      saveFaceEnrolment: async (brandId, gallery, avatarBlob) => {
+        await saveFaceGallery(gallery);
+        if (avatarBlob) {
+          await saveFaceAvatar(avatarBlob);
+        }
+        set((state) => ({
+          brands: updateSlice(state.brands, brandId, {
+            faceCheckConsent: 'granted',
+            hasFaceReference: gallery.length > 0,
+            hasFaceAvatar: Boolean(avatarBlob),
+            avatarUpdatedAt: avatarBlob ? Date.now() : 0
+          })
+        }));
+      },
+
+      updateProfileAvatar: async (brandId, avatarBlob) => {
+        await saveFaceAvatar(avatarBlob);
+        set((state) => ({
+          brands: updateSlice(state.brands, brandId, {
+            hasFaceAvatar: true,
+            avatarUpdatedAt: Date.now()
+          })
+        }));
+      },
+
+      updateRollingFaceGallery: async (
+        brandId,
+        embedding,
+        score,
+        goodQuality,
+        clock = systemClock
+      ) => {
+        const current = await getFaceGallery();
+        if (current.length === 0) return;
+        const next = updateReferenceGallery(current, {
+          id: `match-${Date.now()}`,
+          embedding,
+          score,
+          goodQuality,
+          createdAt: todayLocalISO(clock)
+        });
+        if (next !== current) {
+          await saveFaceGallery(next);
+          set((state) => ({
+            brands: updateSlice(state.brands, brandId, { hasFaceReference: next.length > 0 })
+          }));
+        }
+      },
+
+      deleteMyFaceData: async (brandId) => {
+        await clearAllFaceData();
+        set((state) => ({
+          brands: updateSlice(state.brands, brandId, {
+            checkups: [],
+            faceCheckConsent: 'unset',
+            hasFaceReference: false,
+            hasFaceAvatar: false,
+            avatarUpdatedAt: 0
           })
         }));
       },

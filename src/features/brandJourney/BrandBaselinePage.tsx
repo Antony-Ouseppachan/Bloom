@@ -3,6 +3,8 @@ import { useNavigate } from 'react-router-dom';
 import { motion, useReducedMotion } from 'motion/react';
 import { Camera, RotateCcw, Upload, X } from 'lucide-react';
 import { BRAND_JOURNEY_CONFIGS, type JourneyBrandId } from '@/data/brands/brandConfigs';
+import { ConsentScreen } from '@/features/checkup/face/ConsentScreen';
+import { EnrolFlow } from '@/features/checkup/face/EnrolFlow';
 import { processPhotoOnDevice, type ProcessedPhoto } from '@/lib/image/processPhoto';
 import { useBrandStore } from '@/store/useBrandStore';
 import { Button, Card, Chip, Notice } from '@/ui';
@@ -76,7 +78,12 @@ function PoseAnimation() {
 export function BrandBaselinePage({ brandId }: { brandId: JourneyBrandId }) {
   const cfg = BRAND_JOURNEY_CONFIGS[brandId];
   const navigate = useNavigate();
+  const slice = useBrandStore((s) => s.brands[brandId]);
   const addWeeklyPhoto = useBrandStore((s) => s.addWeeklyPhoto);
+  const setFaceConsent = useBrandStore((s) => s.setFaceConsent);
+  const saveFaceEnrolment = useBrandStore((s) => s.saveFaceEnrolment);
+  const faceCheckConsent = slice.faceCheckConsent ?? 'unset';
+  const hasFaceReference = slice.hasFaceReference ?? false;
 
   const [pending, setPending] = useState<ProcessedPhoto | null>(null);
   const [saved, setSaved] = useState(false);
@@ -194,7 +201,31 @@ export function BrandBaselinePage({ brandId }: { brandId: JourneyBrandId }) {
             </p>
           )}
         </div>
-        {!isChild && <PoseAnimation />}
+        {!isChild && faceCheckConsent === 'unset' && !saved ? (
+          <ConsentScreen
+            onConsent={() => setFaceConsent(brandId, 'granted')}
+            onSkip={() => setFaceConsent(brandId, 'skipped')}
+          />
+        ) : !isChild && faceCheckConsent === 'granted' && !hasFaceReference && !saved ? (
+          <EnrolFlow
+            onComplete={async (gallery, avatarBlob, baselineBlob) => {
+              await saveFaceEnrolment(brandId, gallery, avatarBlob);
+              await addWeeklyPhoto(
+                brandId,
+                baselineBlob,
+                3,
+                'Week 0 baseline',
+                undefined,
+                'weekly',
+                'match'
+              );
+              setSaved(true);
+            }}
+            onCancel={() => setFaceConsent(brandId, 'skipped')}
+          />
+        ) : (
+          <>
+            {!isChild && <PoseAnimation />}
 
         {cameraOpen ? (
           <div className="space-y-3">
@@ -282,6 +313,8 @@ export function BrandBaselinePage({ brandId }: { brandId: JourneyBrandId }) {
               </Button>
             )}
           </div>
+        )}
+          </>
         )}
       </Card>
     </div>
