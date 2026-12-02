@@ -23,14 +23,14 @@ export function BeBodywiseLayout() {
     }`;
 
   return (
-    <div className="space-y-6 pb-6">
+    <div className={`space-y-6 ${showTabs && !isOnboarding ? 'pb-24' : 'pb-6'}`}>
       <Outlet />
 
       {showTabs && !isOnboarding && (
-        <div className="px-4 pt-2 no-print">
+        <div className="fixed bottom-4 left-0 right-0 z-40 px-4 no-print pointer-events-none">
           <nav
             aria-label="Be Bodywise journey"
-            className="glass-nav border-[1.5px] border-[var(--border)] shadow-[var(--shadow-lifted)] rounded-full h-[54px] grid grid-cols-4 p-1 gap-1 max-w-[420px] mx-auto"
+            className="pointer-events-auto glass-nav border-[1.5px] border-[var(--border)] shadow-[var(--shadow-lifted)] rounded-full h-[54px] grid grid-cols-4 p-1 gap-1 max-w-[420px] mx-auto"
           >
             <NavLink to="/be-bodywise/today" className={tabClass}>
               <Sparkles className="w-4 h-4" aria-hidden="true" />
