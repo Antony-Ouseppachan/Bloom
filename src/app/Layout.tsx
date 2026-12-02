@@ -1,5 +1,5 @@
 import { lazy, Suspense, useEffect, useState } from 'react';
-import { NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom';
+import { Link, NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom';
 import { ArrowLeftRight, BookOpen, Moon, ShoppingBag, Sun, Trash2, X } from 'lucide-react';
 import { BRAND } from '@/brand/constants';
 import { Logo } from '@/brand/Logo';
@@ -211,7 +211,13 @@ export function AppLayout() {
               <span className="hidden sm:inline">Switch</span>
             </button>
 
-            <Logo variant="horizontal" size="sm" />
+            <Link
+              to="/"
+              aria-label="Bloom cube home"
+              className="inline-flex items-center rounded-full px-1 py-1 hover:opacity-85 transition-opacity focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--green)]"
+            >
+              <Logo variant="horizontal" size="sm" />
+            </Link>
           </div>
 
           <div className="flex items-center gap-1.5 sm:gap-2">
