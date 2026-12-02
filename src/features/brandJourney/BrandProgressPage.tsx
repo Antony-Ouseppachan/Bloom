@@ -39,6 +39,8 @@ import {
   type MontageFrame
 } from '@/features/beBodywise/JourneyMontageModal';
 import { CaptureCoach } from '@/features/checkup/face/CaptureCoach';
+import { ConsentScreen } from '@/features/checkup/face/ConsentScreen';
+import { EnrolFlow } from '@/features/checkup/face/EnrolFlow';
 import { FaceAlignedCompare } from '@/features/checkup/face/FaceAlignedCompare';
 import { UploadCheck } from '@/features/checkup/face/UploadCheck';
 import { processPhotoOnDevice, type ProcessedPhoto } from '@/lib/image/processPhoto';
@@ -137,12 +139,13 @@ export function BrandProgressPage({ brandId }: { brandId: JourneyBrandId }) {
   const useFaceCompare = brandId === 'man-matters';
   const slice = useBrandStore((s) => s.brands[brandId]);
   const addWeeklyPhoto = useBrandStore((s) => s.addWeeklyPhoto);
+  const setFaceConsent = useBrandStore((s) => s.setFaceConsent);
+  const saveFaceEnrolment = useBrandStore((s) => s.saveFaceEnrolment);
   const updateRollingFaceGallery = useBrandStore((s) => s.updateRollingFaceGallery);
   const deleteAllPhotos = useBrandStore((s) => s.deleteAllPhotos);
-  const samePersonActive =
-    !isChild &&
-    (slice.faceCheckConsent ?? 'unset') === 'granted' &&
-    Boolean(slice.hasFaceReference);
+  const faceCheckConsent = slice.faceCheckConsent ?? 'unset';
+  const hasFaceReference = Boolean(slice.hasFaceReference);
+  const samePersonActive = !isChild && faceCheckConsent === 'granted' && hasFaceReference;
 
   const stats = computeStreak(slice.startDate, slice.log);
   const verifiedCheckups = samePersonActive
@@ -432,7 +435,31 @@ export function BrandProgressPage({ brandId }: { brandId: JourneyBrandId }) {
             </div>
           </div>
 
-          {cameraOpen ? (
+          {!isChild && !samePersonActive && faceCheckConsent === 'unset' ? (
+            <ConsentScreen
+              onConsent={() => setFaceConsent(brandId, 'granted')}
+              onSkip={() => setFaceConsent(brandId, 'skipped')}
+            />
+          ) : !isChild && faceCheckConsent === 'granted' && !hasFaceReference ? (
+            <EnrolFlow
+              onComplete={async (enrolledGallery, avatarBlob, baselineBlob) => {
+                await saveFaceEnrolment(brandId, enrolledGallery, avatarBlob);
+                setGallery(enrolledGallery);
+                if (slice.checkups.length === 0) {
+                  await addWeeklyPhoto(
+                    brandId,
+                    baselineBlob,
+                    3,
+                    'Week 0 baseline',
+                    undefined,
+                    'weekly',
+                    'match'
+                  );
+                }
+              }}
+              onCancel={() => setFaceConsent(brandId, 'skipped')}
+            />
+          ) : cameraOpen ? (
             samePersonActive ? (
               <CaptureCoach
                 title="Weekly photo check"
@@ -533,6 +560,16 @@ export function BrandProgressPage({ brandId }: { brandId: JourneyBrandId }) {
                     className="sr-only"
                   />
                 </label>
+              )}
+              {!isChild && !samePersonActive && (
+                <button
+                  type="button"
+                  onClick={() => setFaceConsent(brandId, 'granted')}
+                  className="col-span-2 inline-flex items-center justify-center gap-1.5 min-h-[40px] px-3 py-2 rounded-xl border border-[var(--green-btn)]/35 bg-[var(--green-soft)]/50 hover:bg-[var(--green-soft)] text-xs font-bold text-[var(--green-btn)] transition-colors cursor-pointer"
+                >
+                  <ScanFace className="w-4 h-4" aria-hidden="true" />
+                  <span>Enable face detection &amp; auto-capture</span>
+                </button>
               )}
             </div>
           ) : null}
