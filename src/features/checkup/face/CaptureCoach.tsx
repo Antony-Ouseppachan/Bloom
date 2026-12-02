@@ -80,6 +80,9 @@ export function CaptureCoach({
   const [isReady, setIsReady] = useState(false);
   const [countdown, setCountdown] = useState<number | null>(null);
   const [cameraError, setCameraError] = useState<string | null>(null);
+  const [videoAspect, setVideoAspect] = useState<number | null>(null);
+  const [justCaptured, setJustCaptured] = useState(false);
+  const targetYaw = enrolTarget?.targetYaw;
 
   const stopTracks = useCallback(() => {
     if (streamRef.current) {
@@ -106,6 +109,12 @@ export function CaptureCoach({
 
     const analysis =
       lastAnalysisRef.current ?? (await analyzeFrame(cap, { mode: 'IMAGE', enrol: enrolTarget }));
+
+    readySinceRef.current = null;
+    setCountdown(null);
+    setIsReady(false);
+    setJustCaptured(true);
+    window.setTimeout(() => setJustCaptured(false), 450);
 
     cap.toBlob(
       (blob) => {
@@ -160,6 +169,14 @@ export function CaptureCoach({
     };
   }, [stopTracks]);
 
+  // Reset readiness when moving to a new enrolment step
+  useEffect(() => {
+    hysteresisRef.current = new CoachHysteresis(FACE_CHECK_CONFIG.timing.hysteresisMs);
+    readySinceRef.current = null;
+    setCountdown(null);
+    setIsReady(false);
+  }, [targetYaw]);
+
   // ~15 fps live coaching loop
   useEffect(() => {
     if (!modelReady || cameraError) return;
@@ -171,8 +188,15 @@ export function CaptureCoach({
       if (!active) return;
       const video = videoRef.current;
       if (video && video.readyState >= 2 && video.videoWidth > 0) {
+        setVideoAspect((prev) => {
+          const next = video.videoWidth / video.videoHeight;
+          return prev && Math.abs(prev - next) < 0.01 ? prev : next;
+        });
         try {
-          const result = await analyzeFrame(video, { mode: 'VIDEO', enrol: enrolTarget });
+          const result = await analyzeFrame(video, {
+            mode: 'VIDEO',
+            enrol: targetYaw ? { targetYaw } : undefined
+          });
           if (!active) return;
           lastAnalysisRef.current = result;
           if (result.modelFallback) {
@@ -198,7 +222,7 @@ export function CaptureCoach({
               drawOverlay(overlayRef.current, result.landmarks, stabilized.ready, showGhostOutline);
             }
 
-            if (stabilized.ready) {
+            if (stabilized.ready && result.coach.ready) {
               const now = performance.now();
               if (readySinceRef.current === null) {
                 readySinceRef.current = now;
@@ -241,15 +265,7 @@ export function CaptureCoach({
       active = false;
       window.clearTimeout(timer);
     };
-  }, [
-    analyzeFrame,
-    cameraError,
-    enrolTarget,
-    modelReady,
-    performCapture,
-    reduced,
-    showGhostOutline
-  ]);
+  }, [analyzeFrame, cameraError, modelReady, performCapture, reduced, showGhostOutline, targetYaw]);
 
   return (
     <div className="space-y-3 rounded-[20px] border-2 border-[var(--green)] bg-[var(--card)] p-4">
@@ -272,7 +288,10 @@ export function CaptureCoach({
         <Notice tone="warn">{cameraError}</Notice>
       ) : (
         <>
-          <div className="relative rounded-[16px] overflow-hidden bg-black aspect-[4/3] max-w-[360px] mx-auto">
+          <div
+            className="relative rounded-[16px] overflow-hidden bg-black max-w-[360px] mx-auto"
+            style={{ aspectRatio: videoAspect ? String(videoAspect) : '4 / 3' }}
+          >
             <video
               ref={videoRef}
               autoPlay
@@ -285,7 +304,14 @@ export function CaptureCoach({
               aria-hidden="true"
               className="absolute inset-0 w-full h-full object-contain pointer-events-none scale-x-[-1]"
             />
-            {countdown !== null && (
+            {justCaptured && (
+              <div className="absolute inset-0 bg-white/75 flex items-center justify-center pointer-events-none">
+                <span className="px-3.5 py-1.5 rounded-full bg-[var(--green-btn)] text-white text-xs font-extrabold shadow">
+                  Captured!
+                </span>
+              </div>
+            )}
+            {countdown !== null && !justCaptured && (
               <div className="absolute inset-0 flex items-center justify-center pointer-events-none">
                 <span className="w-16 h-16 rounded-full bg-black/65 text-white text-3xl font-extrabold flex items-center justify-center">
                   {countdown}

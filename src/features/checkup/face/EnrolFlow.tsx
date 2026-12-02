@@ -289,6 +289,26 @@ export function EnrolFlow({ onComplete, onCancel }: EnrolFlowProps) {
           {frames.length}/3 frames saved
         </span>
       </div>
+
+      {frames.length > 0 && (
+        <div className="flex items-center gap-2 pt-1" aria-label="Captured frames">
+          {frames.map((frame, idx) => (
+            <div
+              key={`${idx}-${frame.previewUrl}`}
+              className="relative w-14 h-14 rounded-xl overflow-hidden border-2 border-[var(--green-btn)] bg-black/5 shrink-0"
+            >
+              <img
+                src={frame.previewUrl}
+                alt={`Captured frame ${idx + 1}`}
+                className="w-full h-full object-cover scale-x-[-1]"
+              />
+              <span className="absolute bottom-0.5 right-0.5 px-1 rounded bg-black/70 text-[10px] font-bold text-white">
+                {idx + 1}/3
+              </span>
+            </div>
+          ))}
+        </div>
+      )}
     </div>
   );
 }
