@@ -53,7 +53,7 @@ export const FACE_CHECK_CONFIG: FaceCheckConfig = FaceCheckConfigSchema.parse({
   thresholds: {
     tHigh: 0.76,
     tLow: 0.58,
-    enrolMinPairwise: 0.6,
+    enrolMinPairwise: 0.35,
     maxGallerySize: 8
   },
   timing: {
