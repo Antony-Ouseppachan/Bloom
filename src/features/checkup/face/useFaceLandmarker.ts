@@ -239,7 +239,7 @@ export function useFaceLandmarker(enabled: boolean) {
           res = lm.detect?.(canvas);
         }
         landmarks = (res?.faceLandmarks ?? []) as LandmarkPoint[][];
-      } else {
+      } else if (opts.mode === 'IMAGE') {
         landmarks = inferFallbackLandmarks(imageData.data, w, h);
       }
 

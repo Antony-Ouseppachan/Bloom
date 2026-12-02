@@ -270,13 +270,13 @@ export function CaptureCoach({
         <Notice tone="warn">{cameraError}</Notice>
       ) : (
         <>
-          <div className="relative rounded-[16px] overflow-hidden bg-black aspect-square max-w-[340px] mx-auto">
+          <div className="relative rounded-[16px] overflow-hidden bg-black aspect-[4/3] max-w-[360px] mx-auto">
             <video
               ref={videoRef}
               autoPlay
               playsInline
               muted
-              className="w-full h-full object-cover scale-x-[-1]"
+              className="w-full h-full object-contain scale-x-[-1]"
             />
             <canvas
               ref={overlayRef}
