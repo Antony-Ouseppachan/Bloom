@@ -6,6 +6,7 @@ import { Logo } from '@/brand/Logo';
 import type { JourneyBrandId } from '@/data/brands/brandConfigs';
 import type { CubeFace, CubeFaceId } from '@/data/cube';
 import { computeStreak } from '@/domain/streak/streakEngine';
+import { ProfileAvatar } from '@/features/checkup/face/ProfileAvatar';
 import { useBeBodywiseStore } from '@/store/useBeBodywiseStore';
 import { useBrandStore } from '@/store/useBrandStore';
 import { useActiveJourney, useJourneyStore } from '@/store/useJourneyStore';
@@ -186,21 +187,21 @@ export function AppLayout() {
 
       <header className="sticky top-3 z-40 w-full max-w-[1060px] mx-auto px-4 no-print">
         <div className="glass-nav border-[1.5px] border-[var(--border)] rounded-full px-3 py-1.5 shadow-[var(--shadow-card)] flex items-center justify-between gap-3">
-          <div className="flex items-center gap-2.5">
+          <div className="flex items-center gap-2">
             <button
               type="button"
               aria-label="Switch brand"
               onClick={() => setCubeOverlayOpen(true)}
-              className="inline-flex items-center gap-1.5 min-h-[40px] px-3.5 rounded-full bg-[var(--card-muted)] border border-[var(--border)] text-[var(--ink)] font-bold text-xs hover:border-[var(--green)] transition-colors cursor-pointer"
+              className="inline-flex items-center gap-1.5 min-h-[38px] px-2.5 sm:px-3.5 rounded-full bg-[var(--card-muted)] border border-[var(--border)] text-[var(--ink)] font-bold text-xs hover:border-[var(--green)] transition-colors cursor-pointer"
             >
               <ArrowLeftRight className="w-3.5 h-3.5" aria-hidden="true" />
-              <span>Switch</span>
+              <span className="hidden sm:inline">Switch</span>
             </button>
 
             <Logo variant="horizontal" size="sm" />
           </div>
 
-          <div className="flex items-center gap-2">
+          <div className="flex items-center gap-1.5 sm:gap-2">
             {currentBrand && (
               <>
                 {currentHasProfile && (
@@ -208,7 +209,7 @@ export function AppLayout() {
                     type="button"
                     aria-label={`${currentPetals} Petals — View Petals balance`}
                     onClick={() => setPetalsModalOpen(true)}
-                    className="inline-flex items-center gap-1 min-h-[38px] px-3 rounded-full bg-[var(--green-soft)] border border-[var(--green)]/35 text-xs font-bold text-[var(--green-btn)] dark:text-[var(--green-light)] hover:border-[var(--green)] transition-colors cursor-pointer"
+                    className="inline-flex items-center gap-1 min-h-[36px] px-2.5 sm:px-3 rounded-full bg-[var(--green-soft)] border border-[var(--green)]/35 text-xs font-bold text-[var(--green-btn)] dark:text-[var(--green-light)] hover:border-[var(--green)] transition-colors cursor-pointer"
                   >
                     <span>🌸 {currentPetals}</span>
                   </button>
@@ -217,7 +218,7 @@ export function AppLayout() {
                   type="button"
                   aria-label="Myth or fact"
                   onClick={() => setMythModalOpen(true)}
-                  className="inline-flex items-center gap-1.5 min-h-[38px] px-3 rounded-full bg-[var(--card-muted)] border border-[var(--border)] text-xs font-bold text-[var(--green-btn)] dark:text-[var(--green-light)] hover:border-[var(--green)] transition-colors cursor-pointer"
+                  className="inline-flex items-center gap-1.5 min-h-[36px] px-2.5 sm:px-3 rounded-full bg-[var(--card-muted)] border border-[var(--border)] text-xs font-bold text-[var(--green-btn)] dark:text-[var(--green-light)] hover:border-[var(--green)] transition-colors cursor-pointer"
                 >
                   <BookOpen className="w-3.5 h-3.5" aria-hidden="true" />
                   <span className="hidden sm:inline">Myth or fact</span>
@@ -227,7 +228,7 @@ export function AppLayout() {
                     type="button"
                     aria-label="Delete profile"
                     onClick={() => setDeleteConfirmOpen(true)}
-                    className="inline-flex items-center gap-1.5 min-h-[38px] px-3 rounded-full bg-[var(--card-muted)] border border-[var(--border)] text-xs font-bold text-[#c92a2a] dark:text-[#ff8787] hover:border-[#c92a2a]/60 transition-colors cursor-pointer"
+                    className="inline-flex items-center gap-1.5 min-h-[36px] px-2.5 sm:px-3 rounded-full bg-[var(--card-muted)] border border-[var(--border)] text-xs font-bold text-[#c92a2a] dark:text-[#ff8787] hover:border-[#c92a2a]/60 transition-colors cursor-pointer"
                   >
                     <Trash2 className="w-3.5 h-3.5" aria-hidden="true" />
                     <span className="hidden sm:inline">Delete profile</span>
@@ -246,7 +247,7 @@ export function AppLayout() {
               type="button"
               onClick={toggleTheme}
               aria-label={theme === 'dark' ? 'Switch to light mode' : 'Switch to dark mode'}
-              className="inline-flex items-center justify-center min-w-[40px] min-h-[40px] rounded-full bg-[var(--card-muted)] border border-[var(--border)] text-[var(--ink)] cursor-pointer hover:border-[var(--green)] transition-colors"
+              className="inline-flex items-center justify-center min-w-[36px] min-h-[36px] sm:min-w-[40px] sm:min-h-[40px] rounded-full bg-[var(--card-muted)] border border-[var(--border)] text-[var(--ink)] cursor-pointer hover:border-[var(--green)] transition-colors"
             >
               {theme === 'dark' ? (
                 <Sun className="w-4 h-4" aria-hidden="true" />
@@ -254,6 +255,16 @@ export function AppLayout() {
                 <Moon className="w-4 h-4" aria-hidden="true" />
               )}
             </button>
+            {isBeBodywise && bwSlice.hasFaceAvatar && (
+              <button
+                type="button"
+                aria-label="View profile & progress"
+                onClick={() => navigate('/be-bodywise/progress')}
+                className="inline-flex items-center justify-center rounded-full cursor-pointer hover:opacity-90 transition-opacity shrink-0"
+              >
+                <ProfileAvatar hasFaceAvatar={bwSlice.hasFaceAvatar} size={34} />
+              </button>
+            )}
           </div>
         </div>
       </header>

@@ -48,6 +48,16 @@ export function ProfileAvatar({
     );
   }
 
+  if (hasFaceAvatar) {
+    return (
+      <span
+        style={{ width: size, height: size }}
+        className="inline-block rounded-full bg-[var(--card-muted)] border-2 border-[var(--green-btn)] shrink-0"
+        aria-hidden="true"
+      />
+    );
+  }
+
   if (fallbackGender) {
     return <Avatar3D variant={fallbackGender} selected size={size} />;
   }
