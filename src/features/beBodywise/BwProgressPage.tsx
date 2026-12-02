@@ -5,6 +5,8 @@ import {
   Camera,
   Check,
   CheckCircle2,
+  ChevronLeft,
+  ChevronRight,
   RotateCcw,
   ScanFace,
   ShieldAlert,
@@ -76,10 +78,27 @@ export function BwProgressPage() {
   const [cameraOpen, setCameraOpen] = useState(false);
   const [deleteFaceOpen, setDeleteFaceOpen] = useState(false);
   const [deleteFaceCountdown, setDeleteFaceCountdown] = useState(5);
+  const [viewerIndex, setViewerIndex] = useState<number | null>(null);
   const [urls, setUrls] = useState<Record<string, string>>({});
 
   const videoRef = useRef<HTMLVideoElement | null>(null);
   const streamRef = useRef<MediaStream | null>(null);
+
+  useEffect(() => {
+    if (viewerIndex === null) return;
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') setViewerIndex(null);
+      else if (e.key === 'ArrowLeft') {
+        setViewerIndex((prev) =>
+          prev === null ? null : (prev - 1 + checkups.length) % checkups.length
+        );
+      } else if (e.key === 'ArrowRight') {
+        setViewerIndex((prev) => (prev === null ? null : (prev + 1) % checkups.length));
+      }
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [checkups.length, viewerIndex]);
 
   useEffect(() => {
     if (!deleteFaceOpen) return;
@@ -674,9 +693,11 @@ export function BwProgressPage() {
               const isSnap = c.kind === 'snap';
               const isUnverified = c.samePersonStatus === 'unverified';
               return (
-                <div
+                <button
                   key={c.photoKey ?? idx}
-                  className="rounded-[16px] border border-[var(--border)] bg-[var(--card-muted)]/60 overflow-hidden"
+                  type="button"
+                  onClick={() => thumb && setViewerIndex(idx)}
+                  className="rounded-[16px] border border-[var(--border)] bg-[var(--card-muted)]/60 overflow-hidden text-left hover:border-[var(--green-btn)] transition-colors cursor-pointer"
                 >
                   {thumb ? (
                     <img
@@ -701,12 +722,89 @@ export function BwProgressPage() {
                     )}
                     <div className="text-[11px] text-[var(--ink-muted)] truncate">{c.date}</div>
                   </div>
-                </div>
+                </button>
               );
             })}
           </div>
         </Card>
       )}
+
+      {viewerIndex !== null &&
+        checkups[viewerIndex] &&
+        (() => {
+          const item = checkups[viewerIndex]!;
+          const photoUrl = item.photoKey ? urls[item.photoKey] : undefined;
+          const isSnap = item.kind === 'snap';
+          const label =
+            viewerIndex === 0 ? 'Week 0' : isSnap ? 'In-between snap' : 'Weekly check-in';
+          return (
+            <div
+              role="dialog"
+              aria-modal="true"
+              aria-labelledby="timeline-photo-title"
+              className="fixed inset-0 z-50 flex items-center justify-center p-4"
+            >
+              <button
+                type="button"
+                aria-label="Close photo view"
+                onClick={() => setViewerIndex(null)}
+                className="fixed inset-0 bg-black/70 backdrop-blur-sm cursor-default"
+              />
+              <Card className="relative z-10 w-full max-w-[520px] space-y-3">
+                <div className="flex items-center justify-between gap-2">
+                  <div>
+                    <h2 id="timeline-photo-title" className="text-base font-extrabold m-0">
+                      {label} · {item.rating}/5
+                    </h2>
+                    <p className="text-xs text-[var(--ink-muted)] m-0">{item.date}</p>
+                  </div>
+                  <button
+                    type="button"
+                    aria-label="Close photo view"
+                    onClick={() => setViewerIndex(null)}
+                    className="w-9 h-9 rounded-full bg-[var(--card-muted)] hover:bg-[var(--border)] flex items-center justify-center cursor-pointer"
+                  >
+                    <X className="w-4 h-4" aria-hidden="true" />
+                  </button>
+                </div>
+
+                {photoUrl && (
+                  <div className="relative rounded-[14px] overflow-hidden bg-black">
+                    <img
+                      src={photoUrl}
+                      alt={item.note || label}
+                      className="w-full max-h-[60vh] object-contain mx-auto"
+                    />
+                    {checkups.length > 1 && (
+                      <>
+                        <button
+                          type="button"
+                          aria-label="Previous photo"
+                          onClick={() =>
+                            setViewerIndex((viewerIndex - 1 + checkups.length) % checkups.length)
+                          }
+                          className="absolute left-2 top-1/2 -translate-y-1/2 w-9 h-9 rounded-full bg-black/60 text-white hover:bg-black/80 flex items-center justify-center cursor-pointer"
+                        >
+                          <ChevronLeft className="w-5 h-5" aria-hidden="true" />
+                        </button>
+                        <button
+                          type="button"
+                          aria-label="Next photo"
+                          onClick={() => setViewerIndex((viewerIndex + 1) % checkups.length)}
+                          className="absolute right-2 top-1/2 -translate-y-1/2 w-9 h-9 rounded-full bg-black/60 text-white hover:bg-black/80 flex items-center justify-center cursor-pointer"
+                        >
+                          <ChevronRight className="w-5 h-5" aria-hidden="true" />
+                        </button>
+                      </>
+                    )}
+                  </div>
+                )}
+
+                {item.note && <p className="text-sm text-[var(--ink)] m-0">{item.note}</p>}
+              </Card>
+            </div>
+          );
+        })()}
 
       {deleteFaceOpen && (
         <div
