@@ -8,6 +8,7 @@ import { canShowWeeklySuggestion, estimateRunway } from '@/domain/shelf/runway';
 import { computeStreak } from '@/domain/streak/streakEngine';
 import { todayLocalISO } from '@/lib/date';
 import { PetalsBalanceModal } from '@/features/brandJourney/PetalsBalanceModal';
+import { ProfileAvatar } from '@/features/checkup/face/ProfileAvatar';
 import { getMythLevelAndBadges, useBeBodywiseStore } from '@/store/useBeBodywiseStore';
 import {
   AnimatedNumber,
@@ -24,6 +25,8 @@ export function BwTodayPage() {
   const navigate = useNavigate();
   const plan = useBeBodywiseStore((s) => s.plan);
   const profile = useBeBodywiseStore((s) => s.profile);
+  const gender = useBeBodywiseStore((s) => s.gender);
+  const hasFaceAvatar = useBeBodywiseStore((s) => s.hasFaceAvatar);
   const shelf = useBeBodywiseStore((s) => s.shelf);
   const dismissedRunwayIds = useBeBodywiseStore((s) => s.dismissedRunwayIds);
   const lastSuggestionDismissedAt = useBeBodywiseStore((s) => s.lastSuggestionDismissedAt);
@@ -93,7 +96,10 @@ export function BwTodayPage() {
   return (
     <div className="space-y-4">
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <h1 className="text-3xl font-extrabold m-0">Today’s routine</h1>
+        <div className="flex items-center gap-3">
+          <ProfileAvatar hasFaceAvatar={hasFaceAvatar} fallbackGender={gender} size={44} />
+          <h1 className="text-3xl font-extrabold m-0">Today’s routine</h1>
+        </div>
         <div className="flex flex-wrap items-center gap-2">
           {mythPoints > 0 && (
             <Chip className="text-xs px-3 py-1.5">

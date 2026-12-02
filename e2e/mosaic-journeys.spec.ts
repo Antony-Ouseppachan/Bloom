@@ -118,6 +118,8 @@ test.describe('Bloom Cube Home & Per-Brand Journeys E2E', () => {
     await page.getByRole('button', { name: /Continue/i }).click();
     await page.getByLabel(/How do I call you\?/i).fill('Maya');
     await page.getByRole('button', { name: /Continue/i }).click();
+    await page.getByRole('button', { name: /Continue without this check/i }).click();
+    await page.getByRole('button', { name: /Continue to focus/i }).click();
     await page.getByRole('button', { name: /Start Skin quiz/i }).click();
 
     // Conversational intake (scripted dialogue graph; age & track already set in BwStartPage)
@@ -129,8 +131,6 @@ test.describe('Bloom Cube Home & Per-Brand Journeys E2E', () => {
     await page.getByRole('button', { name: /Minimal/i }).click();
     await page.getByRole('button', { name: /That’s all/i }).click();
     await page.getByRole('button', { name: /Continue/i }).click();
-
-    await page.getByRole('button', { name: /Continue without this check/i }).click();
 
     const pngBase64 =
       'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNk+A8AAQUBAScY42YAAAAASUVORK5CYII=';

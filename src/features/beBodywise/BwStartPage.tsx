@@ -1,12 +1,16 @@
 import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
-import { ArrowLeft, ArrowRight, Minus, Plus } from 'lucide-react';
+import { ArrowLeft, ArrowRight, Minus, Plus, Upload } from 'lucide-react';
+import { ConsentScreen } from '@/features/checkup/face/ConsentScreen';
+import { EnrolFlow } from '@/features/checkup/face/EnrolFlow';
+import { ProfileAvatar } from '@/features/checkup/face/ProfileAvatar';
+import { processPhotoOnDevice } from '@/lib/image/processPhoto';
 import { useBeBodywiseStore, type BwGender } from '@/store/useBeBodywiseStore';
 import { Button, Card, Chip, Notice } from '@/ui';
 import { Avatar3D, FullAvatar3D } from './Avatar3D';
 
-type StartStep = 'gender' | 'age' | 'name' | 'track';
+type StartStep = 'gender' | 'age' | 'name' | 'photo' | 'track';
 
 const GENDER_OPTIONS: { id: BwGender; label: string; hint: string }[] = [
   { id: 'female', label: 'Woman', hint: 'Hormonal & barrier focus' },
@@ -33,6 +37,13 @@ export function BwStartPage() {
   const setAdult = useBeBodywiseStore((s) => s.setAdult);
   const startTrack = useBeBodywiseStore((s) => s.startTrack);
   const profile = useBeBodywiseStore((s) => s.profile);
+  const faceCheckConsent = useBeBodywiseStore((s) => s.faceCheckConsent);
+  const hasFaceReference = useBeBodywiseStore((s) => s.hasFaceReference);
+  const hasFaceAvatar = useBeBodywiseStore((s) => s.hasFaceAvatar);
+  const checkups = useBeBodywiseStore((s) => s.checkups);
+  const setFaceConsent = useBeBodywiseStore((s) => s.setFaceConsent);
+  const saveFaceEnrolment = useBeBodywiseStore((s) => s.saveFaceEnrolment);
+  const addWeeklyPhoto = useBeBodywiseStore((s) => s.addWeeklyPhoto);
   const navigate = useNavigate();
   const reduced = useReducedMotion();
 
@@ -42,6 +53,7 @@ export function BwStartPage() {
   const [genderDraft, setGenderDraft] = useState<BwGender>(gender ?? 'female');
   const [ageDraft, setAgeDraft] = useState<number>(storedAge ?? 24);
   const [nameDraft, setNameDraft] = useState<string>(storedName);
+  const [photoError, setPhotoError] = useState<string | null>(null);
 
   if (isAdult === false) {
     return (
@@ -74,7 +86,7 @@ export function BwStartPage() {
     );
   }
 
-  const stepIndex = ['gender', 'age', 'name', 'track'].indexOf(step);
+  const stepIndex = ['gender', 'age', 'name', 'photo', 'track'].indexOf(step);
 
   const handleConfirmGender = () => {
     setGender(genderDraft);
@@ -91,7 +103,29 @@ export function BwStartPage() {
   const handleConfirmName = (e?: React.FormEvent) => {
     e?.preventDefault();
     setName(nameDraft);
-    setStep('track');
+    setStep('photo');
+  };
+
+  const handleSimpleWeek0Upload = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    setPhotoError(null);
+    try {
+      const processed = await processPhotoOnDevice(file);
+      await addWeeklyPhoto(
+        processed.blob,
+        3,
+        'Week 0 baseline',
+        undefined,
+        'weekly',
+        'skipped',
+        false
+      );
+      URL.revokeObjectURL(processed.previewUrl);
+      setStep('track');
+    } catch {
+      setPhotoError('Could not process that photo. Please try a JPEG or PNG.');
+    }
   };
 
   return (
@@ -102,9 +136,9 @@ export function BwStartPage() {
         </h1>
         <div
           className="flex items-center gap-1.5 shrink-0"
-          aria-label={`Step ${stepIndex + 1} of 4`}
+          aria-label={`Step ${stepIndex + 1} of 5`}
         >
-          {[0, 1, 2, 3].map((idx) => (
+          {[0, 1, 2, 3, 4].map((idx) => (
             <span
               key={idx}
               className={`h-1.5 rounded-full transition-all duration-300 ${
@@ -332,6 +366,80 @@ export function BwStartPage() {
           </motion.section>
         )}
 
+        {step === 'photo' && (
+          <motion.section
+            key="step-photo"
+            initial={reduced ? undefined : { opacity: 0, y: 12 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={reduced ? undefined : { opacity: 0, y: -12 }}
+            transition={{ duration: 0.22 }}
+            className="space-y-4"
+          >
+            {faceCheckConsent === 'unset' ? (
+              <ConsentScreen
+                onConsent={() => setFaceConsent('granted')}
+                onSkip={() => setFaceConsent('skipped')}
+              />
+            ) : faceCheckConsent === 'granted' && !hasFaceReference ? (
+              <EnrolFlow
+                onComplete={async (gallery, avatarBlob, baselineBlob) => {
+                  await saveFaceEnrolment(gallery, avatarBlob);
+                  await addWeeklyPhoto(
+                    baselineBlob,
+                    3,
+                    'Week 0 baseline',
+                    undefined,
+                    'weekly',
+                    'match',
+                    false
+                  );
+                  setStep('track');
+                }}
+                onCancel={() => {
+                  setFaceConsent('skipped');
+                  setStep('track');
+                }}
+              />
+            ) : (
+              <Card className="p-6 space-y-4">
+                <Chip tone="green">Week 0 baseline photo</Chip>
+                <h2 className="text-xl font-extrabold m-0">
+                  {checkups.length > 0 ? 'Week 0 photo saved' : 'Add your Week 0 photo (optional)'}
+                </h2>
+                <p className="text-sm text-[var(--ink-muted)] m-0">
+                  Your Week 0 photo stays on this device and gives you a clear starting point for
+                  your weekly progress.
+                </p>
+                {photoError && <Notice tone="warn">{photoError}</Notice>}
+                <div className="flex flex-wrap gap-2.5">
+                  <label className="inline-flex items-center justify-center gap-2 min-h-[44px] px-5 rounded-full border border-[var(--border)] bg-[var(--card-muted)] text-sm font-bold cursor-pointer hover:border-[var(--green-btn)]">
+                    <Upload className="w-4 h-4" aria-hidden="true" />
+                    <span>Upload Week 0 photo</span>
+                    <input
+                      type="file"
+                      accept="image/*"
+                      capture="user"
+                      aria-label="Take or upload Week 0 photo"
+                      onChange={(e) => void handleSimpleWeek0Upload(e)}
+                      className="sr-only"
+                    />
+                  </label>
+                  <Button type="button" onClick={() => setStep('track')}>
+                    Continue to focus
+                    <ArrowRight className="w-4 h-4 ml-1" aria-hidden="true" />
+                  </Button>
+                </div>
+                <div className="pt-1">
+                  <Button type="button" variant="secondary" onClick={() => setStep('name')}>
+                    <ArrowLeft className="w-4 h-4 mr-1" aria-hidden="true" />
+                    Back
+                  </Button>
+                </div>
+              </Card>
+            )}
+          </motion.section>
+        )}
+
         {step === 'track' && (
           <motion.section
             key="step-track"
@@ -356,7 +464,7 @@ export function BwStartPage() {
 
             <div className="flex items-center justify-between gap-3">
               <div className="flex items-center gap-3">
-                {gender && <Avatar3D variant={gender} selected size={48} />}
+                <ProfileAvatar hasFaceAvatar={hasFaceAvatar} fallbackGender={gender} size={48} />
                 <div>
                   <h2 className="text-xl font-bold m-0">
                     {storedName ? `What’s the focus, ${storedName}?` : 'Choose your focus'}

@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { getFaceAvatar } from '@/lib/storage/photoStore';
 import { Avatar3D } from '@/features/beBodywise/Avatar3D';
-import type { BwGender } from '@/store/useBeBodywiseStore';
+import { useBeBodywiseStore, type BwGender } from '@/store/useBeBodywiseStore';
 
 interface ProfileAvatarProps {
   hasFaceAvatar: boolean;
@@ -17,6 +17,7 @@ export function ProfileAvatar({
   alt = 'Your profile picture'
 }: ProfileAvatarProps) {
   const [avatarUrl, setAvatarUrl] = useState<string | null>(null);
+  const avatarUpdatedAt = useBeBodywiseStore((s) => s.avatarUpdatedAt);
 
   useEffect(() => {
     if (!hasFaceAvatar) {
@@ -34,7 +35,7 @@ export function ProfileAvatar({
       active = false;
       if (url) URL.revokeObjectURL(url);
     };
-  }, [hasFaceAvatar]);
+  }, [hasFaceAvatar, avatarUpdatedAt]);
 
   if (avatarUrl) {
     return (

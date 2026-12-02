@@ -31,6 +31,7 @@ export function BwProgressPage() {
   const addWeeklyPhoto = useBeBodywiseStore((s) => s.addWeeklyPhoto);
   const setFaceConsent = useBeBodywiseStore((s) => s.setFaceConsent);
   const saveFaceEnrolment = useBeBodywiseStore((s) => s.saveFaceEnrolment);
+  const updateProfileAvatar = useBeBodywiseStore((s) => s.updateProfileAvatar);
   const updateRollingFaceGallery = useBeBodywiseStore((s) => s.updateRollingFaceGallery);
   const deleteMyFaceData = useBeBodywiseStore((s) => s.deleteMyFaceData);
 
@@ -202,6 +203,30 @@ export function BwProgressPage() {
 
     if (status === 'match' && pendingEmbedding && pendingEval) {
       await updateRollingFaceGallery(pendingEmbedding, pendingEval.score, pendingGoodQuality);
+      // Update profile picture to the latest matched photo
+      try {
+        const size = FACE_CHECK_CONFIG.limits.avatarSizePx;
+        const bitmap =
+          typeof createImageBitmap === 'function' ? await createImageBitmap(pending.blob) : null;
+        if (bitmap) {
+          const canvas = document.createElement('canvas');
+          canvas.width = size;
+          canvas.height = size;
+          const side = Math.min(bitmap.width, bitmap.height);
+          const sx = (bitmap.width - side) / 2;
+          const sy = (bitmap.height - side) / 2;
+          canvas.getContext('2d')?.drawImage(bitmap, sx, sy, side, side, 0, 0, size, size);
+          bitmap.close();
+          const avatarBlob = await new Promise<Blob | null>((resolve) =>
+            canvas.toBlob((b) => resolve(b), 'image/jpeg', 0.88)
+          );
+          if (avatarBlob) {
+            await updateProfileAvatar(avatarBlob);
+          }
+        }
+      } catch {
+        // Ignore if canvas avatar encoding unavailable
+      }
       const updated = await getFaceGallery();
       setGallery(updated);
     }

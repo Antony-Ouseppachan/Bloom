@@ -50,6 +50,7 @@ export function BwQuizPage() {
   const answers = useBeBodywiseStore((s) => s.quizAnswers);
   const shelf = useBeBodywiseStore((s) => s.shelf);
   const chat = useBeBodywiseStore((s) => s.chat);
+  const checkups = useBeBodywiseStore((s) => s.checkups);
 
   const setAdult = useBeBodywiseStore((s) => s.setAdult);
   const setQuizAnswer = useBeBodywiseStore((s) => s.setQuizAnswer);
@@ -120,6 +121,8 @@ export function BwQuizPage() {
       const plan = submitQuiz();
       if (plan?.safetyGate.blocked) {
         navigate('/be-bodywise/plan');
+      } else if (checkups.length > 0) {
+        navigate('/be-bodywise/specialist');
       } else {
         navigate('/be-bodywise/baseline');
       }

@@ -74,6 +74,7 @@ export interface BeBodywiseState {
   faceCheckConsent: 'unset' | 'granted' | 'skipped';
   hasFaceReference: boolean;
   hasFaceAvatar: boolean;
+  avatarUpdatedAt: number;
 
   setGender: (gender: BwGender) => void;
   setAge: (age: number) => void;
@@ -115,6 +116,7 @@ export interface BeBodywiseState {
   ) => Promise<void>;
   setFaceConsent: (consent: 'unset' | 'granted' | 'skipped') => void;
   saveFaceEnrolment: (gallery: FaceReferenceEntry[], avatarBlob: Blob | null) => Promise<void>;
+  updateProfileAvatar: (avatarBlob: Blob) => Promise<void>;
   updateRollingFaceGallery: (
     embedding: number[],
     score: number,
@@ -153,7 +155,8 @@ const INITIAL_BW_STATE = {
   prescriptions: [] as ShelfPrescription[],
   faceCheckConsent: 'unset' as 'unset' | 'granted' | 'skipped',
   hasFaceReference: false,
-  hasFaceAvatar: false
+  hasFaceAvatar: false,
+  avatarUpdatedAt: 0
 };
 
 export function getMythLevelAndBadges(
@@ -435,7 +438,16 @@ export const useBeBodywiseStore = create<BeBodywiseState>()(
         set({
           faceCheckConsent: 'granted',
           hasFaceReference: gallery.length > 0,
-          hasFaceAvatar: Boolean(avatarBlob)
+          hasFaceAvatar: Boolean(avatarBlob),
+          avatarUpdatedAt: avatarBlob ? Date.now() : 0
+        });
+      },
+
+      updateProfileAvatar: async (avatarBlob) => {
+        await saveFaceAvatar(avatarBlob);
+        set({
+          hasFaceAvatar: true,
+          avatarUpdatedAt: Date.now()
         });
       },
 
@@ -463,7 +475,8 @@ export const useBeBodywiseStore = create<BeBodywiseState>()(
           checkups: [],
           faceCheckConsent: 'unset',
           hasFaceReference: false,
-          hasFaceAvatar: false
+          hasFaceAvatar: false,
+          avatarUpdatedAt: 0
         });
       },
 
