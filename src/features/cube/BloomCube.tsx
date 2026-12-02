@@ -67,13 +67,23 @@ export function BloomCube({
 
   const activeBrandStreaks = [
     ...(bwSlice.profile
-      ? [{ name: 'Be Bodywise', streak: computeStreak(bwSlice.startDate, bwSlice.log).streak }]
+      ? [
+          {
+            id: 'be-bodywise' as const,
+            name: 'Be Bodywise',
+            streak: computeStreak(bwSlice.startDate, bwSlice.log).streak
+          }
+        ]
       : []),
     ...(['man-matters', 'little-joys', 'root-labs'] as const).flatMap((id) => {
       const slice = brandSlices[id];
       if (!slice?.profile) return [];
       return [
-        { name: getCubeFace(id).name, streak: computeStreak(slice.startDate, slice.log).streak }
+        {
+          id,
+          name: getCubeFace(id).name,
+          streak: computeStreak(slice.startDate, slice.log).streak
+        }
       ];
     })
   ];
@@ -349,70 +359,100 @@ export function BloomCube({
     return (
       <div className="w-full max-w-[780px] mx-auto space-y-4">
         <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-3">
-          {CUBE_FACES.map((face) => (
-            <button
-              key={face.id}
-              type="button"
-              onClick={() => onSelectFace(face)}
-              aria-label={face.image ? `${face.name} — ${face.descriptor}` : undefined}
-              className="relative overflow-hidden text-left p-4 rounded-[18px] border border-white/25 bg-[#17251d]/90 text-[#eef6f0] hover:border-[var(--green-light)] transition-colors cursor-pointer min-h-[140px] flex flex-col justify-between"
-              style={{
-                borderTop: `4px solid ${face.accent}`,
-                boxShadow: face.image
-                  ? `0 0 22px ${face.accent}55, 0 0 36px rgba(111, 214, 127, 0.18)`
-                  : undefined
-              }}
-            >
-              {face.image ? (
-                <>
-                  <img
-                    src={face.image}
-                    alt=""
-                    aria-hidden="true"
-                    className="pointer-events-none absolute inset-0 w-full h-full object-cover"
-                    style={{ filter: 'brightness(1.12) contrast(1.05) saturate(1.08)' }}
-                  />
-                  <div
-                    aria-hidden="true"
-                    className="pointer-events-none absolute inset-0"
-                    style={{
-                      boxShadow: 'inset 0 0 20px rgba(255, 255, 255, 0.3)',
-                      background:
-                        'radial-gradient(circle at 50% 35%, rgba(255, 255, 255, 0.16), transparent 65%)'
-                    }}
-                  />
-                </>
-              ) : (
-                <>
-                  <div className="relative">
-                    <div className="text-base font-extrabold">{face.name}</div>
-                    <div className="text-xs text-[#b0c4b6] mt-0.5">{face.descriptor}</div>
-                  </div>
-                  {face.id === 'bloom' ? (
-                    <div className="relative space-y-1.5">
-                      {bwSlice.hasFaceAvatar && (
-                        <ProfileAvatar hasFaceAvatar={bwSlice.hasFaceAvatar} size={36} />
-                      )}
-                      <div className="text-xs font-bold text-[#6fd67f]">
-                        {activeBrandStreaks.length > 0
-                          ? activeBrandStreaks.map((b) => `${b.name} · ${b.streak}d`).join(' | ')
-                          : `${streakStats.streak}d streak`}
-                      </div>
-                      <div className="text-xs font-bold text-[#eef6f0]">
-                        🌸 {availablePetals} Petals · Visit Store →
-                      </div>
+          {CUBE_FACES.map((face) => {
+            if (face.id === 'bloom') {
+              return (
+                <div
+                  key={face.id}
+                  className="relative overflow-hidden text-left p-4 rounded-[18px] border border-white/25 bg-[#17251d]/90 text-[#eef6f0] min-h-[140px] flex flex-col justify-between gap-2"
+                  style={{ borderTop: `4px solid ${face.accent}` }}
+                >
+                  <div className="relative flex items-start justify-between gap-2">
+                    <div>
+                      <div className="text-base font-extrabold">{face.name}</div>
+                      <div className="text-xs text-[#b0c4b6] mt-0.5">{face.descriptor}</div>
                     </div>
-                  ) : (
-                    getBrandStreakBadge(face.id) && (
+                    {bwSlice.hasFaceAvatar && (
+                      <ProfileAvatar hasFaceAvatar={bwSlice.hasFaceAvatar} size={36} />
+                    )}
+                  </div>
+                  <div className="relative flex flex-wrap gap-1.5">
+                    {activeBrandStreaks.length > 0 ? (
+                      activeBrandStreaks.map((b) => (
+                        <button
+                          key={b.id}
+                          type="button"
+                          onClick={() => onSelectFace(getCubeFace(b.id))}
+                          className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-[#2a9d5c]/25 border border-[#6fd69b]/50 hover:border-[#6fd69b] text-[11px] font-bold text-[#7de0a6] cursor-pointer"
+                        >
+                          🔥 {b.name} · {b.streak}d
+                        </button>
+                      ))
+                    ) : (
+                      <span className="text-xs font-bold text-[#6fd67f]">
+                        {streakStats.streak}d streak
+                      </span>
+                    )}
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => (onOpenStore ? onOpenStore() : onSelectFace(face))}
+                    className="relative self-start inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-white/10 hover:bg-white/20 border border-white/25 text-xs font-bold text-[#eef6f0] cursor-pointer"
+                  >
+                    🌸 {availablePetals} Petals · Visit Store →
+                  </button>
+                </div>
+              );
+            }
+            return (
+              <button
+                key={face.id}
+                type="button"
+                onClick={() => onSelectFace(face)}
+                aria-label={face.image ? `${face.name} — ${face.descriptor}` : undefined}
+                className="relative overflow-hidden text-left p-4 rounded-[18px] border border-white/25 bg-[#17251d]/90 text-[#eef6f0] hover:border-[var(--green-light)] transition-colors cursor-pointer min-h-[140px] flex flex-col justify-between"
+                style={{
+                  borderTop: `4px solid ${face.accent}`,
+                  boxShadow: face.image
+                    ? `0 0 22px ${face.accent}55, 0 0 36px rgba(111, 214, 127, 0.18)`
+                    : undefined
+                }}
+              >
+                {face.image ? (
+                  <>
+                    <img
+                      src={face.image}
+                      alt=""
+                      aria-hidden="true"
+                      className="pointer-events-none absolute inset-0 w-full h-full object-cover"
+                      style={{ filter: 'brightness(1.12) contrast(1.05) saturate(1.08)' }}
+                    />
+                    <div
+                      aria-hidden="true"
+                      className="pointer-events-none absolute inset-0"
+                      style={{
+                        boxShadow: 'inset 0 0 20px rgba(255, 255, 255, 0.3)',
+                        background:
+                          'radial-gradient(circle at 50% 35%, rgba(255, 255, 255, 0.16), transparent 65%)'
+                      }}
+                    />
+                  </>
+                ) : (
+                  <>
+                    <div className="relative">
+                      <div className="text-base font-extrabold">{face.name}</div>
+                      <div className="text-xs text-[#b0c4b6] mt-0.5">{face.descriptor}</div>
+                    </div>
+                    {getBrandStreakBadge(face.id) && (
                       <div className="relative text-xs font-bold text-[#6fd67f]">
                         {getBrandStreakBadge(face.id)}
                       </div>
-                    )
-                  )}
-                </>
-              )}
-            </button>
-          ))}
+                    )}
+                  </>
+                )}
+              </button>
+            );
+          })}
         </div>
       </div>
     );
@@ -494,18 +534,25 @@ export function BloomCube({
                 ? 'calc(var(--cube-half) + 14px)'
                 : 'var(--cube-half)';
 
+            const FaceTag = face.id === 'bloom' ? 'div' : 'button';
+
             return (
-              <button
+              <FaceTag
                 key={face.id}
-                type="button"
-                aria-label={face.image ? `${face.name} — ${face.descriptor}` : undefined}
+                {...(FaceTag === 'button'
+                  ? {
+                      type: 'button' as const,
+                      'aria-label': face.image ? `${face.name} — ${face.descriptor}` : undefined
+                    }
+                  : {})}
                 onPointerEnter={() => setHoveredId(face.id)}
                 onPointerLeave={() => setHoveredId(null)}
                 onClick={(e) => {
                   e.stopPropagation();
                   if (wasDraggedRef.current) return;
-                  if (face.id === 'bloom' && onOpenStore) {
-                    onOpenStore();
+                  if (face.id === 'bloom') {
+                    if (onOpenStore) onOpenStore();
+                    else onSelectFace(face);
                     return;
                   }
                   onSelectFace(face);
@@ -583,21 +630,36 @@ export function BloomCube({
                           <div className="flex flex-wrap gap-1.5">
                             {activeBrandStreaks.length > 0 ? (
                               activeBrandStreaks.map((b) => (
-                                <span
-                                  key={b.name}
-                                  className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-[#2a9d5c]/25 border border-[#6fd69b]/50 text-[11px] font-bold text-[#7de0a6]"
+                                <button
+                                  key={b.id}
+                                  type="button"
+                                  onClick={(e) => {
+                                    e.stopPropagation();
+                                    if (wasDraggedRef.current) return;
+                                    onSelectFace(getCubeFace(b.id));
+                                  }}
+                                  className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-[#2a9d5c]/35 border border-[#6fd69b]/60 hover:border-[#6fd69b] hover:bg-[#2a9d5c]/55 text-[11px] font-bold text-[#7de0a6] cursor-pointer transition-colors"
                                 >
-                                  🔥 {b.name} · {b.streak}d
-                                </span>
+                                  🔥 {b.name} · {b.streak}d →
+                                </button>
                               ))
                             ) : (
                               <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-[#2a9d5c]/25 border border-[#6fd69b]/50 text-[11px] font-bold text-[#7de0a6]">
                                 🔥 {streakStats.streak}d streak
                               </span>
                             )}
-                            <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-white/10 border border-white/25 text-[11px] font-bold text-[#eef6f0]">
-                              🌸 {availablePetals} Petals
-                            </span>
+                            <button
+                              type="button"
+                              onClick={(e) => {
+                                e.stopPropagation();
+                                if (wasDraggedRef.current) return;
+                                if (onOpenStore) onOpenStore();
+                                else onSelectFace(face);
+                              }}
+                              className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-white/15 hover:bg-white/25 border border-white/30 text-[11px] font-bold text-[#eef6f0] cursor-pointer transition-colors"
+                            >
+                              🌸 {availablePetals} Petals · Store →
+                            </button>
                           </div>
                         </div>
                       ) : (
@@ -620,7 +682,7 @@ export function BloomCube({
                     </div>
                   </>
                 )}
-              </button>
+              </FaceTag>
             );
           })}
         </div>
