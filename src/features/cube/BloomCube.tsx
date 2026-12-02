@@ -15,6 +15,8 @@ import {
   shortestAngleDelta
 } from '@/domain/cube/cubeMath';
 import { computeStreak } from '@/domain/streak/streakEngine';
+import { useBeBodywiseStore } from '@/store/useBeBodywiseStore';
+import { useBrandStore } from '@/store/useBrandStore';
 import { useActiveJourney } from '@/store/useJourneyStore';
 
 export interface BloomCubeProps {
@@ -50,6 +52,26 @@ export function BloomCube({
 
   const activeJourney = useActiveJourney();
   const streakStats = computeStreak(activeJourney.profile?.startDate, activeJourney.log);
+  const bwSlice = useBeBodywiseStore((s) => s);
+  const brandSlices = useBrandStore((s) => s.brands);
+
+  const getBrandStreakBadge = (faceId: CubeFaceId): string | null => {
+    if (faceId === 'bloom' && activeJourney.profile) {
+      return `${streakStats.streak}d streak · ${streakStats.stageLabel}`;
+    }
+    if (faceId === 'be-bodywise' && bwSlice.profile) {
+      const s = computeStreak(bwSlice.startDate, bwSlice.log);
+      return `${s.streak}d streak`;
+    }
+    if (faceId === 'man-matters' || faceId === 'little-joys' || faceId === 'root-labs') {
+      const slice = brandSlices[faceId];
+      if (slice?.profile) {
+        const s = computeStreak(slice.startDate, slice.log);
+        return `${s.streak}d streak`;
+      }
+    }
+    return null;
+  };
 
   const initial = getCubeFace(initialFace);
   const [rot, setRot] = useState({ yaw: initial.targetYaw - 14, pitch: initial.targetPitch - 8 });
@@ -339,9 +361,9 @@ export function BloomCube({
                     <div className="text-base font-extrabold">{face.name}</div>
                     <div className="text-xs text-[#b0c4b6] mt-0.5">{face.descriptor}</div>
                   </div>
-                  {face.id === 'bloom' && activeJourney.profile && (
+                  {getBrandStreakBadge(face.id) && (
                     <div className="relative text-xs font-bold text-[#6fd67f]">
-                      {streakStats.doneCount} days · {streakStats.stageLabel}
+                      {getBrandStreakBadge(face.id)}
                     </div>
                   )}
                 </>
@@ -502,10 +524,10 @@ export function BloomCube({
                     </div>
 
                     <div className="relative space-y-1.5">
-                      {face.id === 'bloom' && activeJourney.profile && (
+                      {getBrandStreakBadge(face.id) && (
                         <div className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-[#2a9d5c]/25 border border-[#6fd69b]/50 text-xs font-bold text-[#7de0a6] mb-1">
                           <span className="w-2 h-2 rounded-full bg-[#7de0a6] animate-pulse" />
-                          {streakStats.doneCount} days · {streakStats.stageLabel}
+                          {getBrandStreakBadge(face.id)}
                         </div>
                       )}
                       <div className="text-2xl sm:text-3xl font-extrabold tracking-[-0.02em] leading-tight">

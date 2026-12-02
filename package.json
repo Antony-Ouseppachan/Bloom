@@ -19,6 +19,7 @@
   },
   "dependencies": {
     "@fontsource/plus-jakarta-sans": "^5.1.0",
+    "@mediapipe/tasks-vision": "^1.2.3",
     "idb": "^8.0.2",
     "lucide-react": "^0.475.0",
     "motion": "^12.4.7",
