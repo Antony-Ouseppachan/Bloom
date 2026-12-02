@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState, type ChangeEvent, type FormEvent } from 'react';
-import { Headset, ImagePlus, MessageCircle, Send, Sparkles, X } from 'lucide-react';
+import { Headset, ImagePlus, Loader2, MessageCircle, Send, Sparkles, X } from 'lucide-react';
 import { useBeBodywiseStore } from '@/store/useBeBodywiseStore';
 
 interface ChatMessage {
@@ -70,7 +70,7 @@ export function SpecialistLiveChat() {
   const [open, setOpen] = useState(false);
   const [input, setInput] = useState('');
   const [typing, setTyping] = useState(false);
-  const [humanStatus, setHumanStatus] = useState<'none' | 'connecting' | 'connected'>('none');
+  const [humanStatus, setHumanStatus] = useState<'none' | 'connecting' | 'busy'>('none');
   const [messages, setMessages] = useState<ChatMessage[]>(() => [
     {
       id: 'welcome',
@@ -106,7 +106,7 @@ export function SpecialistLiveChat() {
   }, [open]);
 
   const handleConnectHuman = () => {
-    if (humanStatus !== 'none' || typing) return;
+    if (humanStatus === 'connecting' || typing) return;
     setMessages((prev) => [
       ...prev,
       {
@@ -120,23 +120,28 @@ export function SpecialistLiveChat() {
     setTyping(true);
 
     window.setTimeout(() => {
-      setHumanStatus('connected');
+      setHumanStatus('busy');
       setMessages((prev) => [
         ...prev,
         {
           id: `s-human-${Date.now()}`,
           sender: 'specialist',
-          text: `Hi${name ? ` ${name}` : ''}, I'm Dr. Meera from the Be Bodywise care team. I can see your ${profile?.concerns?.[0] || 'care'} routine (${shelf.length} shelf item${shelf.length === 1 ? '' : 's'}, ${prescriptions.length} prescription${prescriptions.length === 1 ? '' : 's'}). How can I help you today?`,
+          text: 'All human specialists are busy right now. Please try again in a little while, or keep chatting here for instant on-device guidance on your routine and prescriptions.',
           time: nowTime()
         }
       ]);
       setTyping(false);
-    }, 900);
+    }, 2000);
   };
 
   const sendMessage = (text: string, imageUrl?: string) => {
     const trimmed = text.trim();
     if ((!trimmed && !imageUrl) || typing) return;
+    if (!imageUrl && /\b(human|representative|agent|real person)\b/i.test(trimmed)) {
+      setInput('');
+      handleConnectHuman();
+      return;
+    }
     const userMsg: ChatMessage = {
       id: `u-${Date.now()}`,
       sender: 'user',
@@ -210,35 +215,32 @@ export function SpecialistLiveChat() {
           <div className="px-4 py-3 bg-[var(--green-btn)] text-white flex items-center justify-between gap-2">
             <div className="flex items-center gap-2.5 min-w-0">
               <span className="w-8 h-8 rounded-full bg-white/15 text-xs font-extrabold flex items-center justify-center shrink-0">
-                {humanStatus === 'connected' ? 'DM' : 'BB'}
+                BB
               </span>
               <div className="min-w-0">
-                <p className="m-0 text-xs font-extrabold truncate">
-                  {humanStatus === 'connected'
-                    ? 'Dr. Meera · Care Representative'
-                    : 'Be Bodywise Specialist'}
-                </p>
+                <p className="m-0 text-xs font-extrabold truncate">Be Bodywise Specialist</p>
                 <p className="m-0 text-[11px] text-white/85 flex items-center gap-1">
-                  <span className="w-1.5 h-1.5 rounded-full bg-[#69db7c] inline-block" />
+                  <span
+                    className={`w-1.5 h-1.5 rounded-full inline-block ${
+                      humanStatus === 'connecting' ? 'bg-[#ffd43b] animate-pulse' : 'bg-[#69db7c]'
+                    }`}
+                  />
                   {humanStatus === 'connecting'
                     ? 'Connecting to representative…'
-                    : humanStatus === 'connected'
-                      ? 'Human specialist live'
-                      : 'Online · On-device guidance'}
+                    : 'Online · On-device guidance'}
                 </p>
               </div>
             </div>
             <div className="flex items-center gap-1 shrink-0">
-              {humanStatus === 'none' && (
-                <button
-                  type="button"
-                  onClick={handleConnectHuman}
-                  className="inline-flex items-center gap-1 h-7 px-2.5 rounded-full bg-white/15 hover:bg-white/25 text-white text-[11px] font-bold transition-colors cursor-pointer"
-                >
-                  <Headset className="w-3.5 h-3.5" aria-hidden="true" />
-                  <span>Human</span>
-                </button>
-              )}
+              <button
+                type="button"
+                disabled={humanStatus === 'connecting'}
+                onClick={handleConnectHuman}
+                className="inline-flex items-center gap-1 h-7 px-2.5 rounded-full bg-white/15 hover:bg-white/25 disabled:opacity-50 text-white text-[11px] font-bold transition-colors cursor-pointer"
+              >
+                <Headset className="w-3.5 h-3.5" aria-hidden="true" />
+                <span>Human</span>
+              </button>
               <button
                 type="button"
                 aria-label="Close live chat"
@@ -279,24 +281,35 @@ export function SpecialistLiveChat() {
               </div>
             ))}
             {typing && (
-              <div className="flex items-center gap-1.5 px-3 py-2 rounded-[14px] bg-[var(--card)] border border-[var(--border)] w-fit text-xs text-[var(--ink-muted)]">
-                <Sparkles className="w-3 h-3 animate-pulse" aria-hidden="true" />
-                <span>Specialist is typing…</span>
+              <div className="flex items-center gap-2 px-3 py-2 rounded-[14px] bg-[var(--card)] border border-[var(--border)] w-fit text-xs text-[var(--ink-muted)]">
+                {humanStatus === 'connecting' ? (
+                  <>
+                    <Loader2
+                      className="w-3.5 h-3.5 animate-spin text-[var(--green-btn)]"
+                      aria-hidden="true"
+                    />
+                    <span>Connecting to a specialist…</span>
+                  </>
+                ) : (
+                  <>
+                    <Sparkles className="w-3 h-3 animate-pulse" aria-hidden="true" />
+                    <span>Specialist is typing…</span>
+                  </>
+                )}
               </div>
             )}
           </div>
 
           <div className="px-3 pt-2 pb-1 flex flex-wrap gap-1.5 border-t border-[var(--border)] bg-[var(--card)]">
-            {humanStatus === 'none' && (
-              <button
-                type="button"
-                onClick={handleConnectHuman}
-                className="inline-flex items-center gap-1 text-[11px] font-bold px-2.5 py-1 rounded-full border border-[var(--green-btn)]/40 bg-[var(--green-soft)] hover:border-[var(--green-btn)] text-[var(--green-btn)] transition-colors cursor-pointer"
-              >
-                <Headset className="w-3 h-3" aria-hidden="true" />
-                <span>Talk to a human</span>
-              </button>
-            )}
+            <button
+              type="button"
+              disabled={humanStatus === 'connecting'}
+              onClick={handleConnectHuman}
+              className="inline-flex items-center gap-1 text-[11px] font-bold px-2.5 py-1 rounded-full border border-[var(--green-btn)]/40 bg-[var(--green-soft)] hover:border-[var(--green-btn)] disabled:opacity-50 text-[var(--green-btn)] transition-colors cursor-pointer"
+            >
+              <Headset className="w-3 h-3" aria-hidden="true" />
+              <span>Talk to a human</span>
+            </button>
             {QUICK_PROMPTS.map((prompt) => (
               <button
                 key={prompt}
