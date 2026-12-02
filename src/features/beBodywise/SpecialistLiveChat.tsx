@@ -126,7 +126,7 @@ export function SpecialistLiveChat() {
         {
           id: `s-human-${Date.now()}`,
           sender: 'specialist',
-          text: 'All human specialists are busy right now. Please try again in a little while, or keep chatting here for instant on-device guidance on your routine and prescriptions.',
+          text: 'All specialists are busy right now. Please try again in a little while, or keep chatting here for instant guidance on your routine and prescriptions.',
           time: nowTime()
         }
       ]);
