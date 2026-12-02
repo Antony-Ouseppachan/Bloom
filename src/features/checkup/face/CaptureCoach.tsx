@@ -175,43 +175,55 @@ export function CaptureCoach({
           const result = await analyzeFrame(video, { mode: 'VIDEO', enrol: enrolTarget });
           if (!active) return;
           lastAnalysisRef.current = result;
-          const stabilized = hysteresisRef.current.update(result.coach, performance.now());
-          setCoachMessage(stabilized.message);
-          setIsReady(stabilized.ready);
-
-          if (overlayRef.current) {
-            overlayRef.current.width = video.videoWidth;
-            overlayRef.current.height = video.videoHeight;
-            drawOverlay(overlayRef.current, result.landmarks, stabilized.ready, showGhostOutline);
-          }
-
-          if (stabilized.ready) {
-            const now = performance.now();
-            if (readySinceRef.current === null) {
-              readySinceRef.current = now;
-            }
-            const elapsed = now - readySinceRef.current;
-            if (elapsed >= FACE_CHECK_CONFIG.timing.holdReadyMs) {
-              if (reduced) {
-                readySinceRef.current = null;
-                await performCapture();
-                return;
-              }
-              const secElapsed = Math.floor(
-                (elapsed - FACE_CHECK_CONFIG.timing.holdReadyMs) / 1000
-              );
-              const left = FACE_CHECK_CONFIG.timing.countdownSec - secElapsed;
-              if (left <= 0) {
-                setCountdown(null);
-                readySinceRef.current = null;
-                await performCapture();
-                return;
-              }
-              setCountdown(left);
-            }
-          } else {
+          if (result.modelFallback) {
+            setCoachMessage('Centre your face in the oval and tap Take photo now.');
+            setIsReady(false);
             readySinceRef.current = null;
             setCountdown(null);
+            if (overlayRef.current) {
+              overlayRef.current.width = video.videoWidth;
+              overlayRef.current.height = video.videoHeight;
+              drawOverlay(overlayRef.current, [], false, showGhostOutline);
+            }
+          } else {
+            const stabilized = hysteresisRef.current.update(result.coach, performance.now());
+            setCoachMessage(stabilized.message);
+            setIsReady(stabilized.ready);
+
+            if (overlayRef.current) {
+              overlayRef.current.width = video.videoWidth;
+              overlayRef.current.height = video.videoHeight;
+              drawOverlay(overlayRef.current, result.landmarks, stabilized.ready, showGhostOutline);
+            }
+
+            if (stabilized.ready) {
+              const now = performance.now();
+              if (readySinceRef.current === null) {
+                readySinceRef.current = now;
+              }
+              const elapsed = now - readySinceRef.current;
+              if (elapsed >= FACE_CHECK_CONFIG.timing.holdReadyMs) {
+                if (reduced) {
+                  readySinceRef.current = null;
+                  await performCapture();
+                  return;
+                }
+                const secElapsed = Math.floor(
+                  (elapsed - FACE_CHECK_CONFIG.timing.holdReadyMs) / 1000
+                );
+                const left = FACE_CHECK_CONFIG.timing.countdownSec - secElapsed;
+                if (left <= 0) {
+                  setCountdown(null);
+                  readySinceRef.current = null;
+                  await performCapture();
+                  return;
+                }
+                setCountdown(left);
+              }
+            } else {
+              readySinceRef.current = null;
+              setCountdown(null);
+            }
           }
         } catch {
           // ignore transient frame error

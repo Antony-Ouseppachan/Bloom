@@ -147,14 +147,26 @@ export function useFaceLandmarker(enabled: boolean) {
           (window as unknown as { __bwFetchGuarded?: boolean }).__bwFetchGuarded = true;
         }
         const vision = await import('@mediapipe/tasks-vision');
-        const fileset = await vision.FilesetResolver.forVisionTasks('/models/mediapipe/wasm');
+        // Load WASM glue via Blob URL so Vite dev server does not reject public/ JS imports
+        const wasmJsRes = await fetch('/models/mediapipe/wasm/vision_wasm_internal.js');
+        if (!wasmJsRes.ok) throw new Error('WASM loader unavailable');
+        const wasmJsText = await wasmJsRes.text();
+        const loaderBlobUrl = URL.createObjectURL(
+          new Blob([wasmJsText], { type: 'application/javascript' })
+        );
+        const fileset = {
+          wasmLoaderPath: loaderBlobUrl,
+          wasmBinaryPath: `${window.location.origin}/models/mediapipe/wasm/vision_wasm_internal.wasm`
+        };
         const landmarker = await vision.FaceLandmarker.createFromOptions(fileset, {
           baseOptions: {
-            modelAssetPath: '/models/mediapipe/face_landmarker.task'
+            modelAssetPath: '/models/mediapipe/face_landmarker.task',
+            delegate: 'CPU'
           },
           runningMode: 'VIDEO',
           numFaces: 2
         });
+        URL.revokeObjectURL(loaderBlobUrl);
         if (cancelled) {
           landmarker.close();
           return;
@@ -162,7 +174,8 @@ export function useFaceLandmarker(enabled: boolean) {
         landmarkerRef.current = landmarker as unknown as LandmarkerLike;
         setModelFallback(false);
         setReady(true);
-      } catch {
+      } catch (err) {
+        console.warn('[useFaceLandmarker] Falling back:', err);
         if (!cancelled) {
           setModelFallback(true);
           setReady(true);
