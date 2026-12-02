@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState, type ChangeEvent, type FormEvent } from 'react';
-import { ImagePlus, MessageCircle, Send, Sparkles, X } from 'lucide-react';
+import { Headset, ImagePlus, MessageCircle, Send, Sparkles, X } from 'lucide-react';
 import { useBeBodywiseStore } from '@/store/useBeBodywiseStore';
 
 interface ChatMessage {
@@ -70,6 +70,7 @@ export function SpecialistLiveChat() {
   const [open, setOpen] = useState(false);
   const [input, setInput] = useState('');
   const [typing, setTyping] = useState(false);
+  const [humanStatus, setHumanStatus] = useState<'none' | 'connecting' | 'connected'>('none');
   const [messages, setMessages] = useState<ChatMessage[]>(() => [
     {
       id: 'welcome',
@@ -103,6 +104,35 @@ export function SpecialistLiveChat() {
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
   }, [open]);
+
+  const handleConnectHuman = () => {
+    if (humanStatus !== 'none' || typing) return;
+    setMessages((prev) => [
+      ...prev,
+      {
+        id: `u-human-${Date.now()}`,
+        sender: 'user',
+        text: 'Connect me with a human representative',
+        time: nowTime()
+      }
+    ]);
+    setHumanStatus('connecting');
+    setTyping(true);
+
+    window.setTimeout(() => {
+      setHumanStatus('connected');
+      setMessages((prev) => [
+        ...prev,
+        {
+          id: `s-human-${Date.now()}`,
+          sender: 'specialist',
+          text: `Hi${name ? ` ${name}` : ''}, I'm Dr. Meera from the Be Bodywise care team. I can see your ${profile?.concerns?.[0] || 'care'} routine (${shelf.length} shelf item${shelf.length === 1 ? '' : 's'}, ${prescriptions.length} prescription${prescriptions.length === 1 ? '' : 's'}). How can I help you today?`,
+          time: nowTime()
+        }
+      ]);
+      setTyping(false);
+    }, 900);
+  };
 
   const sendMessage = (text: string, imageUrl?: string) => {
     const trimmed = text.trim();
@@ -180,24 +210,44 @@ export function SpecialistLiveChat() {
           <div className="px-4 py-3 bg-[var(--green-btn)] text-white flex items-center justify-between gap-2">
             <div className="flex items-center gap-2.5 min-w-0">
               <span className="w-8 h-8 rounded-full bg-white/15 text-xs font-extrabold flex items-center justify-center shrink-0">
-                BB
+                {humanStatus === 'connected' ? 'DM' : 'BB'}
               </span>
               <div className="min-w-0">
-                <p className="m-0 text-xs font-extrabold truncate">Be Bodywise Specialist</p>
+                <p className="m-0 text-xs font-extrabold truncate">
+                  {humanStatus === 'connected'
+                    ? 'Dr. Meera · Care Representative'
+                    : 'Be Bodywise Specialist'}
+                </p>
                 <p className="m-0 text-[11px] text-white/85 flex items-center gap-1">
                   <span className="w-1.5 h-1.5 rounded-full bg-[#69db7c] inline-block" />
-                  Online · On-device guidance
+                  {humanStatus === 'connecting'
+                    ? 'Connecting to representative…'
+                    : humanStatus === 'connected'
+                      ? 'Human specialist live'
+                      : 'Online · On-device guidance'}
                 </p>
               </div>
             </div>
-            <button
-              type="button"
-              aria-label="Close live chat"
-              onClick={() => setOpen(false)}
-              className="w-8 h-8 rounded-full hover:bg-white/15 flex items-center justify-center cursor-pointer"
-            >
-              <X className="w-4 h-4" aria-hidden="true" />
-            </button>
+            <div className="flex items-center gap-1 shrink-0">
+              {humanStatus === 'none' && (
+                <button
+                  type="button"
+                  onClick={handleConnectHuman}
+                  className="inline-flex items-center gap-1 h-7 px-2.5 rounded-full bg-white/15 hover:bg-white/25 text-white text-[11px] font-bold transition-colors cursor-pointer"
+                >
+                  <Headset className="w-3.5 h-3.5" aria-hidden="true" />
+                  <span>Human</span>
+                </button>
+              )}
+              <button
+                type="button"
+                aria-label="Close live chat"
+                onClick={() => setOpen(false)}
+                className="w-8 h-8 rounded-full hover:bg-white/15 flex items-center justify-center cursor-pointer"
+              >
+                <X className="w-4 h-4" aria-hidden="true" />
+              </button>
+            </div>
           </div>
 
           <div
@@ -237,6 +287,16 @@ export function SpecialistLiveChat() {
           </div>
 
           <div className="px-3 pt-2 pb-1 flex flex-wrap gap-1.5 border-t border-[var(--border)] bg-[var(--card)]">
+            {humanStatus === 'none' && (
+              <button
+                type="button"
+                onClick={handleConnectHuman}
+                className="inline-flex items-center gap-1 text-[11px] font-bold px-2.5 py-1 rounded-full border border-[var(--green-btn)]/40 bg-[var(--green-soft)] hover:border-[var(--green-btn)] text-[var(--green-btn)] transition-colors cursor-pointer"
+              >
+                <Headset className="w-3 h-3" aria-hidden="true" />
+                <span>Talk to a human</span>
+              </button>
+            )}
             {QUICK_PROMPTS.map((prompt) => (
               <button
                 key={prompt}
