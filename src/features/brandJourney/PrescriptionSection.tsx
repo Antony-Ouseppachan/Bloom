@@ -1,6 +1,6 @@
 import { useState, type ChangeEvent, type FormEvent } from 'react';
 import { FileText, Stethoscope, Trash2, Upload } from 'lucide-react';
-import { Button, Card, Notice } from '@/ui';
+import { Button, Card } from '@/ui';
 
 export interface ShelfPrescription {
   id: string;
@@ -135,7 +135,7 @@ export function PrescriptionSection({
         </div>
       </form>
 
-      {prescriptions.length > 0 ? (
+      {prescriptions.length > 0 && (
         <div className="space-y-2 pt-1">
           {prescriptions.map((p) => (
             <div
@@ -169,11 +169,6 @@ export function PrescriptionSection({
             </div>
           ))}
         </div>
-      ) : (
-        <Notice>
-          Stored on this device only so your {specialistTitle} can keep your routine safe. Not
-          medical advice.
-        </Notice>
       )}
     </Card>
   );
