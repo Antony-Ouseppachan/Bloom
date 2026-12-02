@@ -1,6 +1,7 @@
 import { BW_CATALOG } from '@/data/beBodywise';
 import { resolveProductMedia } from '@/data/productMedia';
 import { PhysicalProductAdder } from '@/features/brandJourney/PhysicalProductAdder';
+import { PrescriptionSection } from '@/features/brandJourney/PrescriptionSection';
 import { useBeBodywiseStore } from '@/store/useBeBodywiseStore';
 import { Card, Chip, Notice, ProductThumb } from '@/ui';
 
@@ -10,6 +11,9 @@ export function BwShelfPage() {
   const toggleCatalogOnShelf = useBeBodywiseStore((s) => s.toggleCatalogOnShelf);
   const addCustomShelfItem = useBeBodywiseStore((s) => s.addCustomShelfItem);
   const removeShelfItem = useBeBodywiseStore((s) => s.removeShelfItem);
+  const prescriptions = useBeBodywiseStore((s) => s.prescriptions ?? []);
+  const addPrescription = useBeBodywiseStore((s) => s.addPrescription);
+  const removePrescription = useBeBodywiseStore((s) => s.removePrescription);
 
   const trackProducts = BW_CATALOG.filter((p) => p.track === track);
   const ownedIds = new Set(shelf.map((s) => s.catalogId).filter((id): id is string => Boolean(id)));
@@ -101,6 +105,13 @@ export function BwShelfPage() {
           <Notice>No items on your shelf yet.</Notice>
         )}
       </Card>
+
+      <PrescriptionSection
+        prescriptions={prescriptions}
+        specialistTitle="Be Bodywise specialist"
+        onAdd={(entry) => addPrescription(entry)}
+        onRemove={removePrescription}
+      />
     </div>
   );
 }

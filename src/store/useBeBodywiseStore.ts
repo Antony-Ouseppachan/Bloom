@@ -19,6 +19,7 @@ import {
 import { earnSeeds } from '@/domain/rewards/rewardsEngine';
 import { restDayRule } from '@/domain/streak/streakEngine';
 import type { CheckupRecord, LogEntry } from '@/domain/types';
+import type { ShelfPrescription } from '@/features/brandJourney/PrescriptionSection';
 import { systemClock, todayLocalISO, type Clock } from '@/lib/date';
 import { safeLocalStorage } from '@/lib/storage/localStorageAdapter';
 import { clearAllPhotos, savePhoto } from '@/lib/storage/photoStore';
@@ -61,6 +62,7 @@ export interface BeBodywiseState {
   checkups: CheckupRecord[];
   dismissedRunwayIds: string[];
   lastSuggestionDismissedAt: string | null;
+  prescriptions: ShelfPrescription[];
 
   setGender: (gender: BwGender) => void;
   setAge: (age: number) => void;
@@ -84,6 +86,8 @@ export interface BeBodywiseState {
   retireShelfItem: (id: string) => void;
   dismissRunwayItem: (id: string) => void;
   dismissWeeklySuggestion: (clock?: Clock) => void;
+  addPrescription: (entry: Omit<ShelfPrescription, 'id' | 'addedOn'>, clock?: Clock) => void;
+  removePrescription: (id: string) => void;
 
   toggleTodayStep: (productId: string, clock?: Clock) => boolean;
   logDoneToday: (clock?: Clock) => void;
@@ -123,7 +127,8 @@ const INITIAL_BW_STATE = {
   mythCorrectCount: 0,
   checkups: [] as CheckupRecord[],
   dismissedRunwayIds: [] as string[],
-  lastSuggestionDismissedAt: null as string | null
+  lastSuggestionDismissedAt: null as string | null,
+  prescriptions: [] as ShelfPrescription[]
 };
 
 export function getMythLevelAndBadges(
@@ -281,6 +286,23 @@ export const useBeBodywiseStore = create<BeBodywiseState>()(
       dismissWeeklySuggestion: (clock = systemClock) =>
         set({ lastSuggestionDismissedAt: todayLocalISO(clock) }),
 
+      addPrescription: (entry, clock = systemClock) =>
+        set((s) => ({
+          prescriptions: [
+            ...(s.prescriptions ?? []),
+            {
+              ...entry,
+              id: `rx-${Date.now()}`,
+              addedOn: todayLocalISO(clock)
+            }
+          ]
+        })),
+
+      removePrescription: (id) =>
+        set((s) => ({
+          prescriptions: (s.prescriptions ?? []).filter((p) => p.id !== id)
+        })),
+
       toggleTodayStep: (productId, clock = systemClock) => {
         const s = get();
         const today = todayLocalISO(clock);
@@ -415,7 +437,8 @@ export const useBeBodywiseStore = create<BeBodywiseState>()(
           plan,
           chat: raw.chat ?? { nodeId: 'ageGate', history: [] },
           dismissedRunwayIds: raw.dismissedRunwayIds ?? [],
-          lastSuggestionDismissedAt: raw.lastSuggestionDismissedAt ?? null
+          lastSuggestionDismissedAt: raw.lastSuggestionDismissedAt ?? null,
+          prescriptions: raw.prescriptions ?? []
         };
       }
     }

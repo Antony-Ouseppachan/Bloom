@@ -50,6 +50,7 @@ export function BwSpecialistPage() {
   const plan = useBeBodywiseStore((s) => s.plan);
   const profile = useBeBodywiseStore((s) => s.profile);
   const name = useBeBodywiseStore((s) => s.name);
+  const prescriptions = useBeBodywiseStore((s) => s.prescriptions ?? []);
   const toggleCatalogOnShelf = useBeBodywiseStore((s) => s.toggleCatalogOnShelf);
 
   const [stage, setStage] = useState<ChatStage>('intro');
@@ -246,6 +247,9 @@ export function BwSpecialistPage() {
                 <strong>{profile.track}</strong> check and Week 0 photo
                 {profile.answers.additionalInfo?.trim()
                   ? ` (and noted: “${profile.answers.additionalInfo.trim()}”)`
+                  : ''}
+                {prescriptions.length > 0
+                  ? ` I also see your doctor prescription(s): ${prescriptions.map((p) => p.medication).join(', ')}.`
                   : ''}
                 . Here’s the preset routine I recommend:
               </p>

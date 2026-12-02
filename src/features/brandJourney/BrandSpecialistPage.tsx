@@ -202,6 +202,9 @@ export function BrandSpecialistPage({ brandId }: { brandId: JourneyBrandId }) {
                 {profile.answers.additionalInfo?.trim()
                   ? ` (and noted: “${profile.answers.additionalInfo.trim()}”)`
                   : ''}
+                {(slice.prescriptions ?? []).length > 0
+                  ? ` I also see your doctor prescription(s): ${(slice.prescriptions ?? []).map((p) => p.medication).join(', ')}.`
+                  : ''}
                 . Here’s the preset routine I recommend:
               </p>
               <div className="space-y-2">

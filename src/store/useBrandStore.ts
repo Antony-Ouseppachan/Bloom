@@ -9,6 +9,7 @@ import {
 import { earnSeeds } from '@/domain/rewards/rewardsEngine';
 import { restDayRule } from '@/domain/streak/streakEngine';
 import type { CheckupRecord, LogEntry } from '@/domain/types';
+import type { ShelfPrescription } from '@/features/brandJourney/PrescriptionSection';
 import { systemClock, todayLocalISO, type Clock } from '@/lib/date';
 import { safeLocalStorage } from '@/lib/storage/localStorageAdapter';
 import { clearAllPhotos, savePhoto } from '@/lib/storage/photoStore';
@@ -67,6 +68,7 @@ export interface BrandSliceState {
   mythDailyAnsweredIds: string[];
   mythCorrectCount: number;
   checkups: CheckupRecord[];
+  prescriptions: ShelfPrescription[];
 }
 
 export function createInitialBrandSlice(): BrandSliceState {
@@ -90,7 +92,8 @@ export function createInitialBrandSlice(): BrandSliceState {
     mythDailyDate: null,
     mythDailyAnsweredIds: [],
     mythCorrectCount: 0,
-    checkups: []
+    checkups: [],
+    prescriptions: []
   };
 }
 
@@ -194,6 +197,12 @@ interface MultiBrandStore {
     clock?: Clock
   ) => void;
   resetBrand: (brandId: JourneyBrandId) => Promise<void>;
+  addPrescription: (
+    brandId: JourneyBrandId,
+    entry: Omit<ShelfPrescription, 'id' | 'addedOn'>,
+    clock?: Clock
+  ) => void;
+  removePrescription: (brandId: JourneyBrandId, id: string) => void;
 }
 
 const INITIAL_BRANDS: Record<JourneyBrandId, BrandSliceState> = {
@@ -314,6 +323,30 @@ export const useBrandStore = create<MultiBrandStore>()(
           : s.plan;
         set((state) => ({
           brands: updateSlice(state.brands, brandId, { shelf: nextShelf, plan: nextPlan })
+        }));
+      },
+
+      addPrescription: (brandId, entry, clock = systemClock) => {
+        const s = get().brands[brandId];
+        const nextPrescriptions: ShelfPrescription[] = [
+          ...(s.prescriptions ?? []),
+          {
+            ...entry,
+            id: `rx-${Date.now()}`,
+            addedOn: todayLocalISO(clock)
+          }
+        ];
+        set((state) => ({
+          brands: updateSlice(state.brands, brandId, { prescriptions: nextPrescriptions })
+        }));
+      },
+
+      removePrescription: (brandId, id) => {
+        const s = get().brands[brandId];
+        set((state) => ({
+          brands: updateSlice(state.brands, brandId, {
+            prescriptions: (s.prescriptions ?? []).filter((p) => p.id !== id)
+          })
         }));
       },
 

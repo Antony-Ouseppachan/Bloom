@@ -2,6 +2,7 @@ import { useNavigate } from 'react-router-dom';
 import { BRAND_JOURNEY_CONFIGS, type JourneyBrandId } from '@/data/brands/brandConfigs';
 import { resolveProductMedia } from '@/data/productMedia';
 import { PhysicalProductAdder } from '@/features/brandJourney/PhysicalProductAdder';
+import { PrescriptionSection } from '@/features/brandJourney/PrescriptionSection';
 import { useBrandStore } from '@/store/useBrandStore';
 import { Button, Card, Chip, ProductThumb } from '@/ui';
 
@@ -12,6 +13,8 @@ export function BrandShelfPage({ brandId }: { brandId: JourneyBrandId }) {
   const toggleCatalogOnShelf = useBrandStore((s) => s.toggleCatalogOnShelf);
   const addCustomShelfItem = useBrandStore((s) => s.addCustomShelfItem);
   const removeShelfItem = useBrandStore((s) => s.removeShelfItem);
+  const addPrescription = useBrandStore((s) => s.addPrescription);
+  const removePrescription = useBrandStore((s) => s.removePrescription);
 
   const track = slice.profile?.track ?? slice.track ?? cfg.tracks[0].id;
   const trackCatalog = cfg.catalog.filter((p) => p.track === track);
@@ -104,6 +107,13 @@ export function BrandShelfPage({ brandId }: { brandId: JourneyBrandId }) {
           </div>
         )}
       </Card>
+
+      <PrescriptionSection
+        prescriptions={slice.prescriptions ?? []}
+        specialistTitle={cfg.specialistName}
+        onAdd={(entry) => addPrescription(brandId, entry)}
+        onRemove={(id) => removePrescription(brandId, id)}
+      />
 
       <div className="flex justify-end">
         <Button type="button" onClick={() => navigate(`${cfg.basePath}/plan`)}>
