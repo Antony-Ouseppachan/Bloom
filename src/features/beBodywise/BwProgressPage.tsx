@@ -83,6 +83,15 @@ export function BwProgressPage() {
   const [deleteFaceCountdown, setDeleteFaceCountdown] = useState(5);
   const [viewerIndex, setViewerIndex] = useState<number | null>(null);
   const [viewerZoom, setViewerZoom] = useState(1);
+  const [viewerPan, setViewerPan] = useState({ x: 0, y: 0 });
+  const [viewerDragging, setViewerDragging] = useState(false);
+  const dragStartRef = useRef<{
+    clientX: number;
+    clientY: number;
+    panX: number;
+    panY: number;
+    moved: boolean;
+  } | null>(null);
   const [urls, setUrls] = useState<Record<string, string>>({});
 
   const videoRef = useRef<HTMLVideoElement | null>(null);
@@ -90,6 +99,8 @@ export function BwProgressPage() {
 
   useEffect(() => {
     setViewerZoom(1);
+    setViewerPan({ x: 0, y: 0 });
+    setViewerDragging(false);
     if (viewerIndex === null) return;
     const onKeyDown = (e: KeyboardEvent) => {
       if (e.key === 'Escape') setViewerIndex(null);
@@ -770,9 +781,11 @@ export function BwProgressPage() {
                           type="button"
                           aria-label="Zoom out"
                           disabled={viewerZoom <= 1}
-                          onClick={() =>
-                            setViewerZoom((z) => Math.max(1, Number((z - 0.5).toFixed(1))))
-                          }
+                          onClick={() => {
+                            const next = Math.max(1, Number((viewerZoom - 0.5).toFixed(1)));
+                            setViewerZoom(next);
+                            if (next === 1) setViewerPan({ x: 0, y: 0 });
+                          }}
                           className="w-8 h-8 rounded-full bg-[var(--card-muted)] hover:bg-[var(--border)] disabled:opacity-40 flex items-center justify-center cursor-pointer"
                         >
                           <ZoomOut className="w-4 h-4" aria-hidden="true" />
@@ -814,40 +827,109 @@ export function BwProgressPage() {
                 </div>
 
                 {photoUrl && (
-                  <div className="relative rounded-[14px] overflow-hidden bg-black">
-                    <div className="max-h-[60vh] overflow-auto flex items-center justify-center">
-                      <img
-                        src={photoUrl}
-                        alt={item.note || label}
-                        style={{
-                          width: `${viewerZoom * 100}%`,
-                          maxWidth: 'none'
-                        }}
-                        className="object-contain mx-auto transition-[width] duration-150"
-                      />
+                  <div className="space-y-1.5">
+                    <div
+                      onPointerDown={(e) => {
+                        if (e.button !== 0) return;
+                        e.currentTarget.setPointerCapture(e.pointerId);
+                        dragStartRef.current = {
+                          clientX: e.clientX,
+                          clientY: e.clientY,
+                          panX: viewerPan.x,
+                          panY: viewerPan.y,
+                          moved: false
+                        };
+                        if (viewerZoom > 1) setViewerDragging(true);
+                      }}
+                      onPointerMove={(e) => {
+                        const start = dragStartRef.current;
+                        if (!start) return;
+                        const dx = e.clientX - start.clientX;
+                        const dy = e.clientY - start.clientY;
+                        if (Math.hypot(dx, dy) >= 5) start.moved = true;
+                        if (viewerZoom > 1 && start.moved) {
+                          const limit = (viewerZoom - 1) * 160;
+                          setViewerPan({
+                            x: Math.max(-limit, Math.min(limit, start.panX + dx)),
+                            y: Math.max(-limit, Math.min(limit, start.panY + dy))
+                          });
+                        }
+                      }}
+                      onPointerUp={(e) => {
+                        const start = dragStartRef.current;
+                        dragStartRef.current = null;
+                        setViewerDragging(false);
+                        if (e.currentTarget.hasPointerCapture(e.pointerId)) {
+                          e.currentTarget.releasePointerCapture(e.pointerId);
+                        }
+                        if (e.button === 0 && start && !start.moved) {
+                          setViewerZoom((z) => Math.min(3, Number((z + 0.5).toFixed(1))));
+                        }
+                      }}
+                      onPointerCancel={() => {
+                        dragStartRef.current = null;
+                        setViewerDragging(false);
+                      }}
+                      onContextMenu={(e) => {
+                        e.preventDefault();
+                        const next = Math.max(1, Number((viewerZoom - 0.5).toFixed(1)));
+                        setViewerZoom(next);
+                        if (next === 1) setViewerPan({ x: 0, y: 0 });
+                      }}
+                      className={`relative rounded-[14px] overflow-hidden bg-black select-none touch-none ${
+                        viewerZoom === 1
+                          ? 'cursor-zoom-in'
+                          : viewerDragging
+                            ? 'cursor-grabbing'
+                            : 'cursor-grab'
+                      }`}
+                    >
+                      <div className="max-h-[60vh] flex items-center justify-center overflow-hidden">
+                        <img
+                          src={photoUrl}
+                          alt={item.note || label}
+                          draggable={false}
+                          style={{
+                            transform: `translate3d(${viewerPan.x}px, ${viewerPan.y}px, 0) scale(${viewerZoom})`,
+                            transformOrigin: 'center center'
+                          }}
+                          className={`w-full max-h-[60vh] object-contain mx-auto pointer-events-none ${
+                            viewerDragging ? '' : 'transition-transform duration-150'
+                          }`}
+                        />
+                      </div>
+                      {checkups.length > 1 && (
+                        <>
+                          <button
+                            type="button"
+                            aria-label="Previous photo"
+                            onPointerDown={(e) => e.stopPropagation()}
+                            onPointerUp={(e) => e.stopPropagation()}
+                            onClick={() =>
+                              setViewerIndex((viewerIndex - 1 + checkups.length) % checkups.length)
+                            }
+                            className="absolute left-2 top-1/2 -translate-y-1/2 w-9 h-9 rounded-full bg-black/60 text-white hover:bg-black/80 flex items-center justify-center cursor-pointer"
+                          >
+                            <ChevronLeft className="w-5 h-5" aria-hidden="true" />
+                          </button>
+                          <button
+                            type="button"
+                            aria-label="Next photo"
+                            onPointerDown={(e) => e.stopPropagation()}
+                            onPointerUp={(e) => e.stopPropagation()}
+                            onClick={() => setViewerIndex((viewerIndex + 1) % checkups.length)}
+                            className="absolute right-2 top-1/2 -translate-y-1/2 w-9 h-9 rounded-full bg-black/60 text-white hover:bg-black/80 flex items-center justify-center cursor-pointer"
+                          >
+                            <ChevronRight className="w-5 h-5" aria-hidden="true" />
+                          </button>
+                        </>
+                      )}
                     </div>
-                    {checkups.length > 1 && (
-                      <>
-                        <button
-                          type="button"
-                          aria-label="Previous photo"
-                          onClick={() =>
-                            setViewerIndex((viewerIndex - 1 + checkups.length) % checkups.length)
-                          }
-                          className="absolute left-2 top-1/2 -translate-y-1/2 w-9 h-9 rounded-full bg-black/60 text-white hover:bg-black/80 flex items-center justify-center cursor-pointer"
-                        >
-                          <ChevronLeft className="w-5 h-5" aria-hidden="true" />
-                        </button>
-                        <button
-                          type="button"
-                          aria-label="Next photo"
-                          onClick={() => setViewerIndex((viewerIndex + 1) % checkups.length)}
-                          className="absolute right-2 top-1/2 -translate-y-1/2 w-9 h-9 rounded-full bg-black/60 text-white hover:bg-black/80 flex items-center justify-center cursor-pointer"
-                        >
-                          <ChevronRight className="w-5 h-5" aria-hidden="true" />
-                        </button>
-                      </>
-                    )}
+                    <p className="text-[11px] text-[var(--ink-muted)] text-center m-0">
+                      {viewerZoom > 1
+                        ? 'Drag to move · Left-click zoom in · Right-click zoom out'
+                        : 'Left-click photo to zoom in · Right-click to zoom out'}
+                    </p>
                   </div>
                 )}
 
