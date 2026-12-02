@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState, type ChangeEvent } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { motion, useReducedMotion } from 'motion/react';
-import { Camera, Upload, X } from 'lucide-react';
+import { Camera, RotateCcw, Upload, X } from 'lucide-react';
 import { BRAND_JOURNEY_CONFIGS, type JourneyBrandId } from '@/data/brands/brandConfigs';
 import { processPhotoOnDevice, type ProcessedPhoto } from '@/lib/image/processPhoto';
 import { useBrandStore } from '@/store/useBrandStore';
@@ -173,12 +173,28 @@ export function BrandBaselinePage({ brandId }: { brandId: JourneyBrandId }) {
     setSaved(true);
   };
 
+  const isChild = brandId === 'little-joys';
+
   return (
     <div className="max-w-[600px] mx-auto space-y-4">
-      <Chip tone="green">Required · Step 1 of tracking</Chip>
+      <Chip tone="green">
+        {isChild ? 'Optional · Parent-guided check-in' : 'Required · Step 1 of tracking'}
+      </Chip>
       <Card className="space-y-5">
-        <h1 className="text-2xl font-extrabold m-0">Take a Week 0 check-in photo</h1>
-        <PoseAnimation />
+        <div className="space-y-1.5">
+          <h1 className="text-2xl font-extrabold m-0">
+            {isChild
+              ? 'Add a Week 0 milestone photo (optional)'
+              : 'Take a Week 0 check-in photo'}
+          </h1>
+          {isChild && (
+            <p className="text-xs text-[var(--ink-muted)] m-0">
+              No biometric face scan is used for Little Joys. Parents can save a milestone or
+              routine photo on-device, or skip straight to the specialist.
+            </p>
+          )}
+        </div>
+        {!isChild && <PoseAnimation />}
 
         {cameraOpen ? (
           <div className="space-y-3">
@@ -223,7 +239,15 @@ export function BrandBaselinePage({ brandId }: { brandId: JourneyBrandId }) {
           </div>
         )}
 
-        {error && <Notice tone="berry">{error}</Notice>}
+        {error && (
+          <div className="space-y-2">
+            <Notice tone="berry">{error}</Notice>
+            <Button type="button" variant="secondary" onClick={() => void handleOpenCamera()}>
+              <RotateCcw className="w-4 h-4 mr-1.5" aria-hidden="true" />
+              Retry camera access
+            </Button>
+          </div>
+        )}
 
         {pending && (
           <img
@@ -244,10 +268,19 @@ export function BrandBaselinePage({ brandId }: { brandId: JourneyBrandId }) {
             </Button>
           </div>
         ) : (
-          <div className="pt-1">
+          <div className="flex flex-wrap gap-3 pt-1">
             <Button type="button" disabled={!pending} onClick={() => void handleSave()}>
               Save Week 0 photo
             </Button>
+            {isChild && (
+              <Button
+                type="button"
+                variant="secondary"
+                onClick={() => navigate(`${cfg.basePath}/specialist`)}
+              >
+                Skip photo &amp; continue →
+              </Button>
+            )}
           </div>
         )}
       </Card>

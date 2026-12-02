@@ -15,6 +15,7 @@ export interface MontageFrame {
 interface JourneyMontageModalProps {
   frames: MontageFrame[];
   onClose: () => void;
+  skipFaceCrop?: boolean;
 }
 
 async function cutFaceFromUrl(
@@ -59,15 +60,19 @@ async function cutFaceFromUrl(
   });
 }
 
-export function JourneyMontageModal({ frames, onClose }: JourneyMontageModalProps) {
+export function JourneyMontageModal({
+  frames,
+  onClose,
+  skipFaceCrop = false
+}: JourneyMontageModalProps) {
   const reduced = useReducedMotion();
-  const { ready, analyzeFrame } = useFaceLandmarker(true);
+  const { ready, analyzeFrame } = useFaceLandmarker(!skipFaceCrop);
   const [index, setIndex] = useState(0);
   const [playing, setPlaying] = useState(true);
   const [alignedUrls, setAlignedUrls] = useState<Record<number, string>>({});
 
   useEffect(() => {
-    if (!ready || frames.length === 0) return;
+    if (skipFaceCrop || !ready || frames.length === 0) return;
     let active = true;
     const created: string[] = [];
 
@@ -95,7 +100,7 @@ export function JourneyMontageModal({ frames, onClose }: JourneyMontageModalProp
       active = false;
       created.forEach((u) => URL.revokeObjectURL(u));
     };
-  }, [analyzeFrame, frames, ready]);
+  }, [analyzeFrame, frames, ready, skipFaceCrop]);
 
   useEffect(() => {
     if (!playing || frames.length <= 1) return;

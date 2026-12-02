@@ -2,6 +2,7 @@ import { NavLink, Outlet, useLocation } from 'react-router-dom';
 import { Camera, ClipboardList, Layers, Sparkles } from 'lucide-react';
 import { BRAND_JOURNEY_CONFIGS, type JourneyBrandId } from '@/data/brands/brandConfigs';
 import { useBrandStore } from '@/store/useBrandStore';
+import { BrandLiveChat } from './BrandLiveChat';
 
 export function BrandLayout({ brandId }: { brandId: JourneyBrandId }) {
   const cfg = BRAND_JOURNEY_CONFIGS[brandId];
@@ -28,7 +29,9 @@ export function BrandLayout({ brandId }: { brandId: JourneyBrandId }) {
       <Outlet />
 
       {showTabs && !isOnboarding && (
-        <div className="fixed bottom-4 left-0 right-0 z-40 px-4 no-print pointer-events-none">
+        <>
+          <BrandLiveChat brandId={brandId} />
+          <div className="fixed bottom-4 left-0 right-0 z-40 px-4 no-print pointer-events-none">
           <nav
             aria-label={`${cfg.name} journey`}
             className="pointer-events-auto glass-nav border-[1.5px] border-[var(--border)] shadow-[var(--shadow-lifted)] rounded-full h-[54px] grid grid-cols-4 p-1 gap-1 max-w-[420px] mx-auto"
@@ -50,7 +53,8 @@ export function BrandLayout({ brandId }: { brandId: JourneyBrandId }) {
               <span>Plan</span>
             </NavLink>
           </nav>
-        </div>
+          </div>
+        </>
       )}
     </div>
   );
