@@ -281,7 +281,7 @@ export function CaptureCoach({
             <canvas
               ref={overlayRef}
               aria-hidden="true"
-              className="absolute inset-0 w-full h-full pointer-events-none scale-x-[-1]"
+              className="absolute inset-0 w-full h-full object-contain pointer-events-none scale-x-[-1]"
             />
             {countdown !== null && (
               <div className="absolute inset-0 flex items-center justify-center pointer-events-none">

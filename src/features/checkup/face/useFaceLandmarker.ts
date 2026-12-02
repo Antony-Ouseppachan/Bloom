@@ -164,7 +164,10 @@ export function useFaceLandmarker(enabled: boolean) {
             delegate: 'CPU'
           },
           runningMode: 'VIDEO',
-          numFaces: 2
+          numFaces: 2,
+          minFaceDetectionConfidence: 0.65,
+          minFacePresenceConfidence: 0.65,
+          minTrackingConfidence: 0.7
         });
         URL.revokeObjectURL(loaderBlobUrl);
         if (cancelled) {
