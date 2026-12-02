@@ -1,10 +1,10 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { X } from 'lucide-react';
+import { RotateCcw, X } from 'lucide-react';
 import { useReducedMotion } from 'motion/react';
 import { CoachHysteresis, type EnrolTargetPose } from '@/domain/face/coach';
 import { FACE_CHECK_CONFIG } from '@/domain/face/config';
 import type { LandmarkPoint } from '@/domain/face/pose';
-import { Notice } from '@/ui';
+import { Button, Notice } from '@/ui';
 import { useFaceLandmarker, type FrameAnalysisResult } from './useFaceLandmarker';
 
 export interface CapturedFrameResult {
@@ -109,6 +109,7 @@ export function CaptureCoach({
   const [isReady, setIsReady] = useState(false);
   const [countdown, setCountdown] = useState<number | null>(null);
   const [cameraError, setCameraError] = useState<string | null>(null);
+  const [camAttempt, setCamAttempt] = useState(0);
   const [videoAspect, setVideoAspect] = useState<number | null>(null);
   const [justCaptured, setJustCaptured] = useState(false);
   const targetYaw = enrolTarget?.targetYaw;
@@ -163,6 +164,7 @@ export function CaptureCoach({
   useEffect(() => {
     let cancelled = false;
     async function openCam() {
+      setCameraError(null);
       if (!navigator.mediaDevices?.getUserMedia) {
         setCameraError('Camera is not supported in this browser. Please use the upload option.');
         return;
@@ -200,7 +202,7 @@ export function CaptureCoach({
       document.removeEventListener('visibilitychange', onVis);
       stopTracks();
     };
-  }, [stopTracks]);
+  }, [camAttempt, stopTracks]);
 
   // Reset readiness when moving to a new enrolment step
   useEffect(() => {
@@ -338,7 +340,21 @@ export function CaptureCoach({
       </div>
 
       {cameraError ? (
-        <Notice tone="warn">{cameraError}</Notice>
+        <div className="space-y-3">
+          <Notice tone="warn">{cameraError}</Notice>
+          <Button
+            type="button"
+            variant="secondary"
+            fullWidth
+            onClick={() => {
+              setCameraError(null);
+              setCamAttempt((n) => n + 1);
+            }}
+          >
+            <RotateCcw className="w-4 h-4 mr-1.5" aria-hidden="true" />
+            Retry camera access
+          </Button>
+        </div>
       ) : (
         <>
           <div
