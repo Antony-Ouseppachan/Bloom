@@ -544,45 +544,56 @@ export function BwProgressPage() {
               )}
 
               {pendingEval && pendingEval.outcome === 'no-match' ? (
-                <div className="rounded-[16px] border border-[#f0c7cd] bg-[#fdf4f5] dark:bg-[#2a1518] dark:border-[#6e2b33] p-4 space-y-3.5">
-                  <div className="flex items-start gap-3">
-                    <span className="w-9 h-9 rounded-full bg-[#fae2e5] dark:bg-[#4b1d23] text-[#b4233c] dark:text-[#ff9aa8] flex items-center justify-center shrink-0">
-                      <ShieldAlert className="w-4 h-4" aria-hidden="true" />
-                    </span>
-                    <div className="space-y-0.5 min-w-0">
-                      <p className="m-0 text-sm font-extrabold text-[var(--ink)]">
-                        Doesn’t match profile
-                      </p>
-                      <p className="m-0 text-xs text-[var(--ink-muted)] leading-relaxed">
-                        {pendingEval.message}
-                      </p>
+                (() => {
+                  const isLegacyFormat =
+                    Boolean(pendingEmbedding) &&
+                    gallery.some((g) => g.embedding.length !== pendingEmbedding!.length);
+                  return (
+                    <div className="rounded-[16px] border border-[#f0c7cd] bg-[#fdf4f5] dark:bg-[#2a1518] dark:border-[#6e2b33] p-4 space-y-3.5">
+                      <div className="flex items-start gap-3">
+                        <span className="w-9 h-9 rounded-full bg-[#fae2e5] dark:bg-[#4b1d23] text-[#b4233c] dark:text-[#ff9aa8] flex items-center justify-center shrink-0">
+                          <ShieldAlert className="w-4 h-4" aria-hidden="true" />
+                        </span>
+                        <div className="space-y-0.5 min-w-0">
+                          <p className="m-0 text-sm font-extrabold text-[var(--ink)]">
+                            {isLegacyFormat
+                              ? 'Profile photo needs a quick refresh'
+                              : 'Doesn’t match profile'}
+                          </p>
+                          <p className="m-0 text-xs text-[var(--ink-muted)] leading-relaxed">
+                            {isLegacyFormat
+                              ? 'Your saved profile used an older format. Tap Update profile once to refresh it.'
+                              : pendingEval.message}
+                          </p>
+                        </div>
+                      </div>
+                      <div className="grid grid-cols-2 gap-2">
+                        <button
+                          type="button"
+                          onClick={() => {
+                            clearPending();
+                            setCameraOpen(true);
+                          }}
+                          className="inline-flex items-center justify-center gap-1.5 min-h-[40px] px-3 py-2 rounded-xl border border-[var(--border)] bg-[var(--card)] hover:bg-[var(--card-muted)] text-xs font-bold text-[var(--ink)] transition-colors cursor-pointer"
+                        >
+                          <RotateCcw className="w-3.5 h-3.5" aria-hidden="true" />
+                          <span>Retake</span>
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => {
+                            clearPending();
+                            setUpdatingProfile(true);
+                          }}
+                          className="inline-flex items-center justify-center gap-1.5 min-h-[40px] px-3 py-2 rounded-xl bg-[var(--green-btn)] hover:bg-[var(--green-btn-hover)] text-xs font-bold text-white transition-colors cursor-pointer shadow-sm"
+                        >
+                          <UserCheck className="w-3.5 h-3.5" aria-hidden="true" />
+                          <span>Update profile</span>
+                        </button>
+                      </div>
                     </div>
-                  </div>
-                  <div className="grid grid-cols-2 gap-2">
-                    <button
-                      type="button"
-                      onClick={() => {
-                        clearPending();
-                        setCameraOpen(true);
-                      }}
-                      className="inline-flex items-center justify-center gap-1.5 min-h-[40px] px-3 py-2 rounded-xl border border-[var(--border)] bg-[var(--card)] hover:bg-[var(--card-muted)] text-xs font-bold text-[var(--ink)] transition-colors cursor-pointer"
-                    >
-                      <RotateCcw className="w-3.5 h-3.5" aria-hidden="true" />
-                      <span>Retake</span>
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => {
-                        clearPending();
-                        setUpdatingProfile(true);
-                      }}
-                      className="inline-flex items-center justify-center gap-1.5 min-h-[40px] px-3 py-2 rounded-xl bg-[var(--green-btn)] hover:bg-[var(--green-btn-hover)] text-xs font-bold text-white transition-colors cursor-pointer shadow-sm"
-                    >
-                      <UserCheck className="w-3.5 h-3.5" aria-hidden="true" />
-                      <span>Update profile</span>
-                    </button>
-                  </div>
-                </div>
+                  );
+                })()
               ) : (
                 <>
                   <label className="flex flex-col gap-1 text-sm font-bold">
