@@ -74,10 +74,34 @@ export function BwProgressPage() {
   const [note, setNote] = useState('');
   const [error, setError] = useState<string | null>(null);
   const [cameraOpen, setCameraOpen] = useState(false);
+  const [deleteFaceOpen, setDeleteFaceOpen] = useState(false);
+  const [deleteFaceCountdown, setDeleteFaceCountdown] = useState(5);
   const [urls, setUrls] = useState<Record<string, string>>({});
 
   const videoRef = useRef<HTMLVideoElement | null>(null);
   const streamRef = useRef<MediaStream | null>(null);
+
+  useEffect(() => {
+    if (!deleteFaceOpen) return;
+    setDeleteFaceCountdown(5);
+    const interval = window.setInterval(() => {
+      setDeleteFaceCountdown((prev) => {
+        if (prev <= 1) {
+          window.clearInterval(interval);
+          return 0;
+        }
+        return prev - 1;
+      });
+    }, 1000);
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') setDeleteFaceOpen(false);
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => {
+      window.clearInterval(interval);
+      window.removeEventListener('keydown', onKeyDown);
+    };
+  }, [deleteFaceOpen]);
 
   useEffect(() => {
     if (faceCheckConsent === 'granted' && hasFaceReference) {
@@ -290,7 +314,7 @@ export function BwProgressPage() {
           </div>
 
           {(checkups.length > 0 || hasFaceReference || hasFaceAvatar) && (
-            <Button type="button" variant="danger" onClick={() => void deleteMyFaceData()}>
+            <Button type="button" variant="danger" onClick={() => setDeleteFaceOpen(true)}>
               <Trash2 className="w-4 h-4 mr-1.5" aria-hidden="true" />
               Delete my face data
             </Button>
@@ -682,6 +706,50 @@ export function BwProgressPage() {
             })}
           </div>
         </Card>
+      )}
+
+      {deleteFaceOpen && (
+        <div
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="delete-face-title"
+          className="fixed inset-0 z-50 bg-black/50 backdrop-blur-sm flex items-center justify-center p-4"
+        >
+          <Card className="w-full max-w-[420px] space-y-4">
+            <div className="flex items-start gap-3">
+              <span className="w-10 h-10 rounded-full bg-[#fae2e5] dark:bg-[#4b1d23] text-[#b4233c] dark:text-[#ff9aa8] flex items-center justify-center shrink-0">
+                <Trash2 className="w-4 h-4" aria-hidden="true" />
+              </span>
+              <div className="space-y-1">
+                <h2 id="delete-face-title" className="text-lg font-extrabold m-0">
+                  Delete your face data?
+                </h2>
+                <p className="text-sm text-[var(--ink-muted)] m-0 leading-relaxed">
+                  This will permanently remove your face reference, profile picture, and all saved
+                  progress photos on this device.
+                </p>
+              </div>
+            </div>
+            <div className="flex flex-wrap items-center justify-end gap-2.5 pt-1">
+              <Button type="button" variant="secondary" onClick={() => setDeleteFaceOpen(false)}>
+                Cancel
+              </Button>
+              <Button
+                type="button"
+                variant="danger"
+                disabled={deleteFaceCountdown > 0}
+                onClick={async () => {
+                  setDeleteFaceOpen(false);
+                  await deleteMyFaceData();
+                }}
+              >
+                {deleteFaceCountdown > 0
+                  ? `Confirm delete (${deleteFaceCountdown}s)`
+                  : 'Confirm delete'}
+              </Button>
+            </div>
+          </Card>
+        </div>
       )}
     </div>
   );

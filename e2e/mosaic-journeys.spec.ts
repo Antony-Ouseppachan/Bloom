@@ -373,6 +373,7 @@ test.describe('Bloom Cube Home & Per-Brand Journeys E2E', () => {
     ).toEqual([]);
 
     await page.getByRole('button', { name: /Delete my face data/i }).click();
+    await page.getByRole('button', { name: /^Confirm delete$/i }).click({ timeout: 10000 });
     await expect(
       page.getByRole('heading', { name: /Baseline photo required to unlock/i })
     ).toBeVisible();
