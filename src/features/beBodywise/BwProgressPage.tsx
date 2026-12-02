@@ -8,6 +8,7 @@ import {
   ChevronLeft,
   ChevronRight,
   Download,
+  Play,
   RotateCcw,
   ScanFace,
   ShieldAlert,
@@ -34,6 +35,7 @@ import { EnrolFlow } from '@/features/checkup/face/EnrolFlow';
 import { FaceAlignedCompare } from '@/features/checkup/face/FaceAlignedCompare';
 import { ProfileAvatar } from '@/features/checkup/face/ProfileAvatar';
 import { UploadCheck } from '@/features/checkup/face/UploadCheck';
+import { JourneyMontageModal, type MontageFrame } from './JourneyMontageModal';
 import { processPhotoOnDevice, type ProcessedPhoto } from '@/lib/image/processPhoto';
 import { getFaceGallery, getPhoto } from '@/lib/storage/photoStore';
 import { useBeBodywiseStore } from '@/store/useBeBodywiseStore';
@@ -84,6 +86,7 @@ export function BwProgressPage() {
   const [note, setNote] = useState('');
   const [error, setError] = useState<string | null>(null);
   const [cameraOpen, setCameraOpen] = useState(false);
+  const [montageOpen, setMontageOpen] = useState(false);
   const [deleteFaceOpen, setDeleteFaceOpen] = useState(false);
   const [deleteFaceCountdown, setDeleteFaceCountdown] = useState(5);
   const [viewerIndex, setViewerIndex] = useState<number | null>(null);
@@ -665,7 +668,19 @@ export function BwProgressPage() {
         </Card>
 
         <Card className="space-y-3">
-          <h2 className="text-lg font-extrabold m-0">Compare Week 0 vs. Latest</h2>
+          <div className="flex items-center justify-between gap-2">
+            <h2 className="text-lg font-extrabold m-0">Compare Week 0 vs. Latest</h2>
+            {firstUrl && lastUrl && verifiedCheckups.length >= 2 && (
+              <button
+                type="button"
+                onClick={() => setMontageOpen(true)}
+                className="inline-flex items-center gap-1.5 h-8 px-3 rounded-full bg-[var(--green-btn)] hover:bg-[var(--green-btn-hover)] text-white text-xs font-bold transition-colors cursor-pointer shrink-0"
+              >
+                <Play className="w-3.5 h-3.5" aria-hidden="true" />
+                <span>Play journey</span>
+              </button>
+            )}
+          </div>
           {firstUrl && lastUrl && verifiedCheckups.length >= 2 ? (
             <FaceAlignedCompare firstUrl={firstUrl} lastUrl={lastUrl} />
           ) : (
@@ -914,6 +929,27 @@ export function BwProgressPage() {
               </Card>
             </div>
           );
+        })()}
+
+      {montageOpen &&
+        (() => {
+          const montageFrames: MontageFrame[] = verifiedCheckups.flatMap((c, idx) => {
+            const url = c.photoKey ? urls[c.photoKey] : undefined;
+            if (!url) return [];
+            return [
+              {
+                url,
+                label:
+                  idx === 0 ? 'Week 0' : c.kind === 'snap' ? 'Progress photo' : 'Weekly check-in',
+                date: c.date,
+                rating: c.rating,
+                ...(c.note ? { note: c.note } : {})
+              }
+            ];
+          });
+          return montageFrames.length >= 2 ? (
+            <JourneyMontageModal frames={montageFrames} onClose={() => setMontageOpen(false)} />
+          ) : null;
         })()}
 
       {deleteFaceOpen && (

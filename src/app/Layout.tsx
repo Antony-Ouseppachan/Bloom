@@ -167,7 +167,7 @@ export function AppLayout() {
   const handleSelectCubeFace = (face: CubeFace) => {
     if (currentBrand && currentBrand.id !== face.id) {
       saveBrandRoute(currentBrand.id, pathname);
-      showToast(`${currentBrand.name} progress saved locally`);
+      showToast(`${currentBrand.name} progress saved`);
     }
     setCubeOverlayOpen(false);
     const saved = readSavedBrandRoutes();
@@ -331,7 +331,7 @@ export function AppLayout() {
             </Suspense>
 
             <p className="mt-4 text-xs font-semibold text-white/75">
-              Drag to rotate · Tap a face to switch (current progress is saved locally)
+              Drag to rotate · Tap a face to switch (current progress is saved)
             </p>
           </div>
         </div>
