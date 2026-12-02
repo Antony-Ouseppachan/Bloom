@@ -47,7 +47,7 @@ export function evaluateCoachMessage(
   if (pose.faceSize < config.pose.minFaceSize) {
     return { code: 'too-far', message: 'Move a little closer.', ready: false };
   }
-  if (pose.centerOffset > config.pose.maxCenterOffset) {
+  if (pose.centerOffset > config.pose.maxCenterOffset || !pose.insideOval) {
     return { code: 'off-centre', message: 'Centre your face in the oval.', ready: false };
   }
 

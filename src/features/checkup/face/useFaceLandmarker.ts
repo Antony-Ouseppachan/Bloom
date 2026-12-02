@@ -99,8 +99,6 @@ export function useFaceLandmarker(enabled: boolean) {
   const [ready, setReady] = useState(false);
   const [modelFallback, setModelFallback] = useState(false);
   const landmarkerRef = useRef<LandmarkerLike | null>(null);
-  const runningModeRef = useRef<'IMAGE' | 'VIDEO'>('VIDEO');
-  const lastVideoTsRef = useRef(0);
   const workerRef = useRef<Worker | null>(null);
   const reqIdRef = useRef(0);
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
@@ -163,11 +161,10 @@ export function useFaceLandmarker(enabled: boolean) {
             modelAssetPath: '/models/mediapipe/face_landmarker.task',
             delegate: 'CPU'
           },
-          runningMode: 'VIDEO',
+          runningMode: 'IMAGE',
           numFaces: 2,
           minFaceDetectionConfidence: 0.65,
-          minFacePresenceConfidence: 0.65,
-          minTrackingConfidence: 0.7
+          minFacePresenceConfidence: 0.65
         });
         URL.revokeObjectURL(loaderBlobUrl);
         if (cancelled) {
@@ -229,18 +226,7 @@ export function useFaceLandmarker(enabled: boolean) {
       let landmarks: LandmarkPoint[][] = [];
       const lm = landmarkerRef.current;
       if (lm) {
-        if (runningModeRef.current !== opts.mode && lm.setOptions) {
-          await lm.setOptions({ runningMode: opts.mode, numFaces: 2 });
-          runningModeRef.current = opts.mode;
-        }
-        let res: { faceLandmarks?: LandmarkPoint[][] } | undefined;
-        if (opts.mode === 'VIDEO' && lm.detectForVideo) {
-          const ts = Math.max(lastVideoTsRef.current + 1, Math.round(performance.now()));
-          lastVideoTsRef.current = ts;
-          res = lm.detectForVideo(canvas, ts);
-        } else {
-          res = lm.detect?.(canvas);
-        }
+        const res = lm.detect?.(canvas);
         landmarks = (res?.faceLandmarks ?? []) as LandmarkPoint[][];
       } else if (opts.mode === 'IMAGE') {
         landmarks = inferFallbackLandmarks(imageData.data, w, h);

@@ -103,6 +103,19 @@ describe('domain/face', () => {
     const noFacePose = computePoseFromLandmarks([]);
     expect(evaluateCoachMessage(noFacePose, goodLight).message).toBe('I can’t see your face.');
 
+    const offCentre = computePoseFromLandmarks([
+      makeSyntheticLandmarks({
+        1: { x: 0.2, y: 0.52, z: -0.04 },
+        234: { x: 0.08, y: 0.5, z: 0.02 },
+        454: { x: 0.32, y: 0.5, z: 0.02 },
+        10: { x: 0.2, y: 0.28, z: 0 },
+        152: { x: 0.2, y: 0.72, z: 0 }
+      })
+    ]);
+    expect(offCentre.insideOval).toBe(false);
+    expect(evaluateCoachMessage(offCentre, goodLight).ready).toBe(false);
+    expect(evaluateCoachMessage(offCentre, goodLight).code).toBe('off-centre');
+
     const twoFaces = computePoseFromLandmarks([makeSyntheticLandmarks(), makeSyntheticLandmarks()]);
     expect(evaluateCoachMessage(twoFaces, goodLight).message).toBe('Just one person, please.');
 

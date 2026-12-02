@@ -14,6 +14,7 @@ export interface PoseMetrics {
   pitchDeg: number;
   rollDeg: number;
   eyeOpenness: number;
+  insideOval: boolean;
   bounds: { x: number; y: number; width: number; height: number };
 }
 
@@ -55,6 +56,7 @@ export function computePoseFromLandmarks(
       pitchDeg: 0,
       rollDeg: 0,
       eyeOpenness: 1,
+      insideOval: false,
       bounds: { x: 0, y: 0, width: 0, height: 0 }
     };
   }
@@ -103,6 +105,13 @@ export function computePoseFromLandmarks(
   const rHoriz = Math.max(0.001, dist2D(pts[IDX.rightEyeOuter]!, pts[IDX.rightEyeInner]!));
   const eyeOpenness = (lVert / lHoriz + rVert / rHoriz) / 2;
 
+  const keyPoints = [nose, leftCheek, rightCheek, forehead, chin];
+  const insideOval = keyPoints.every((pt) => {
+    const dx = (pt.x - 0.5) / 0.28;
+    const dy = (pt.y - 0.5) / 0.38;
+    return dx * dx + dy * dy <= 1;
+  });
+
   return {
     faceCount: faces.length,
     faceSize: height,
@@ -113,6 +122,7 @@ export function computePoseFromLandmarks(
     pitchDeg,
     rollDeg,
     eyeOpenness,
+    insideOval,
     bounds: { x: minX, y: minY, width, height }
   };
 }

@@ -22,6 +22,11 @@ interface CaptureCoachProps {
   showGhostOutline?: boolean;
 }
 
+const FACE_OVAL_LOOP = [
+  10, 338, 297, 332, 284, 251, 389, 356, 454, 323, 361, 288, 397, 365, 379, 378, 400, 377, 152, 148,
+  176, 149, 150, 136, 172, 58, 132, 93, 234, 127, 162, 21, 54, 103, 67, 109
+];
+
 function drawOverlay(
   canvas: HTMLCanvasElement,
   landmarks: LandmarkPoint[][],
@@ -32,31 +37,49 @@ function drawOverlay(
   if (!ctx) return;
   ctx.clearRect(0, 0, canvas.width, canvas.height);
 
-  // Ghost baseline oval
+  // Subtle dark vignette outside the target oval so the framing zone is unmistakable
   const cx = canvas.width / 2;
   const cy = canvas.height / 2;
-  const rx = canvas.width * 0.24;
-  const ry = canvas.height * 0.34;
+  const rx = canvas.width * 0.25;
+  const ry = canvas.height * 0.35;
+
+  ctx.save();
+  ctx.beginPath();
+  ctx.rect(0, 0, canvas.width, canvas.height);
+  ctx.ellipse(cx, cy, rx, ry, 0, 0, Math.PI * 2, true);
+  ctx.fillStyle = 'rgba(0, 0, 0, 0.35)';
+  ctx.fill();
+  ctx.restore();
+
+  // Target oval border
   ctx.save();
   ctx.beginPath();
   ctx.ellipse(cx, cy, rx, ry, 0, 0, Math.PI * 2);
-  ctx.lineWidth = ready ? 3.5 : 2;
-  ctx.strokeStyle = ready ? '#1f7a44' : 'rgba(255,255,255,0.75)';
+  ctx.lineWidth = ready ? 4 : 2.5;
+  ctx.strokeStyle = ready ? '#1f7a44' : 'rgba(255,255,255,0.88)';
   if (showGhostOutline && !ready) {
-    ctx.setLineDash([6, 6]);
+    ctx.setLineDash([7, 6]);
   }
   ctx.stroke();
   ctx.restore();
 
-  // Subtle face-mesh dots
-  if (landmarks[0] && landmarks[0].length > 0) {
-    ctx.fillStyle = ready ? 'rgba(31,122,68,0.65)' : 'rgba(255,255,255,0.5)';
-    for (let i = 0; i < landmarks[0].length; i += 6) {
-      const pt = landmarks[0][i]!;
-      ctx.beginPath();
-      ctx.arc(pt.x * canvas.width, pt.y * canvas.height, 1.5, 0, Math.PI * 2);
-      ctx.fill();
-    }
+  // Detected face contour overlay (shows exactly where the model sees the face)
+  const face = landmarks[0];
+  if (face && face.length >= 468) {
+    ctx.save();
+    ctx.beginPath();
+    FACE_OVAL_LOOP.forEach((idx, i) => {
+      const pt = face[idx]!;
+      const x = pt.x * canvas.width;
+      const y = pt.y * canvas.height;
+      if (i === 0) ctx.moveTo(x, y);
+      else ctx.lineTo(x, y);
+    });
+    ctx.closePath();
+    ctx.lineWidth = 2;
+    ctx.strokeStyle = ready ? 'rgba(31, 122, 68, 0.9)' : 'rgba(255, 255, 255, 0.7)';
+    ctx.stroke();
+    ctx.restore();
   }
 }
 

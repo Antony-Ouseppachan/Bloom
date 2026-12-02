@@ -71,7 +71,7 @@ export const FACE_CHECK_CONFIG: FaceCheckConfig = FaceCheckConfigSchema.parse({
   pose: {
     minFaceSize: 0.18,
     maxFaceSize: 0.62,
-    maxCenterOffset: 0.18,
+    maxCenterOffset: 0.11,
     maxYawDeg: 18,
     maxPitchDeg: 18,
     maxRollDeg: 15,
