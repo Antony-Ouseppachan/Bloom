@@ -1,6 +1,6 @@
 import { lazy, Suspense, useEffect, useState } from 'react';
 import { NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom';
-import { ArrowLeftRight, BookOpen, Moon, Sun, Trash2, X } from 'lucide-react';
+import { ArrowLeftRight, BookOpen, Moon, ShoppingBag, Sun, Trash2, X } from 'lucide-react';
 import { BRAND } from '@/brand/constants';
 import { Logo } from '@/brand/Logo';
 import type { JourneyBrandId } from '@/data/brands/brandConfigs';
@@ -10,6 +10,7 @@ import { ProfileAvatar } from '@/features/checkup/face/ProfileAvatar';
 import { useBeBodywiseStore } from '@/store/useBeBodywiseStore';
 import { useBrandStore } from '@/store/useBrandStore';
 import { useActiveJourney, useJourneyStore } from '@/store/useJourneyStore';
+import { usePetalsStore } from '@/store/usePetalsStore';
 import { Button } from '@/ui/Button';
 import { Card } from '@/ui/Card';
 import { Chip } from '@/ui/Chip';
@@ -27,6 +28,11 @@ const BrandMythModal = lazy(() =>
 const PetalsBalanceModal = lazy(() =>
   import('@/features/brandJourney/PetalsBalanceModal').then((m) => ({
     default: m.PetalsBalanceModal
+  }))
+);
+const PetalsStoreModal = lazy(() =>
+  import('@/features/rewards/PetalsStoreModal').then((m) => ({
+    default: m.PetalsStoreModal
   }))
 );
 
@@ -76,6 +82,7 @@ export function AppLayout() {
   const [cubeOverlayOpen, setCubeOverlayOpen] = useState(false);
   const [mythModalOpen, setMythModalOpen] = useState(false);
   const [petalsModalOpen, setPetalsModalOpen] = useState(false);
+  const [storeModalOpen, setStoreModalOpen] = useState(false);
   const [deleteConfirmOpen, setDeleteConfirmOpen] = useState(false);
   const [deleteCountdown, setDeleteCountdown] = useState(5);
 
@@ -101,6 +108,12 @@ export function AppLayout() {
       )
     : false;
   const currentHasProfile = isBeBodywise ? bwHasProfile : otherHasProfile;
+  const spentPetals = usePetalsStore((s) => s.spentPetals);
+  const totalEarnedPetals =
+    bwSlice.petals +
+    Object.values(brandSlices).reduce((sum, s) => sum + (s?.petals ?? 0), 0) +
+    active.seeds.balance;
+  const availablePetals = Math.max(0, totalEarnedPetals - spentPetals);
   const currentPetals = isBeBodywise ? bwSlice.petals : (otherSlice?.petals ?? 0);
   const currentStats = isBeBodywise
     ? computeStreak(bwSlice.startDate, bwSlice.log)
@@ -202,18 +215,25 @@ export function AppLayout() {
           </div>
 
           <div className="flex items-center gap-1.5 sm:gap-2">
+            <button
+              type="button"
+              aria-label={`Petals balance ${availablePetals} — Open Store`}
+              onClick={() => setStoreModalOpen(true)}
+              className="inline-flex items-center gap-1 min-h-[36px] px-2.5 sm:px-3 rounded-full bg-[var(--green-soft)] border border-[var(--green)]/35 text-xs font-bold text-[var(--green-btn)] dark:text-[var(--green-light)] hover:border-[var(--green)] transition-colors cursor-pointer"
+            >
+              <span>🌸 {availablePetals}</span>
+            </button>
+            <button
+              type="button"
+              aria-label="Store"
+              onClick={() => setStoreModalOpen(true)}
+              className="inline-flex items-center gap-1.5 min-h-[36px] px-2.5 sm:px-3 rounded-full bg-[var(--card-muted)] border border-[var(--border)] text-xs font-bold text-[var(--ink)] hover:border-[var(--green)] transition-colors cursor-pointer"
+            >
+              <ShoppingBag className="w-3.5 h-3.5" aria-hidden="true" />
+              <span className="hidden sm:inline">Store</span>
+            </button>
             {currentBrand && (
               <>
-                {currentHasProfile && (
-                  <button
-                    type="button"
-                    aria-label={`${currentPetals} Petals — View Petals balance`}
-                    onClick={() => setPetalsModalOpen(true)}
-                    className="inline-flex items-center gap-1 min-h-[36px] px-2.5 sm:px-3 rounded-full bg-[var(--green-soft)] border border-[var(--green)]/35 text-xs font-bold text-[var(--green-btn)] dark:text-[var(--green-light)] hover:border-[var(--green)] transition-colors cursor-pointer"
-                  >
-                    <span>🌸 {currentPetals}</span>
-                  </button>
-                )}
                 <button
                   type="button"
                   aria-label="Myth or fact"
@@ -380,6 +400,16 @@ export function AppLayout() {
               onClose={() => setMythModalOpen(false)}
             />
           ) : null}
+        </Suspense>
+      )}
+
+      {storeModalOpen && (
+        <Suspense fallback={null}>
+          <PetalsStoreModal
+            open={storeModalOpen}
+            onClose={() => setStoreModalOpen(false)}
+            totalEarnedPetals={totalEarnedPetals}
+          />
         </Suspense>
       )}
 

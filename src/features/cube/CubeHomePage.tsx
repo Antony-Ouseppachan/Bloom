@@ -1,14 +1,16 @@
 import { useCallback, useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { motion, useReducedMotion } from 'motion/react';
-import { Flame } from 'lucide-react';
+import { Flame, ShoppingBag } from 'lucide-react';
 import { BRAND } from '@/brand/constants';
 import { getCubeFace, type CubeFace } from '@/data/cube';
 import { computeStreak } from '@/domain/streak/streakEngine';
+import { PetalsStoreModal } from '@/features/rewards/PetalsStoreModal';
 import { useBeBodywiseStore } from '@/store/useBeBodywiseStore';
 import { useBrandStore } from '@/store/useBrandStore';
 import { readIntroSeenSession, useCubeUIStore } from '@/store/useCubeUIStore';
 import { useActiveJourney } from '@/store/useJourneyStore';
+import { usePetalsStore } from '@/store/usePetalsStore';
 import { BloomCube } from './BloomCube';
 
 export function CubeHomePage() {
@@ -58,6 +60,14 @@ export function CubeHomePage() {
   const [assembling, setAssembling] = useState(shouldAnimateEntry);
   const [uiReady, setUiReady] = useState(!shouldAnimateEntry);
   const [washColor, setWashColor] = useState<string | null>(null);
+  const [storeOpen, setStoreOpen] = useState(false);
+
+  const spentPetals = usePetalsStore((s) => s.spentPetals);
+  const totalEarnedPetals =
+    bwSlice.petals +
+    Object.values(brandSlices).reduce((sum, s) => sum + (s?.petals ?? 0), 0) +
+    activeJourney.seeds.balance;
+  const availablePetals = Math.max(0, totalEarnedPetals - spentPetals);
 
   useEffect(() => {
     if (!shouldAnimateEntry) return;
@@ -179,6 +189,15 @@ export function CubeHomePage() {
               {hasActiveJourney ? 'Welcome back' : 'Spin to explore'}
             </span>
           )}
+          <button
+            type="button"
+            onClick={() => setStoreOpen(true)}
+            aria-label={`Store · ${availablePetals} Petals`}
+            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-[#1b4a2f]/80 border border-[#6fd69b]/40 text-xs font-bold text-[#eef6f0] hover:border-[#6fd69b] transition-colors cursor-pointer"
+          >
+            <ShoppingBag className="w-3.5 h-3.5 text-[#7de0a6]" aria-hidden="true" />
+            <span>Store · 🌸 {availablePetals}</span>
+          </button>
         </div>
       </motion.header>
 
@@ -216,6 +235,12 @@ export function CubeHomePage() {
       >
         {BRAND.footerLockup}. {BRAND.disclaimer}
       </motion.footer>
+
+      <PetalsStoreModal
+        open={storeOpen}
+        onClose={() => setStoreOpen(false)}
+        totalEarnedPetals={totalEarnedPetals}
+      />
     </div>
   );
 }
