@@ -1,11 +1,12 @@
-import { useEffect, useRef, useState, type FormEvent } from 'react';
-import { MessageCircle, Send, Sparkles, X } from 'lucide-react';
+import { useEffect, useRef, useState, type ChangeEvent, type FormEvent } from 'react';
+import { ImagePlus, MessageCircle, Send, Sparkles, X } from 'lucide-react';
 import { useBeBodywiseStore } from '@/store/useBeBodywiseStore';
 
 interface ChatMessage {
   id: string;
   sender: 'specialist' | 'user';
   text: string;
+  imageUrl?: string;
   time: string;
 }
 
@@ -79,6 +80,14 @@ export function SpecialistLiveChat() {
   ]);
 
   const listRef = useRef<HTMLDivElement | null>(null);
+  const blobUrlsRef = useRef<string[]>([]);
+
+  useEffect(() => {
+    const urls = blobUrlsRef.current;
+    return () => {
+      urls.forEach((u) => URL.revokeObjectURL(u));
+    };
+  }, []);
 
   useEffect(() => {
     if (open && listRef.current) {
@@ -95,13 +104,14 @@ export function SpecialistLiveChat() {
     return () => window.removeEventListener('keydown', onKey);
   }, [open]);
 
-  const sendMessage = (text: string) => {
+  const sendMessage = (text: string, imageUrl?: string) => {
     const trimmed = text.trim();
-    if (!trimmed || typing) return;
+    if ((!trimmed && !imageUrl) || typing) return;
     const userMsg: ChatMessage = {
       id: `u-${Date.now()}`,
       sender: 'user',
-      text: trimmed,
+      text: trimmed || 'Shared a photo',
+      imageUrl,
       time: nowTime()
     };
     setMessages((prev) => [...prev, userMsg]);
@@ -109,20 +119,31 @@ export function SpecialistLiveChat() {
     setTyping(true);
 
     window.setTimeout(() => {
-      const reply = buildSpecialistReply(trimmed, {
-        name,
-        concern: profile?.concerns?.[0],
-        routineSteps: plan?.items.map((i) => i.product.name) ?? [],
-        prescriptionsCount: prescriptions.length,
-        shelfCount: shelf.length,
-        checkupCount: checkups.length
-      });
+      const reply = imageUrl
+        ? `${name ? `${name}, ` : ''}thanks for sharing that photo! If you're showing redness or irritation, pause actives and stick to cleanser + moisturizer + SPF; if it's a prescription or product label, you can also log it on your Shelf so your routine stays safe.`
+        : buildSpecialistReply(trimmed, {
+            name,
+            concern: profile?.concerns?.[0],
+            routineSteps: plan?.items.map((i) => i.product.name) ?? [],
+            prescriptionsCount: prescriptions.length,
+            shelfCount: shelf.length,
+            checkupCount: checkups.length
+          });
       setMessages((prev) => [
         ...prev,
         { id: `s-${Date.now()}`, sender: 'specialist', text: reply, time: nowTime() }
       ]);
       setTyping(false);
     }, 450);
+  };
+
+  const handleImageUpload = (e: ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    const url = URL.createObjectURL(file);
+    blobUrlsRef.current.push(url);
+    sendMessage(input, url);
+    e.target.value = '';
   };
 
   const handleSubmit = (e: FormEvent) => {
@@ -195,6 +216,13 @@ export function SpecialistLiveChat() {
                       : 'bg-[var(--card)] border border-[var(--border)] text-[var(--ink)] rounded-bl-sm'
                   }`}
                 >
+                  {m.imageUrl && (
+                    <img
+                      src={m.imageUrl}
+                      alt="Uploaded in chat"
+                      className="w-full max-h-[160px] object-cover rounded-[10px] mb-1.5"
+                    />
+                  )}
                   {m.text}
                 </div>
                 <span className="text-[10px] text-[var(--ink-muted)] mt-0.5 px-1">{m.time}</span>
@@ -223,8 +251,21 @@ export function SpecialistLiveChat() {
 
           <form
             onSubmit={handleSubmit}
-            className="p-2.5 flex items-center gap-2 border-t border-[var(--border)] bg-[var(--card)]"
+            className="p-2.5 flex items-center gap-1.5 border-t border-[var(--border)] bg-[var(--card)]"
           >
+            <label
+              aria-label="Upload image"
+              className="w-9 h-9 rounded-full border border-[var(--border)] bg-[var(--card-muted)] hover:border-[var(--green-btn)] text-[var(--ink)] flex items-center justify-center shrink-0 cursor-pointer transition-colors"
+            >
+              <ImagePlus className="w-4 h-4" aria-hidden="true" />
+              <input
+                type="file"
+                accept="image/*"
+                disabled={typing}
+                onChange={handleImageUpload}
+                className="sr-only"
+              />
+            </label>
             <input
               type="text"
               value={input}
