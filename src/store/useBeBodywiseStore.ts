@@ -18,11 +18,19 @@ import {
 } from '@/domain/beBodywise/specialistEngine';
 import { earnSeeds } from '@/domain/rewards/rewardsEngine';
 import { restDayRule } from '@/domain/streak/streakEngine';
-import type { CheckupRecord, LogEntry } from '@/domain/types';
+import type { CheckupRecord, LogEntry, SamePersonStatus } from '@/domain/types';
+import { updateReferenceGallery, type FaceReferenceEntry } from '@/domain/face/match';
 import type { ShelfPrescription } from '@/features/brandJourney/PrescriptionSection';
 import { systemClock, todayLocalISO, type Clock } from '@/lib/date';
 import { safeLocalStorage } from '@/lib/storage/localStorageAdapter';
-import { clearAllPhotos, savePhoto } from '@/lib/storage/photoStore';
+import {
+  clearAllFaceData,
+  clearAllPhotos,
+  getFaceGallery,
+  saveFaceAvatar,
+  saveFaceGallery,
+  savePhoto
+} from '@/lib/storage/photoStore';
 
 export type BwGender = 'female' | 'male' | 'non-binary';
 
@@ -63,6 +71,9 @@ export interface BeBodywiseState {
   dismissedRunwayIds: string[];
   lastSuggestionDismissedAt: string | null;
   prescriptions: ShelfPrescription[];
+  faceCheckConsent: 'unset' | 'granted' | 'skipped';
+  hasFaceReference: boolean;
+  hasFaceAvatar: boolean;
 
   setGender: (gender: BwGender) => void;
   setAge: (age: number) => void;
@@ -98,8 +109,19 @@ export interface BeBodywiseState {
     rating: number,
     note?: string,
     clock?: Clock,
-    kind?: 'weekly' | 'snap'
+    kind?: 'weekly' | 'snap',
+    samePersonStatus?: SamePersonStatus,
+    lowConfidence?: boolean
   ) => Promise<void>;
+  setFaceConsent: (consent: 'unset' | 'granted' | 'skipped') => void;
+  saveFaceEnrolment: (gallery: FaceReferenceEntry[], avatarBlob: Blob | null) => Promise<void>;
+  updateRollingFaceGallery: (
+    embedding: number[],
+    score: number,
+    goodQuality: boolean,
+    clock?: Clock
+  ) => Promise<void>;
+  deleteMyFaceData: () => Promise<void>;
   deleteAllBwPhotos: () => Promise<void>;
   resetBeBodywise: () => Promise<void>;
 }
@@ -128,7 +150,10 @@ const INITIAL_BW_STATE = {
   checkups: [] as CheckupRecord[],
   dismissedRunwayIds: [] as string[],
   lastSuggestionDismissedAt: null as string | null,
-  prescriptions: [] as ShelfPrescription[]
+  prescriptions: [] as ShelfPrescription[],
+  faceCheckConsent: 'unset' as 'unset' | 'granted' | 'skipped',
+  hasFaceReference: false,
+  hasFaceAvatar: false
 };
 
 export function getMythLevelAndBadges(
@@ -370,7 +395,15 @@ export const useBeBodywiseStore = create<BeBodywiseState>()(
         });
       },
 
-      addWeeklyPhoto: async (blob, rating, note = '', clock = systemClock, kind = 'weekly') => {
+      addWeeklyPhoto: async (
+        blob,
+        rating,
+        note = '',
+        clock = systemClock,
+        kind = 'weekly',
+        samePersonStatus = 'skipped',
+        lowConfidence = false
+      ) => {
         const s = get();
         const weekIndex = s.checkups.length;
         const key = `bw-${kind}-${weekIndex}-${Date.now()}`;
@@ -384,9 +417,53 @@ export const useBeBodywiseStore = create<BeBodywiseState>()(
               photoKey: key,
               rating,
               note: note.trim(),
-              kind
+              kind,
+              samePersonStatus,
+              lowConfidence
             }
           ]
+        });
+      },
+
+      setFaceConsent: (consent) => set({ faceCheckConsent: consent }),
+
+      saveFaceEnrolment: async (gallery, avatarBlob) => {
+        await saveFaceGallery(gallery);
+        if (avatarBlob) {
+          await saveFaceAvatar(avatarBlob);
+        }
+        set({
+          faceCheckConsent: 'granted',
+          hasFaceReference: gallery.length > 0,
+          hasFaceAvatar: Boolean(avatarBlob)
+        });
+      },
+
+      updateRollingFaceGallery: async (embedding, score, goodQuality, clock = systemClock) => {
+        const current = await getFaceGallery();
+        if (current.length === 0) return;
+        const next = updateReferenceGallery(current, {
+          id: `match-${Date.now()}`,
+          embedding,
+          score,
+          goodQuality,
+          createdAt: todayLocalISO(clock)
+        });
+        if (
+          next.length !== current.length ||
+          next[next.length - 1]?.id !== current[current.length - 1]?.id
+        ) {
+          await saveFaceGallery(next);
+        }
+      },
+
+      deleteMyFaceData: async () => {
+        await clearAllFaceData();
+        set({
+          checkups: [],
+          faceCheckConsent: 'unset',
+          hasFaceReference: false,
+          hasFaceAvatar: false
         });
       },
 
@@ -396,13 +473,13 @@ export const useBeBodywiseStore = create<BeBodywiseState>()(
       },
 
       resetBeBodywise: async () => {
-        await clearAllPhotos();
+        await clearAllFaceData();
         set(INITIAL_BW_STATE);
       }
     }),
     {
       name: 'bloom-be-bodywise-v1',
-      version: 3,
+      version: 4,
       storage: createJSONStorage(() => safeLocalStorage),
       migrate: (persisted: unknown) => {
         const raw = (persisted ?? {}) as Partial<BeBodywiseState>;
@@ -438,7 +515,10 @@ export const useBeBodywiseStore = create<BeBodywiseState>()(
           chat: raw.chat ?? { nodeId: 'ageGate', history: [] },
           dismissedRunwayIds: raw.dismissedRunwayIds ?? [],
           lastSuggestionDismissedAt: raw.lastSuggestionDismissedAt ?? null,
-          prescriptions: raw.prescriptions ?? []
+          prescriptions: raw.prescriptions ?? [],
+          faceCheckConsent: raw.faceCheckConsent ?? 'unset',
+          hasFaceReference: raw.hasFaceReference ?? false,
+          hasFaceAvatar: raw.hasFaceAvatar ?? false
         };
       }
     }

@@ -3,6 +3,8 @@ import { useNavigate } from 'react-router-dom';
 import { motion, useReducedMotion } from 'motion/react';
 import { Camera, Upload, X } from 'lucide-react';
 import { processPhotoOnDevice, type ProcessedPhoto } from '@/lib/image/processPhoto';
+import { ConsentScreen } from '@/features/checkup/face/ConsentScreen';
+import { EnrolFlow } from '@/features/checkup/face/EnrolFlow';
 import { useBeBodywiseStore } from '@/store/useBeBodywiseStore';
 import { Button, Card, Chip, Notice } from '@/ui';
 
@@ -126,6 +128,10 @@ export function BwBaselinePage() {
   const navigate = useNavigate();
   const track = useBeBodywiseStore((s) => s.track) ?? 'skin';
   const addWeeklyPhoto = useBeBodywiseStore((s) => s.addWeeklyPhoto);
+  const faceCheckConsent = useBeBodywiseStore((s) => s.faceCheckConsent);
+  const hasFaceReference = useBeBodywiseStore((s) => s.hasFaceReference);
+  const setFaceConsent = useBeBodywiseStore((s) => s.setFaceConsent);
+  const saveFaceEnrolment = useBeBodywiseStore((s) => s.saveFaceEnrolment);
 
   const [pending, setPending] = useState<ProcessedPhoto | null>(null);
   const [saved, setSaved] = useState(false);
@@ -233,89 +239,115 @@ export function BwBaselinePage() {
           Take a Week 0 {track === 'skin' ? 'skin' : 'parting'} photo
         </h1>
 
-        <PhotoPoseAnimation track={track} />
-
-        {cameraOpen ? (
-          <div className="space-y-3">
-            <div className="relative rounded-[18px] overflow-hidden border border-[var(--border)] bg-black">
-              <video
-                ref={videoRef}
-                autoPlay
-                playsInline
-                muted
-                className="w-full max-h-[280px] object-cover scale-x-[-1]"
-              />
-              <div
-                aria-hidden="true"
-                className="pointer-events-none absolute inset-6 rounded-[14px] border-2 border-dashed border-white/55"
-              />
-            </div>
-            <div className="flex flex-wrap gap-2.5">
-              <Button type="button" onClick={() => void handleCapture()}>
-                <Camera className="w-4 h-4 mr-1.5" aria-hidden="true" />
-                Capture photo
-              </Button>
-              <Button type="button" variant="secondary" onClick={stopCamera}>
-                <X className="w-4 h-4 mr-1" aria-hidden="true" />
-                Cancel
-              </Button>
-            </div>
-          </div>
+        {faceCheckConsent === 'unset' && !saved ? (
+          <ConsentScreen
+            onConsent={() => setFaceConsent('granted')}
+            onSkip={() => setFaceConsent('skipped')}
+          />
+        ) : faceCheckConsent === 'granted' && !hasFaceReference && !saved ? (
+          <EnrolFlow
+            onComplete={async (gallery, avatarBlob, baselineBlob) => {
+              await saveFaceEnrolment(gallery, avatarBlob);
+              await addWeeklyPhoto(
+                baselineBlob,
+                3,
+                'Week 0 baseline',
+                undefined,
+                'weekly',
+                'match',
+                false
+              );
+              setSaved(true);
+            }}
+            onCancel={() => setFaceConsent('skipped')}
+          />
         ) : (
-          <div className="flex flex-wrap gap-3">
-            <Button type="button" variant="secondary" onClick={() => void handleOpenCamera()}>
-              <Camera className="w-4 h-4 mr-1.5" aria-hidden="true" />
-              Use inbuilt camera
-            </Button>
+          <>
+            <PhotoPoseAnimation track={track} />
 
-            <label className="inline-flex items-center justify-center rounded-full px-5 min-h-[44px] text-sm font-bold border border-[var(--border)] bg-[var(--card-muted)] text-[var(--ink)] hover:border-[var(--green-btn)] transition-colors cursor-pointer">
-              <Upload className="w-4 h-4 mr-1.5" aria-hidden="true" />
-              <span>Upload photo</span>
-              <input
-                type="file"
-                accept="image/*"
-                capture="user"
-                aria-label="Take or upload Week 0 photo"
-                onChange={(e) => void handleFile(e)}
-                className="sr-only"
-              />
-            </label>
-          </div>
-        )}
+            {cameraOpen ? (
+              <div className="space-y-3">
+                <div className="relative rounded-[18px] overflow-hidden border border-[var(--border)] bg-black">
+                  <video
+                    ref={videoRef}
+                    autoPlay
+                    playsInline
+                    muted
+                    className="w-full max-h-[280px] object-cover scale-x-[-1]"
+                  />
+                  <div
+                    aria-hidden="true"
+                    className="pointer-events-none absolute inset-6 rounded-[14px] border-2 border-dashed border-white/55"
+                  />
+                </div>
+                <div className="flex flex-wrap gap-2.5">
+                  <Button type="button" onClick={() => void handleCapture()}>
+                    <Camera className="w-4 h-4 mr-1.5" aria-hidden="true" />
+                    Capture photo
+                  </Button>
+                  <Button type="button" variant="secondary" onClick={stopCamera}>
+                    <X className="w-4 h-4 mr-1" aria-hidden="true" />
+                    Cancel
+                  </Button>
+                </div>
+              </div>
+            ) : (
+              <div className="flex flex-wrap gap-3">
+                <Button type="button" variant="secondary" onClick={() => void handleOpenCamera()}>
+                  <Camera className="w-4 h-4 mr-1.5" aria-hidden="true" />
+                  Use inbuilt camera
+                </Button>
 
-        {error && <Notice tone="berry">{error}</Notice>}
-
-        {pending && (
-          <div className="space-y-3">
-            <img
-              src={pending.previewUrl}
-              alt="Week 0 baseline preview"
-              className="w-full max-h-[240px] object-cover rounded-[14px] border border-[var(--border)]"
-            />
-            {pending.warnings.length > 0 && (
-              <Notice tone="warn">
-                <strong>Gentle check:</strong> {pending.warnings.join(' ')}
-              </Notice>
+                <label className="inline-flex items-center justify-center rounded-full px-5 min-h-[44px] text-sm font-bold border border-[var(--border)] bg-[var(--card-muted)] text-[var(--ink)] hover:border-[var(--green-btn)] transition-colors cursor-pointer">
+                  <Upload className="w-4 h-4 mr-1.5" aria-hidden="true" />
+                  <span>Upload photo</span>
+                  <input
+                    type="file"
+                    accept="image/*"
+                    capture="user"
+                    aria-label="Take or upload Week 0 photo"
+                    onChange={(e) => void handleFile(e)}
+                    className="sr-only"
+                  />
+                </label>
+              </div>
             )}
-          </div>
-        )}
 
-        {saved ? (
-          <div className="space-y-4 pt-2">
-            <Notice>
-              <strong>Week 0 photo saved.</strong> Proceed to chat with a Be Bodywise specialist to
-              review your routine and verify any products you already own.
-            </Notice>
-            <Button type="button" onClick={() => navigate('/be-bodywise/specialist')}>
-              Proceed to chat with specialist →
-            </Button>
-          </div>
-        ) : (
-          <div className="pt-1">
-            <Button type="button" disabled={!pending} onClick={() => void handleSave()}>
-              Save Week 0 photo
-            </Button>
-          </div>
+            {error && <Notice tone="berry">{error}</Notice>}
+
+            {pending && (
+              <div className="space-y-3">
+                <img
+                  src={pending.previewUrl}
+                  alt="Week 0 baseline preview"
+                  className="w-full max-h-[240px] object-cover rounded-[14px] border border-[var(--border)]"
+                />
+                {pending.warnings.length > 0 && (
+                  <Notice tone="warn">
+                    <strong>Gentle check:</strong> {pending.warnings.join(' ')}
+                  </Notice>
+                )}
+              </div>
+            )}
+
+            {saved ? (
+              <div className="space-y-4 pt-2">
+                <Notice>
+                  <strong>Week 0 photo saved.</strong> Proceed to chat with a Be Bodywise specialist
+                  to review your routine and verify any products you already own.
+                </Notice>
+                <Button type="button" onClick={() => navigate('/be-bodywise/specialist')}>
+                  Proceed to chat with specialist →
+                </Button>
+              </div>
+            ) : (
+              <div className="pt-1">
+                <Button type="button" disabled={!pending} onClick={() => void handleSave()}>
+                  Save Week 0 photo
+                </Button>
+              </div>
+            )}
+          </>
         )}
       </Card>
     </div>

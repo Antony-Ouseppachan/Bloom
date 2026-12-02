@@ -1,0 +1,304 @@
+import { useCallback, useEffect, useRef, useState } from 'react';
+import { Camera, X } from 'lucide-react';
+import { useReducedMotion } from 'motion/react';
+import { CoachHysteresis, type EnrolTargetPose } from '@/domain/face/coach';
+import { FACE_CHECK_CONFIG } from '@/domain/face/config';
+import type { LandmarkPoint } from '@/domain/face/pose';
+import { Button, Notice } from '@/ui';
+import { useFaceLandmarker, type FrameAnalysisResult } from './useFaceLandmarker';
+
+export interface CapturedFrameResult {
+  blob: Blob;
+  previewUrl: string;
+  canvas: HTMLCanvasElement;
+  analysis: FrameAnalysisResult;
+}
+
+interface CaptureCoachProps {
+  title: string;
+  enrolTarget?: EnrolTargetPose;
+  onCapture: (result: CapturedFrameResult) => void;
+  onCancel: () => void;
+  showGhostOutline?: boolean;
+}
+
+function drawOverlay(
+  canvas: HTMLCanvasElement,
+  landmarks: LandmarkPoint[][],
+  ready: boolean,
+  showGhostOutline: boolean
+) {
+  const ctx = canvas.getContext('2d');
+  if (!ctx) return;
+  ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+  // Ghost baseline oval
+  const cx = canvas.width / 2;
+  const cy = canvas.height / 2;
+  const rx = canvas.width * 0.24;
+  const ry = canvas.height * 0.34;
+  ctx.save();
+  ctx.beginPath();
+  ctx.ellipse(cx, cy, rx, ry, 0, 0, Math.PI * 2);
+  ctx.lineWidth = ready ? 3.5 : 2;
+  ctx.strokeStyle = ready ? '#1f7a44' : 'rgba(255,255,255,0.75)';
+  if (showGhostOutline && !ready) {
+    ctx.setLineDash([6, 6]);
+  }
+  ctx.stroke();
+  ctx.restore();
+
+  // Subtle face-mesh dots
+  if (landmarks[0] && landmarks[0].length > 0) {
+    ctx.fillStyle = ready ? 'rgba(31,122,68,0.65)' : 'rgba(255,255,255,0.5)';
+    for (let i = 0; i < landmarks[0].length; i += 6) {
+      const pt = landmarks[0][i]!;
+      ctx.beginPath();
+      ctx.arc(pt.x * canvas.width, pt.y * canvas.height, 1.5, 0, Math.PI * 2);
+      ctx.fill();
+    }
+  }
+}
+
+export function CaptureCoach({
+  title,
+  enrolTarget,
+  onCapture,
+  onCancel,
+  showGhostOutline = true
+}: CaptureCoachProps) {
+  const reduced = useReducedMotion();
+  const { ready: modelReady, analyzeFrame } = useFaceLandmarker(true);
+  const videoRef = useRef<HTMLVideoElement | null>(null);
+  const overlayRef = useRef<HTMLCanvasElement | null>(null);
+  const streamRef = useRef<MediaStream | null>(null);
+  const hysteresisRef = useRef(new CoachHysteresis(FACE_CHECK_CONFIG.timing.hysteresisMs));
+  const readySinceRef = useRef<number | null>(null);
+  const lastAnalysisRef = useRef<FrameAnalysisResult | null>(null);
+
+  const [coachMessage, setCoachMessage] = useState('Starting camera...');
+  const [isReady, setIsReady] = useState(false);
+  const [countdown, setCountdown] = useState<number | null>(null);
+  const [cameraError, setCameraError] = useState<string | null>(null);
+
+  const stopTracks = useCallback(() => {
+    if (streamRef.current) {
+      streamRef.current.getTracks().forEach((t) => t.stop());
+      streamRef.current = null;
+    }
+  }, []);
+
+  const performCapture = useCallback(async () => {
+    const video = videoRef.current;
+    if (!video || !video.videoWidth || !video.videoHeight) return;
+
+    const maxDim = FACE_CHECK_CONFIG.limits.uploadMaxDim;
+    const scale = Math.min(1, maxDim / Math.max(video.videoWidth, video.videoHeight));
+    const w = Math.max(1, Math.round(video.videoWidth * scale));
+    const h = Math.max(1, Math.round(video.videoHeight * scale));
+
+    const cap = document.createElement('canvas');
+    cap.width = w;
+    cap.height = h;
+    const ctx = cap.getContext('2d');
+    if (!ctx) return;
+    ctx.drawImage(video, 0, 0, w, h);
+
+    const analysis =
+      lastAnalysisRef.current ?? (await analyzeFrame(cap, { mode: 'IMAGE', enrol: enrolTarget }));
+
+    cap.toBlob(
+      (blob) => {
+        if (!blob) return;
+        const previewUrl = URL.createObjectURL(blob);
+        onCapture({ blob, previewUrl, canvas: cap, analysis });
+      },
+      'image/jpeg',
+      0.86
+    );
+  }, [analyzeFrame, enrolTarget, onCapture]);
+
+  useEffect(() => {
+    let cancelled = false;
+    async function openCam() {
+      if (!navigator.mediaDevices?.getUserMedia) {
+        setCameraError('Camera is not supported in this browser. Please use the upload option.');
+        return;
+      }
+      try {
+        const stream = await navigator.mediaDevices.getUserMedia({
+          video: { facingMode: 'user', width: { ideal: 720 }, height: { ideal: 720 } }
+        });
+        if (cancelled) {
+          stream.getTracks().forEach((t) => t.stop());
+          return;
+        }
+        streamRef.current = stream;
+        if (videoRef.current) {
+          videoRef.current.srcObject = stream;
+          await videoRef.current.play().catch(() => undefined);
+        }
+      } catch {
+        if (!cancelled) {
+          setCameraError('Could not access camera. Check permissions or use the upload option.');
+        }
+      }
+    }
+    void openCam();
+
+    const onVis = () => {
+      if (document.hidden) {
+        stopTracks();
+      }
+    };
+    document.addEventListener('visibilitychange', onVis);
+
+    return () => {
+      cancelled = true;
+      document.removeEventListener('visibilitychange', onVis);
+      stopTracks();
+    };
+  }, [stopTracks]);
+
+  // ~15 fps live coaching loop
+  useEffect(() => {
+    if (!modelReady || cameraError) return;
+    let active = true;
+    const intervalMs = Math.round(1000 / FACE_CHECK_CONFIG.timing.targetFps);
+    let timer = 0;
+
+    const tick = async () => {
+      if (!active) return;
+      const video = videoRef.current;
+      if (video && video.readyState >= 2 && video.videoWidth > 0) {
+        try {
+          const result = await analyzeFrame(video, { mode: 'VIDEO', enrol: enrolTarget });
+          if (!active) return;
+          lastAnalysisRef.current = result;
+          const stabilized = hysteresisRef.current.update(result.coach, performance.now());
+          setCoachMessage(stabilized.message);
+          setIsReady(stabilized.ready);
+
+          if (overlayRef.current) {
+            overlayRef.current.width = video.videoWidth;
+            overlayRef.current.height = video.videoHeight;
+            drawOverlay(overlayRef.current, result.landmarks, stabilized.ready, showGhostOutline);
+          }
+
+          if (stabilized.ready) {
+            const now = performance.now();
+            if (readySinceRef.current === null) {
+              readySinceRef.current = now;
+            }
+            const elapsed = now - readySinceRef.current;
+            if (elapsed >= FACE_CHECK_CONFIG.timing.holdReadyMs) {
+              if (reduced) {
+                readySinceRef.current = null;
+                await performCapture();
+                return;
+              }
+              const secElapsed = Math.floor(
+                (elapsed - FACE_CHECK_CONFIG.timing.holdReadyMs) / 1000
+              );
+              const left = FACE_CHECK_CONFIG.timing.countdownSec - secElapsed;
+              if (left <= 0) {
+                setCountdown(null);
+                readySinceRef.current = null;
+                await performCapture();
+                return;
+              }
+              setCountdown(left);
+            }
+          } else {
+            readySinceRef.current = null;
+            setCountdown(null);
+          }
+        } catch {
+          // ignore transient frame error
+        }
+      }
+      if (active) {
+        timer = window.setTimeout(tick, intervalMs);
+      }
+    };
+
+    timer = window.setTimeout(tick, intervalMs);
+    return () => {
+      active = false;
+      window.clearTimeout(timer);
+    };
+  }, [
+    analyzeFrame,
+    cameraError,
+    enrolTarget,
+    modelReady,
+    performCapture,
+    reduced,
+    showGhostOutline
+  ]);
+
+  return (
+    <div className="space-y-3 rounded-[20px] border-2 border-[var(--green)] bg-[var(--card)] p-4">
+      <div className="flex items-center justify-between gap-2">
+        <span className="text-sm font-extrabold">{title}</span>
+        <button
+          type="button"
+          aria-label="Close camera"
+          onClick={() => {
+            stopTracks();
+            onCancel();
+          }}
+          className="p-1.5 rounded-full hover:bg-[var(--card-muted)] cursor-pointer"
+        >
+          <X className="w-4 h-4" aria-hidden="true" />
+        </button>
+      </div>
+
+      {cameraError ? (
+        <Notice tone="warn">{cameraError}</Notice>
+      ) : (
+        <>
+          <div className="relative rounded-[16px] overflow-hidden bg-black aspect-square max-w-[340px] mx-auto">
+            <video
+              ref={videoRef}
+              autoPlay
+              playsInline
+              muted
+              className="w-full h-full object-cover"
+            />
+            <canvas
+              ref={overlayRef}
+              aria-hidden="true"
+              className="absolute inset-0 w-full h-full pointer-events-none"
+            />
+            {countdown !== null && (
+              <div className="absolute inset-0 flex items-center justify-center pointer-events-none">
+                <span className="w-16 h-16 rounded-full bg-black/65 text-white text-3xl font-extrabold flex items-center justify-center">
+                  {countdown}
+                </span>
+              </div>
+            )}
+          </div>
+
+          <div
+            aria-live="polite"
+            className={`text-center text-sm font-bold py-2 px-3 rounded-full ${
+              isReady
+                ? 'bg-[var(--green-soft)] text-[var(--green-btn)]'
+                : 'bg-[var(--card-muted)] text-[var(--ink)]'
+            }`}
+          >
+            {coachMessage}
+          </div>
+
+          <div className="flex flex-wrap gap-2">
+            <Button type="button" fullWidth onClick={() => void performCapture()}>
+              <Camera className="w-4 h-4 mr-1.5" aria-hidden="true" />
+              Take photo now
+            </Button>
+          </div>
+        </>
+      )}
+    </div>
+  );
+}

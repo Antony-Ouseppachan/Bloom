@@ -130,6 +130,8 @@ test.describe('Bloom Cube Home & Per-Brand Journeys E2E', () => {
     await page.getByRole('button', { name: /That’s all/i }).click();
     await page.getByRole('button', { name: /Continue/i }).click();
 
+    await page.getByRole('button', { name: /Continue without this check/i }).click();
+
     const pngBase64 =
       'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNk+A8AAQUBAScY42YAAAAASUVORK5CYII=';
     await page.getByLabel(/Take or upload Week 0 photo/i).setInputFiles({
@@ -190,6 +192,7 @@ test.describe('Bloom Cube Home & Per-Brand Journeys E2E', () => {
     await page.getByRole('button', { name: /Continue/i }).click();
 
     // Skip/upload Week 0 check-in
+    await page.getByRole('button', { name: /Continue without this check/i }).click();
     const pngBase64 =
       'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNk+A8AAQUBAScY42YAAAAASUVORK5CYII=';
     await page.getByLabel(/Take or upload Week 0 photo/i).setInputFiles({
@@ -260,5 +263,88 @@ test.describe('Bloom Cube Home & Per-Brand Journeys E2E', () => {
     expect(axe.violations.filter((v) => v.impact === 'serious' || v.impact === 'critical')).toEqual(
       []
     );
+  });
+
+  test('Be Bodywise same-person check: consent, enrol, upload MATCH, delete-all, zero external requests, axe', async ({
+    page
+  }) => {
+    const externalRequests: string[] = [];
+    page.on('request', (req) => {
+      const url = req.url();
+      if (
+        !url.startsWith('http://localhost:4173') &&
+        !url.startsWith('data:') &&
+        !url.startsWith('blob:')
+      ) {
+        externalRequests.push(url);
+      }
+    });
+
+    await page.goto('/#/be-bodywise/quiz');
+    await page.getByRole('button', { name: /I’m 18 or older/i }).click();
+    await page.getByRole('button', { name: /Skin clarity & barrier/i }).click();
+    await page.getByRole('button', { name: /Acne and post-blemish marks/i }).click();
+    await page.getByRole('button', { name: /None of these apply/i }).click();
+    await page.getByRole('button', { name: /Just track my routine/i }).click();
+    await page.getByRole('button', { name: /Shiny or oily all over/i }).click();
+    await page.getByRole('button', { name: /Rarely — tolerates most formulas/i }).click();
+    await page.getByRole('button', { name: /Minimal/i }).click();
+    await page.getByRole('button', { name: /That’s all/i }).click();
+    await page.getByRole('button', { name: /Continue/i }).click();
+
+    await expect(
+      page.getByRole('heading', { name: /Keep your progress photos to one person\?/i })
+    ).toBeVisible();
+    await page.getByRole('button', { name: /Turn on same-person check/i }).click();
+
+    // Generate a 320x320 synthetic face fixture with clear contrast in the browser
+    const syntheticFaceDataUrl = await page.evaluate(() => {
+      const c = document.createElement('canvas');
+      c.width = 320;
+      c.height = 320;
+      const ctx = c.getContext('2d')!;
+      ctx.fillStyle = '#dcd6ce';
+      ctx.fillRect(0, 0, 320, 320);
+      ctx.fillStyle = '#a67b5b';
+      ctx.beginPath();
+      ctx.ellipse(160, 160, 80, 105, 0, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.fillStyle = '#222222';
+      ctx.fillRect(120, 130, 22, 12);
+      ctx.fillRect(178, 130, 22, 12);
+      ctx.fillRect(154, 155, 12, 30);
+      ctx.fillRect(138, 208, 44, 10);
+      return c.toDataURL('image/png');
+    });
+    const base64 = syntheticFaceDataUrl.split(',')[1]!;
+    const faceBuffer = Buffer.from(base64, 'base64');
+
+    await page
+      .getByLabel(/Or upload a clear front photo instead/i)
+      .setInputFiles({ name: 'front.png', mimeType: 'image/png', buffer: faceBuffer });
+
+    await expect(page.getByRole('heading', { name: /Adjust your profile picture/i })).toBeVisible();
+    await page.getByRole('button', { name: /Save profile picture & baseline/i }).click();
+    await expect(page.getByText(/Week 0 photo saved/i)).toBeVisible();
+
+    await page.goto('/#/be-bodywise/progress');
+    await expect(page.getByAltText('Your profile picture')).toBeVisible();
+
+    await page
+      .getByLabel(/Upload photo \(device check\)/i)
+      .setInputFiles({ name: 'week1.png', mimeType: 'image/png', buffer: faceBuffer });
+    await expect(page.getByText(/Looks like you\./i)).toBeVisible();
+    await page.getByRole('button', { name: /Save (weekly check-in|in-between snap)/i }).click();
+    await expect(page.getByText(/Photo timeline \(2\)/i)).toBeVisible();
+
+    const progressAxe = await new AxeBuilder({ page }).analyze();
+    expect(
+      progressAxe.violations.filter((v) => v.impact === 'serious' || v.impact === 'critical')
+    ).toEqual([]);
+
+    await page.getByRole('button', { name: /Delete my face data/i }).click();
+    await expect(page.getByText(/Photo timeline/i)).toHaveCount(0);
+    await expect(page.getByAltText('Your profile picture')).toHaveCount(0);
+    expect(externalRequests).toEqual([]);
   });
 });

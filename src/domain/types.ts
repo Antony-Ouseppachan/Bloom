@@ -46,6 +46,8 @@ export interface RedeemedReward {
   code: string;
 }
 
+export type SamePersonStatus = 'match' | 'unverified' | 'skipped';
+
 export interface CheckupRecord {
   month: number;
   date: string;
@@ -54,4 +56,6 @@ export interface CheckupRecord {
   note?: string;
   heightCm?: number;
   kind?: 'weekly' | 'snap';
+  samePersonStatus?: SamePersonStatus;
+  lowConfidence?: boolean;
 }

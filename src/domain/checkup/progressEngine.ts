@@ -5,12 +5,17 @@ export interface ProgressVerdict {
   message: string;
 }
 
+export function getVerifiedCheckups(checkups: readonly CheckupRecord[]): CheckupRecord[] {
+  return checkups.filter((c) => c.samePersonStatus !== 'unverified');
+}
+
 export function summariseProgress(
   checkups: readonly CheckupRecord[],
   doneCount: number,
   consistencyPct: number
 ): ProgressVerdict {
-  if (checkups.length < 2 || doneCount < 14) {
+  const verified = getVerifiedCheckups(checkups);
+  if (verified.length < 2 || doneCount < 14) {
     return {
       hasEnoughEvidence: false,
       message:
@@ -18,8 +23,8 @@ export function summariseProgress(
     };
   }
 
-  const first = checkups[0]!;
-  const latest = checkups[checkups.length - 1]!;
+  const first = verified[0]!;
+  const latest = verified[verified.length - 1]!;
   return {
     hasEnoughEvidence: true,
     message: `You logged ${consistencyPct}% of days. Your self-rating moved from ${first.rating} to ${latest.rating} out of 5.`

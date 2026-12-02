@@ -11,8 +11,8 @@ import {
   type BwPlanItem
 } from '@/domain/beBodywise/specialistEngine';
 import { useBeBodywiseStore } from '@/store/useBeBodywiseStore';
+import { ProfileAvatar } from '@/features/checkup/face/ProfileAvatar';
 import { Button, Card, Chip, Notice, ProductThumb } from '@/ui';
-import { Avatar3D } from './Avatar3D';
 
 type TimeFilter = 'all' | 'am' | 'pm';
 
@@ -46,6 +46,7 @@ export function BwPlanPage() {
   const shelf = useBeBodywiseStore((s) => s.shelf);
   const setIntent = useBeBodywiseStore((s) => s.setIntent);
   const gender = useBeBodywiseStore((s) => s.gender);
+  const hasFaceAvatar = useBeBodywiseStore((s) => s.hasFaceAvatar);
   const name = useBeBodywiseStore((s) => s.name);
   const navigate = useNavigate();
   const reduced = useReducedMotion();
@@ -203,7 +204,7 @@ export function BwPlanPage() {
       <Card className="p-6 sm:p-8 space-y-5 relative overflow-hidden">
         <div className="flex flex-wrap items-start justify-between gap-4">
           <div className="flex items-center gap-3.5">
-            {gender && <Avatar3D variant={gender} selected size={54} />}
+            <ProfileAvatar hasFaceAvatar={hasFaceAvatar} fallbackGender={gender} size={54} />
             <div className="space-y-0.5">
               {name && (
                 <span className="block text-xs font-semibold text-[var(--ink-muted)]">

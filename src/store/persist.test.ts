@@ -75,4 +75,29 @@ describe('persist migration', () => {
     expect(migrated.dismissedRunwayIds).toEqual([]);
     expect(migrated.chat.nodeId).toBe('ageGate');
   });
+
+  it('migrates Be Bodywise state to v4 with faceCheckConsent and clears everything on deleteMyFaceData', async () => {
+    const migrate = useBeBodywiseStore.persist.getOptions().migrate;
+    const migrated = migrate!({}, 3) as {
+      faceCheckConsent: string;
+      hasFaceReference: boolean;
+      hasFaceAvatar: boolean;
+    };
+    expect(migrated.faceCheckConsent).toBe('unset');
+    expect(migrated.hasFaceReference).toBe(false);
+    expect(migrated.hasFaceAvatar).toBe(false);
+
+    useBeBodywiseStore.setState({
+      faceCheckConsent: 'granted',
+      hasFaceReference: true,
+      hasFaceAvatar: true,
+      checkups: [{ month: 0, date: '2026-12-01', rating: 3, samePersonStatus: 'match' }]
+    });
+    await useBeBodywiseStore.getState().deleteMyFaceData();
+    const after = useBeBodywiseStore.getState();
+    expect(after.faceCheckConsent).toBe('unset');
+    expect(after.hasFaceReference).toBe(false);
+    expect(after.hasFaceAvatar).toBe(false);
+    expect(after.checkups).toEqual([]);
+  });
 });
