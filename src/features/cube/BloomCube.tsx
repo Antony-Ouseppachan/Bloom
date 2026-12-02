@@ -15,6 +15,7 @@ import {
   shortestAngleDelta
 } from '@/domain/cube/cubeMath';
 import { computeStreak } from '@/domain/streak/streakEngine';
+import { ProfileAvatar } from '@/features/checkup/face/ProfileAvatar';
 import { useBeBodywiseStore } from '@/store/useBeBodywiseStore';
 import { useBrandStore } from '@/store/useBrandStore';
 import { useActiveJourney } from '@/store/useJourneyStore';
@@ -388,7 +389,10 @@ export function BloomCube({
                     <div className="text-xs text-[#b0c4b6] mt-0.5">{face.descriptor}</div>
                   </div>
                   {face.id === 'bloom' ? (
-                    <div className="relative space-y-1">
+                    <div className="relative space-y-1.5">
+                      {bwSlice.hasFaceAvatar && (
+                        <ProfileAvatar hasFaceAvatar={bwSlice.hasFaceAvatar} size={36} />
+                      )}
                       <div className="text-xs font-bold text-[#6fd67f]">
                         {activeBrandStreaks.length > 0
                           ? activeBrandStreaks.map((b) => `${b.name} · ${b.streak}d`).join(' | ')
@@ -572,7 +576,10 @@ export function BloomCube({
 
                     <div className="relative space-y-1.5">
                       {face.id === 'bloom' ? (
-                        <div className="space-y-1.5 mb-1">
+                        <div className="space-y-2 mb-1">
+                          {bwSlice.hasFaceAvatar && (
+                            <ProfileAvatar hasFaceAvatar={bwSlice.hasFaceAvatar} size={44} />
+                          )}
                           <div className="flex flex-wrap gap-1.5">
                             {activeBrandStreaks.length > 0 ? (
                               activeBrandStreaks.map((b) => (
