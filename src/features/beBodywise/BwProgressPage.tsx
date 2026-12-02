@@ -292,7 +292,7 @@ export function BwProgressPage() {
   const samePersonActive = faceCheckConsent === 'granted' && hasFaceReference;
 
   return (
-    <div className="space-y-5 max-w-[780px] mx-auto">
+    <div className="space-y-5">
       <Card className="space-y-3">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div className="flex items-center gap-3">
