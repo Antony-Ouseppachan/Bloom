@@ -11,7 +11,6 @@ import {
 import { computeStreak } from '@/domain/streak/streakEngine';
 import type { SamePersonStatus } from '@/domain/types';
 import { CaptureCoach } from '@/features/checkup/face/CaptureCoach';
-import { ConsentScreen } from '@/features/checkup/face/ConsentScreen';
 import { EnrolFlow } from '@/features/checkup/face/EnrolFlow';
 import { ProfileAvatar } from '@/features/checkup/face/ProfileAvatar';
 import { UploadCheck } from '@/features/checkup/face/UploadCheck';
@@ -294,14 +293,7 @@ export function BwProgressPage() {
         )}
       </Card>
 
-      {faceCheckConsent === 'unset' && !hasFaceReference && (
-        <ConsentScreen
-          onConsent={() => setFaceConsent('granted')}
-          onSkip={() => setFaceConsent('skipped')}
-        />
-      )}
-
-      {(updatingProfile || (faceCheckConsent === 'granted' && !hasFaceReference)) && (
+      {updatingProfile && (
         <EnrolFlow
           onComplete={async (newGallery, avatarBlob, baselineBlob) => {
             await saveFaceEnrolment(newGallery, avatarBlob);

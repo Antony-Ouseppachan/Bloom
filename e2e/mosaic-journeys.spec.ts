@@ -112,17 +112,39 @@ test.describe('Bloom Cube Home & Per-Brand Journeys E2E', () => {
     await loader.click();
     await expect(page.getByRole('heading', { level: 1, name: /Let’s prep you/i })).toBeVisible();
 
-    // Complete interactive onboarding (Gender -> Age 18+ -> Name -> Track)
+    // Complete interactive onboarding (Gender -> Age 18+ -> Name -> Mandatory Photo -> Track)
     await page.getByRole('radio', { name: /Woman/i }).click();
     await page.getByRole('button', { name: /Continue/i }).click();
     await page.getByRole('button', { name: /Continue/i }).click();
     await page.getByLabel(/How do I call you\?/i).fill('Maya');
     await page.getByRole('button', { name: /Continue/i }).click();
-    await page.getByRole('button', { name: /Continue without this check/i }).click();
-    await page.getByRole('button', { name: /Continue to focus/i }).click();
+
+    const facePng = await page.evaluate(() => {
+      const c = document.createElement('canvas');
+      c.width = 320;
+      c.height = 320;
+      const ctx = c.getContext('2d')!;
+      ctx.fillStyle = '#dcd6ce';
+      ctx.fillRect(0, 0, 320, 320);
+      ctx.fillStyle = '#a67b5b';
+      ctx.beginPath();
+      ctx.ellipse(160, 160, 80, 105, 0, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.fillStyle = '#222222';
+      ctx.fillRect(120, 130, 22, 12);
+      ctx.fillRect(178, 130, 22, 12);
+      ctx.fillRect(154, 155, 12, 30);
+      ctx.fillRect(138, 208, 44, 10);
+      return c.toDataURL('image/png');
+    });
+    const faceBuffer = Buffer.from(facePng.split(',')[1]!, 'base64');
+    await page
+      .getByLabel(/Or upload a clear front photo instead/i)
+      .setInputFiles({ name: 'front.png', mimeType: 'image/png', buffer: faceBuffer });
+    await page.getByRole('button', { name: /Save profile picture & baseline/i }).click();
     await page.getByRole('button', { name: /Start Skin quiz/i }).click();
 
-    // Conversational intake (scripted dialogue graph; age & track already set in BwStartPage)
+    // Conversational intake (scripted dialogue graph; age, track & Week 0 photo already set)
     await page.getByRole('button', { name: /Acne and post-blemish marks/i }).click();
     await page.getByRole('button', { name: /None of these apply/i }).click();
     await page.getByRole('button', { name: /I already have products/i }).click();
@@ -131,16 +153,6 @@ test.describe('Bloom Cube Home & Per-Brand Journeys E2E', () => {
     await page.getByRole('button', { name: /Minimal/i }).click();
     await page.getByRole('button', { name: /That’s all/i }).click();
     await page.getByRole('button', { name: /Continue/i }).click();
-
-    const pngBase64 =
-      'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNk+A8AAQUBAScY42YAAAAASUVORK5CYII=';
-    await page.getByLabel(/Take or upload Week 0 photo/i).setInputFiles({
-      name: 'week0.png',
-      mimeType: 'image/png',
-      buffer: Buffer.from(pngBase64, 'base64')
-    });
-    await page.getByRole('button', { name: /Save Week 0 photo/i }).click();
-    await page.getByRole('button', { name: /Proceed to chat with specialist/i }).click();
 
     await expect(
       page.getByRole('heading', { level: 1, name: /Be Bodywise Specialist/i })
@@ -173,10 +185,42 @@ test.describe('Bloom Cube Home & Per-Brand Journeys E2E', () => {
   test('Be Bodywise track-only mode shows zero product suggestions or cart and handles runs-low', async ({
     page
   }) => {
-    await page.goto('/#/be-bodywise/quiz');
+    // Locked before baseline photo is taken
+    await page.goto('/#/be-bodywise/today');
+    await expect(
+      page.getByRole('heading', { name: /Baseline photo required to unlock/i })
+    ).toBeVisible();
+    await page.getByRole('button', { name: /Take baseline photo/i }).click();
 
-    await page.getByRole('button', { name: /I’m 18 or older/i }).click();
-    await page.getByRole('button', { name: /Skin clarity & barrier/i }).click();
+    await page.getByRole('button', { name: /Continue/i }).click();
+    await page.getByRole('button', { name: /Continue/i }).click();
+    await page.getByRole('button', { name: /Skip for now/i }).click();
+
+    const facePng = await page.evaluate(() => {
+      const c = document.createElement('canvas');
+      c.width = 320;
+      c.height = 320;
+      const ctx = c.getContext('2d')!;
+      ctx.fillStyle = '#dcd6ce';
+      ctx.fillRect(0, 0, 320, 320);
+      ctx.fillStyle = '#a67b5b';
+      ctx.beginPath();
+      ctx.ellipse(160, 160, 80, 105, 0, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.fillStyle = '#222222';
+      ctx.fillRect(120, 130, 22, 12);
+      ctx.fillRect(178, 130, 22, 12);
+      ctx.fillRect(154, 155, 12, 30);
+      ctx.fillRect(138, 208, 44, 10);
+      return c.toDataURL('image/png');
+    });
+    const faceBuffer = Buffer.from(facePng.split(',')[1]!, 'base64');
+    await page
+      .getByLabel(/Or upload a clear front photo instead/i)
+      .setInputFiles({ name: 'front.png', mimeType: 'image/png', buffer: faceBuffer });
+    await page.getByRole('button', { name: /Save profile picture & baseline/i }).click();
+    await page.getByRole('button', { name: /Start Skin quiz/i }).click();
+
     await page.getByRole('button', { name: /Acne and post-blemish marks/i }).click();
     await page.getByRole('button', { name: /None of these apply/i }).click();
     await page.getByRole('button', { name: /Just track my routine/i }).click();
@@ -190,17 +234,6 @@ test.describe('Bloom Cube Home & Per-Brand Journeys E2E', () => {
     await page.getByRole('button', { name: /Add to shelf/i }).click();
     await page.getByRole('button', { name: /That’s all/i }).click();
     await page.getByRole('button', { name: /Continue/i }).click();
-
-    // Skip/upload Week 0 check-in
-    await page.getByRole('button', { name: /Continue without this check/i }).click();
-    const pngBase64 =
-      'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNk+A8AAQUBAScY42YAAAAASUVORK5CYII=';
-    await page.getByLabel(/Take or upload Week 0 photo/i).setInputFiles({
-      name: 'week0.png',
-      mimeType: 'image/png',
-      buffer: Buffer.from(pngBase64, 'base64')
-    });
-    await page.getByRole('button', { name: /Save Week 0 photo/i }).click();
 
     await page.goto('/#/be-bodywise/plan');
     await expect(
@@ -265,7 +298,7 @@ test.describe('Bloom Cube Home & Per-Brand Journeys E2E', () => {
     );
   });
 
-  test('Be Bodywise same-person check: consent, enrol, upload MATCH, delete-all, zero external requests, axe', async ({
+  test('Be Bodywise same-person check: mandatory enrol, upload MATCH, delete-all locks journey, zero external requests, axe', async ({
     page
   }) => {
     const externalRequests: string[] = [];
@@ -280,22 +313,10 @@ test.describe('Bloom Cube Home & Per-Brand Journeys E2E', () => {
       }
     });
 
-    await page.goto('/#/be-bodywise/quiz');
-    await page.getByRole('button', { name: /I’m 18 or older/i }).click();
-    await page.getByRole('button', { name: /Skin clarity & barrier/i }).click();
-    await page.getByRole('button', { name: /Acne and post-blemish marks/i }).click();
-    await page.getByRole('button', { name: /None of these apply/i }).click();
-    await page.getByRole('button', { name: /Just track my routine/i }).click();
-    await page.getByRole('button', { name: /Shiny or oily all over/i }).click();
-    await page.getByRole('button', { name: /Rarely — tolerates most formulas/i }).click();
-    await page.getByRole('button', { name: /Minimal/i }).click();
-    await page.getByRole('button', { name: /That’s all/i }).click();
+    await page.goto('/#/be-bodywise/start');
     await page.getByRole('button', { name: /Continue/i }).click();
-
-    await expect(
-      page.getByRole('heading', { name: /Keep your progress photos to one person\?/i })
-    ).toBeVisible();
-    await page.getByRole('button', { name: /Turn on same-person check/i }).click();
+    await page.getByRole('button', { name: /Continue/i }).click();
+    await page.getByRole('button', { name: /Skip for now/i }).click();
 
     // Generate a 320x320 synthetic face fixture with clear contrast in the browser
     const syntheticFaceDataUrl = await page.evaluate(() => {
@@ -325,7 +346,16 @@ test.describe('Bloom Cube Home & Per-Brand Journeys E2E', () => {
 
     await expect(page.getByRole('heading', { name: /Adjust your profile picture/i })).toBeVisible();
     await page.getByRole('button', { name: /Save profile picture & baseline/i }).click();
-    await expect(page.getByText(/Week 0 photo saved/i)).toBeVisible();
+    await page.getByRole('button', { name: /Start Skin quiz/i }).click();
+
+    await page.getByRole('button', { name: /Acne and post-blemish marks/i }).click();
+    await page.getByRole('button', { name: /None of these apply/i }).click();
+    await page.getByRole('button', { name: /Just track my routine/i }).click();
+    await page.getByRole('button', { name: /Shiny or oily all over/i }).click();
+    await page.getByRole('button', { name: /Rarely — tolerates most formulas/i }).click();
+    await page.getByRole('button', { name: /Minimal/i }).click();
+    await page.getByRole('button', { name: /That’s all/i }).click();
+    await page.getByRole('button', { name: /Continue/i }).click();
 
     await page.goto('/#/be-bodywise/progress');
     await expect(page.getByAltText('Your profile picture')).toBeVisible();
@@ -343,8 +373,9 @@ test.describe('Bloom Cube Home & Per-Brand Journeys E2E', () => {
     ).toEqual([]);
 
     await page.getByRole('button', { name: /Delete my face data/i }).click();
-    await expect(page.getByText(/Photo timeline/i)).toHaveCount(0);
-    await expect(page.getByAltText('Your profile picture')).toHaveCount(0);
+    await expect(
+      page.getByRole('heading', { name: /Baseline photo required to unlock/i })
+    ).toBeVisible();
     expect(externalRequests).toEqual([]);
   });
 });

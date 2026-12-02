@@ -1,13 +1,24 @@
-import { NavLink, Outlet, useLocation } from 'react-router-dom';
-import { Camera, ClipboardList, Layers, Sparkles } from 'lucide-react';
+import { NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom';
+import { Camera, ClipboardList, Layers, Lock, Sparkles } from 'lucide-react';
 import { useBeBodywiseStore } from '@/store/useBeBodywiseStore';
+import { Button, Card, Chip } from '@/ui';
 
 export function BeBodywiseLayout() {
   const profile = useBeBodywiseStore((s) => s.profile);
   const plan = useBeBodywiseStore((s) => s.plan);
+  const hasFaceReference = useBeBodywiseStore((s) => s.hasFaceReference);
+  const checkups = useBeBodywiseStore((s) => s.checkups);
   const { pathname } = useLocation();
+  const navigate = useNavigate();
 
-  const showTabs = Boolean(profile && plan && !plan.safetyGate.blocked);
+  const hasBaselinePhoto = hasFaceReference && checkups.length > 0;
+  const isUnlockedRoute =
+    pathname === '/be-bodywise' ||
+    pathname === '/be-bodywise/start' ||
+    pathname === '/be-bodywise/learn';
+  const locked = !isUnlockedRoute && !hasBaselinePhoto;
+
+  const showTabs = Boolean(profile && plan && !plan.safetyGate.blocked && hasBaselinePhoto);
   const isOnboarding =
     pathname === '/be-bodywise' ||
     pathname === '/be-bodywise/start' ||
@@ -24,7 +35,26 @@ export function BeBodywiseLayout() {
 
   return (
     <div className={`space-y-6 ${showTabs && !isOnboarding ? 'pb-24' : 'pb-6'}`}>
-      <Outlet />
+      {locked ? (
+        <Card className="max-w-[560px] mx-auto text-center space-y-4">
+          <div className="flex justify-center">
+            <Chip tone="warn">
+              <Lock className="w-3.5 h-3.5 mr-1 inline" aria-hidden="true" />
+              Photo required
+            </Chip>
+          </div>
+          <h1 className="text-2xl font-extrabold m-0">Baseline photo required to unlock</h1>
+          <p className="text-sm text-[var(--ink-muted)] m-0">
+            Take your Week 0 &amp; profile photo in setup to unlock your routine, shelf, specialist
+            chat, and progress tracking.
+          </p>
+          <Button type="button" onClick={() => navigate('/be-bodywise/start')}>
+            Take baseline photo
+          </Button>
+        </Card>
+      ) : (
+        <Outlet />
+      )}
 
       {showTabs && !isOnboarding && (
         <div className="fixed bottom-4 left-0 right-0 z-40 px-4 no-print pointer-events-none">
