@@ -7,6 +7,7 @@ import {
   CheckCircle2,
   ChevronLeft,
   ChevronRight,
+  Download,
   RotateCcw,
   ScanFace,
   ShieldAlert,
@@ -14,7 +15,9 @@ import {
   Trash2,
   Upload,
   UserCheck,
-  X
+  X,
+  ZoomIn,
+  ZoomOut
 } from 'lucide-react';
 import { adaptBwPlan } from '@/domain/beBodywise/specialistEngine';
 import { getVerifiedCheckups, summariseProgress } from '@/domain/checkup/progressEngine';
@@ -79,12 +82,14 @@ export function BwProgressPage() {
   const [deleteFaceOpen, setDeleteFaceOpen] = useState(false);
   const [deleteFaceCountdown, setDeleteFaceCountdown] = useState(5);
   const [viewerIndex, setViewerIndex] = useState<number | null>(null);
+  const [viewerZoom, setViewerZoom] = useState(1);
   const [urls, setUrls] = useState<Record<string, string>>({});
 
   const videoRef = useRef<HTMLVideoElement | null>(null);
   const streamRef = useRef<MediaStream | null>(null);
 
   useEffect(() => {
+    setViewerZoom(1);
     if (viewerIndex === null) return;
     const onKeyDown = (e: KeyboardEvent) => {
       if (e.key === 'Escape') setViewerIndex(null);
@@ -758,23 +763,69 @@ export function BwProgressPage() {
                     </h2>
                     <p className="text-xs text-[var(--ink-muted)] m-0">{item.date}</p>
                   </div>
-                  <button
-                    type="button"
-                    aria-label="Close photo view"
-                    onClick={() => setViewerIndex(null)}
-                    className="w-9 h-9 rounded-full bg-[var(--card-muted)] hover:bg-[var(--border)] flex items-center justify-center cursor-pointer"
-                  >
-                    <X className="w-4 h-4" aria-hidden="true" />
-                  </button>
+                  <div className="flex items-center gap-1.5">
+                    {photoUrl && (
+                      <>
+                        <button
+                          type="button"
+                          aria-label="Zoom out"
+                          disabled={viewerZoom <= 1}
+                          onClick={() =>
+                            setViewerZoom((z) => Math.max(1, Number((z - 0.5).toFixed(1))))
+                          }
+                          className="w-8 h-8 rounded-full bg-[var(--card-muted)] hover:bg-[var(--border)] disabled:opacity-40 flex items-center justify-center cursor-pointer"
+                        >
+                          <ZoomOut className="w-4 h-4" aria-hidden="true" />
+                        </button>
+                        <span className="text-xs font-bold min-w-[32px] text-center tabular-nums">
+                          {viewerZoom}x
+                        </span>
+                        <button
+                          type="button"
+                          aria-label="Zoom in"
+                          disabled={viewerZoom >= 3}
+                          onClick={() =>
+                            setViewerZoom((z) => Math.min(3, Number((z + 0.5).toFixed(1))))
+                          }
+                          className="w-8 h-8 rounded-full bg-[var(--card-muted)] hover:bg-[var(--border)] disabled:opacity-40 flex items-center justify-center cursor-pointer"
+                        >
+                          <ZoomIn className="w-4 h-4" aria-hidden="true" />
+                        </button>
+                        <a
+                          href={photoUrl}
+                          download={`bloom-${isSnap ? 'snap' : `week-${viewerIndex}`}-${item.date}.jpg`}
+                          aria-label="Save photo"
+                          className="inline-flex items-center gap-1 h-8 px-2.5 rounded-full bg-[var(--green-btn)] hover:bg-[var(--green-btn-hover)] text-white text-xs font-bold transition-colors"
+                        >
+                          <Download className="w-3.5 h-3.5" aria-hidden="true" />
+                          <span>Save</span>
+                        </a>
+                      </>
+                    )}
+                    <button
+                      type="button"
+                      aria-label="Close photo view"
+                      onClick={() => setViewerIndex(null)}
+                      className="w-8 h-8 rounded-full bg-[var(--card-muted)] hover:bg-[var(--border)] flex items-center justify-center cursor-pointer"
+                    >
+                      <X className="w-4 h-4" aria-hidden="true" />
+                    </button>
+                  </div>
                 </div>
 
                 {photoUrl && (
                   <div className="relative rounded-[14px] overflow-hidden bg-black">
-                    <img
-                      src={photoUrl}
-                      alt={item.note || label}
-                      className="w-full max-h-[60vh] object-contain mx-auto"
-                    />
+                    <div className="max-h-[60vh] overflow-auto flex items-center justify-center">
+                      <img
+                        src={photoUrl}
+                        alt={item.note || label}
+                        style={{
+                          width: `${viewerZoom * 100}%`,
+                          maxWidth: 'none'
+                        }}
+                        className="object-contain mx-auto transition-[width] duration-150"
+                      />
+                    </div>
                     {checkups.length > 1 && (
                       <>
                         <button
