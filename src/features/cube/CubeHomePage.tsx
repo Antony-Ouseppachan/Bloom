@@ -208,6 +208,7 @@ export function CubeHomePage() {
           divingFace={divingFace}
           assembling={assembling}
           onSelectFace={handleSelectFace}
+          onOpenStore={() => setStoreOpen(true)}
         />
 
         {/* Tagline + hint generate right after the cube settles */}

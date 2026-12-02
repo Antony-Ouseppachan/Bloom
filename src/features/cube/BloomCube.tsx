@@ -18,12 +18,14 @@ import { computeStreak } from '@/domain/streak/streakEngine';
 import { useBeBodywiseStore } from '@/store/useBeBodywiseStore';
 import { useBrandStore } from '@/store/useBrandStore';
 import { useActiveJourney } from '@/store/useJourneyStore';
+import { usePetalsStore } from '@/store/usePetalsStore';
 
 export interface BloomCubeProps {
   initialFace?: CubeFaceId;
   divingFace: CubeFaceId | null;
   assembling?: boolean;
   onSelectFace: (face: CubeFace) => void;
+  onOpenStore?: () => void;
 }
 
 function supports3DAndCapable(): boolean {
@@ -45,7 +47,8 @@ export function BloomCube({
   initialFace = 'man-matters',
   divingFace,
   assembling = false,
-  onSelectFace
+  onSelectFace,
+  onOpenStore
 }: BloomCubeProps) {
   const prefersReduced = useReducedMotion();
   const canUse3D = !prefersReduced && supports3DAndCapable();
@@ -54,6 +57,25 @@ export function BloomCube({
   const streakStats = computeStreak(activeJourney.profile?.startDate, activeJourney.log);
   const bwSlice = useBeBodywiseStore((s) => s);
   const brandSlices = useBrandStore((s) => s.brands);
+  const spentPetals = usePetalsStore((s) => s.spentPetals);
+  const totalEarnedPetals =
+    bwSlice.petals +
+    Object.values(brandSlices).reduce((sum, s) => sum + (s?.petals ?? 0), 0) +
+    activeJourney.seeds.balance;
+  const availablePetals = Math.max(0, totalEarnedPetals - spentPetals);
+
+  const activeBrandStreaks = [
+    ...(bwSlice.profile
+      ? [{ name: 'Be Bodywise', streak: computeStreak(bwSlice.startDate, bwSlice.log).streak }]
+      : []),
+    ...(['man-matters', 'little-joys', 'root-labs'] as const).flatMap((id) => {
+      const slice = brandSlices[id];
+      if (!slice?.profile) return [];
+      return [
+        { name: getCubeFace(id).name, streak: computeStreak(slice.startDate, slice.log).streak }
+      ];
+    })
+  ];
 
   const getBrandStreakBadge = (faceId: CubeFaceId): string | null => {
     if (faceId === 'bloom' && activeJourney.profile) {
@@ -313,6 +335,10 @@ export function BloomCube({
       springToFace('how');
     } else if (e.key === 'Enter' || e.key === ' ') {
       e.preventDefault();
+      if (activeId === 'bloom' && onOpenStore) {
+        onOpenStore();
+        return;
+      }
       onSelectFace(getCubeFace(activeId));
     }
   };
@@ -361,10 +387,23 @@ export function BloomCube({
                     <div className="text-base font-extrabold">{face.name}</div>
                     <div className="text-xs text-[#b0c4b6] mt-0.5">{face.descriptor}</div>
                   </div>
-                  {getBrandStreakBadge(face.id) && (
-                    <div className="relative text-xs font-bold text-[#6fd67f]">
-                      {getBrandStreakBadge(face.id)}
+                  {face.id === 'bloom' ? (
+                    <div className="relative space-y-1">
+                      <div className="text-xs font-bold text-[#6fd67f]">
+                        {activeBrandStreaks.length > 0
+                          ? activeBrandStreaks.map((b) => `${b.name} · ${b.streak}d`).join(' | ')
+                          : `${streakStats.streak}d streak`}
+                      </div>
+                      <div className="text-xs font-bold text-[#eef6f0]">
+                        🌸 {availablePetals} Petals · Visit Store →
+                      </div>
                     </div>
+                  ) : (
+                    getBrandStreakBadge(face.id) && (
+                      <div className="relative text-xs font-bold text-[#6fd67f]">
+                        {getBrandStreakBadge(face.id)}
+                      </div>
+                    )
                   )}
                 </>
               )}
@@ -411,6 +450,10 @@ export function BloomCube({
         onPointerCancel={handlePointerUp}
         onClick={() => {
           if (wasDraggedRef.current) return;
+          if (activeId === 'bloom' && onOpenStore) {
+            onOpenStore();
+            return;
+          }
           onSelectFace(getCubeFace(activeId));
         }}
         className="relative flex items-center justify-center touch-none cursor-grab active:cursor-grabbing focus-visible:ring-4 focus-visible:ring-[#6fd67f] rounded-3xl"
@@ -457,6 +500,10 @@ export function BloomCube({
                 onClick={(e) => {
                   e.stopPropagation();
                   if (wasDraggedRef.current) return;
+                  if (face.id === 'bloom' && onOpenStore) {
+                    onOpenStore();
+                    return;
+                  }
                   onSelectFace(face);
                 }}
                 className="absolute inset-0 rounded-[26px] p-6 flex flex-col justify-between text-left border border-white/25 text-[#edf5ef] overflow-hidden cursor-pointer"
@@ -524,17 +571,45 @@ export function BloomCube({
                     </div>
 
                     <div className="relative space-y-1.5">
-                      {getBrandStreakBadge(face.id) && (
-                        <div className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-[#2a9d5c]/25 border border-[#6fd69b]/50 text-xs font-bold text-[#7de0a6] mb-1">
-                          <span className="w-2 h-2 rounded-full bg-[#7de0a6] animate-pulse" />
-                          {getBrandStreakBadge(face.id)}
+                      {face.id === 'bloom' ? (
+                        <div className="space-y-1.5 mb-1">
+                          <div className="flex flex-wrap gap-1.5">
+                            {activeBrandStreaks.length > 0 ? (
+                              activeBrandStreaks.map((b) => (
+                                <span
+                                  key={b.name}
+                                  className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-[#2a9d5c]/25 border border-[#6fd69b]/50 text-[11px] font-bold text-[#7de0a6]"
+                                >
+                                  🔥 {b.name} · {b.streak}d
+                                </span>
+                              ))
+                            ) : (
+                              <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-[#2a9d5c]/25 border border-[#6fd69b]/50 text-[11px] font-bold text-[#7de0a6]">
+                                🔥 {streakStats.streak}d streak
+                              </span>
+                            )}
+                            <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-white/10 border border-white/25 text-[11px] font-bold text-[#eef6f0]">
+                              🌸 {availablePetals} Petals
+                            </span>
+                          </div>
                         </div>
+                      ) : (
+                        getBrandStreakBadge(face.id) && (
+                          <div className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-[#2a9d5c]/25 border border-[#6fd69b]/50 text-xs font-bold text-[#7de0a6] mb-1">
+                            <span className="w-2 h-2 rounded-full bg-[#7de0a6] animate-pulse" />
+                            {getBrandStreakBadge(face.id)}
+                          </div>
+                        )
                       )}
                       <div className="text-2xl sm:text-3xl font-extrabold tracking-[-0.02em] leading-tight">
                         {face.name}
                       </div>
                       <div className="h-px w-10 bg-white/20" />
-                      <div className="text-sm text-[#b9d1c3] font-medium">{face.descriptor}</div>
+                      <div className="text-sm text-[#b9d1c3] font-medium">
+                        {face.id === 'bloom'
+                          ? 'Tap to open Petals Store →'
+                          : face.descriptor}
+                      </div>
                     </div>
                   </>
                 )}
