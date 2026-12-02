@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState, type ChangeEvent, type FormEvent } from 'react';
-import { Headset, ImagePlus, Loader2, MessageCircle, Send, Sparkles, X } from 'lucide-react';
+import { Headset, ImagePlus, Loader2, Send, Sparkles, X } from 'lucide-react';
 import { BRAND_JOURNEY_CONFIGS, type JourneyBrandId } from '@/data/brands/brandConfigs';
 import { useBrandStore } from '@/store/useBrandStore';
 
@@ -230,16 +230,39 @@ export function BrandLiveChat({ brandId }: { brandId: JourneyBrandId }) {
           type="button"
           onClick={() => setOpen(true)}
           aria-label={`Live chat with ${cfg.specialistName}`}
-          className="fixed bottom-20 right-4 sm:bottom-6 sm:right-6 z-40 inline-flex items-center gap-2 h-12 px-4 rounded-full bg-[var(--green-btn)] hover:bg-[var(--green-btn-hover)] text-white text-xs font-extrabold shadow-[var(--shadow-lifted)] transition-all cursor-pointer"
+          className="fixed bottom-20 right-4 sm:bottom-6 sm:right-6 z-40 group inline-flex items-center gap-2.5 h-13 pl-2 pr-4 rounded-full bg-[var(--green-btn)] hover:bg-[var(--green-btn-hover)] text-white shadow-[var(--shadow-lifted)] ring-1 ring-white/20 hover:-translate-y-0.5 transition-all cursor-pointer"
         >
-          <span className="relative flex items-center justify-center">
-            <MessageCircle className="w-4 h-4" aria-hidden="true" />
+          <span className="relative w-9 h-9 rounded-full bg-white/18 border border-white/25 flex items-center justify-center shrink-0">
+            <svg
+              width="20"
+              height="20"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="1.9"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+              aria-hidden="true"
+              className="transition-transform group-hover:scale-105"
+            >
+              <path d="M4 13a8 8 0 0 1 16 0" />
+              <rect x="2.5" y="12" width="3" height="5" rx="1.5" fill="currentColor" fillOpacity="0.25" />
+              <rect x="18.5" y="12" width="3" height="5" rx="1.5" fill="currentColor" fillOpacity="0.25" />
+              <circle cx="12" cy="12" r="4.2" />
+              <path d="M12 19.5c2.8 0 4.5-.8 5.2-2.5" />
+              <path d="M10.2 13.3c.5.6 1.1.9 1.8.9s1.3-.3 1.8-.9" />
+            </svg>
             <span
               aria-hidden="true"
-              className="absolute -top-0.5 -right-0.5 w-2 h-2 rounded-full bg-[#69db7c] ring-2 ring-[var(--green-btn)]"
+              className="absolute -bottom-0.5 -right-0.5 w-2.5 h-2.5 rounded-full bg-[#69db7c] ring-2 ring-[var(--green-btn)]"
             />
           </span>
-          <span>Live chat</span>
+          <span className="flex flex-col items-start text-left">
+            <span className="text-xs font-extrabold leading-tight">Live specialist</span>
+            <span className="text-[10px] font-medium text-white/80 leading-tight">
+              {isChild ? "Child's routine help" : 'Ask about routine'}
+            </span>
+          </span>
         </button>
       )}
 
