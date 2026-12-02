@@ -364,7 +364,9 @@ test.describe('Bloom Cube Home & Per-Brand Journeys E2E', () => {
       .getByLabel(/Upload photo \(device check\)/i)
       .setInputFiles({ name: 'week1.png', mimeType: 'image/png', buffer: faceBuffer });
     await expect(page.getByText(/Looks like you\./i)).toBeVisible();
-    await page.getByRole('button', { name: /Save (weekly check-in|in-between snap)/i }).click();
+    await page
+      .getByRole('button', { name: /Save (weekly check-in|in-between snap|progress photo)/i })
+      .click();
     await expect(page.getByText(/Photo timeline \(2\)/i)).toBeVisible();
 
     const progressAxe = await new AxeBuilder({ page }).analyze();

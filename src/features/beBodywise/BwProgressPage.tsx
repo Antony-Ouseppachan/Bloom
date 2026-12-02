@@ -61,12 +61,17 @@ export function BwProgressPage() {
   const coachNote = adaptBwPlan(latestRating, stats.consistencyPct);
 
   const currentWeek = Math.floor(stats.totalDaysSinceStart / 7);
-  const weeklyCount = checkups.filter((c) => c.kind !== 'snap').length;
-  const weeklyDue = weeklyCount <= currentWeek;
-
-  const [captureKind, setCaptureKind] = useState<'weekly' | 'snap'>(() =>
-    weeklyDue ? 'weekly' : 'snap'
-  );
+  const lastWeekly = [...checkups].reverse().find((c) => c.kind !== 'snap') ?? null;
+  const now = new Date();
+  const todayUtc = Date.UTC(now.getFullYear(), now.getMonth(), now.getDate());
+  const lastWeeklyMs = lastWeekly ? Date.parse(lastWeekly.date) : NaN;
+  const daysSinceLastWeekly = Number.isFinite(lastWeeklyMs)
+    ? Math.floor((todayUtc - lastWeeklyMs) / 86_400_000)
+    : null;
+  const weeklyDue = !lastWeekly || (daysSinceLastWeekly !== null && daysSinceLastWeekly >= 7);
+  const captureKind: 'weekly' | 'snap' = weeklyDue ? 'weekly' : 'snap';
+  const daysUntilNextWeekly =
+    daysSinceLastWeekly !== null && daysSinceLastWeekly < 7 ? 7 - daysSinceLastWeekly : 0;
   const [pending, setPending] = useState<ProcessedPhoto | null>(null);
   const [pendingEval, setPendingEval] = useState<SamePersonEvaluation | null>(null);
   const [pendingEmbedding, setPendingEmbedding] = useState<number[] | null>(null);
@@ -310,7 +315,6 @@ export function BwProgressPage() {
     setPendingGoodQuality(false);
     setIsRetakeAfterUncertain(false);
     setNote('');
-    setCaptureKind('snap');
   };
 
   const clearPending = () => {
@@ -403,44 +407,17 @@ export function BwProgressPage() {
                 <p className="text-xs text-[var(--ink-muted)] m-0">Private on-device check-in</p>
               </div>
             </div>
-          </div>
-
-          <div
-            role="tablist"
-            aria-label="Photo check-in type"
-            className="grid grid-cols-2 p-1 rounded-xl border border-[var(--border)] bg-[var(--card-muted)] gap-1"
-          >
-            <button
-              type="button"
-              role="tab"
-              aria-selected={captureKind === 'weekly'}
-              onClick={() => setCaptureKind('weekly')}
-              className={`inline-flex items-center justify-center gap-1.5 py-2 px-3 rounded-lg text-xs font-bold transition-all cursor-pointer ${
-                captureKind === 'weekly'
-                  ? 'bg-[var(--card)] text-[var(--ink)] shadow-sm'
-                  : 'text-[var(--ink-muted)] hover:text-[var(--ink)]'
-              }`}
-            >
-              <CalendarCheck className="w-3.5 h-3.5" aria-hidden="true" />
-              <span>Weekly</span>
-              {weeklyDue && (
-                <span className="w-1.5 h-1.5 rounded-full bg-[var(--green-btn)]" aria-label="Due" />
-              )}
-            </button>
-            <button
-              type="button"
-              role="tab"
-              aria-selected={captureKind === 'snap'}
-              onClick={() => setCaptureKind('snap')}
-              className={`inline-flex items-center justify-center gap-1.5 py-2 px-3 rounded-lg text-xs font-bold transition-all cursor-pointer ${
-                captureKind === 'snap'
-                  ? 'bg-[var(--card)] text-[var(--ink)] shadow-sm'
-                  : 'text-[var(--ink-muted)] hover:text-[var(--ink)]'
-              }`}
-            >
-              <Sparkles className="w-3.5 h-3.5" aria-hidden="true" />
-              <span>In-between</span>
-            </button>
+            {weeklyDue ? (
+              <Chip tone="warn">
+                <CalendarCheck className="w-3 h-3 mr-1 inline" aria-hidden="true" />
+                Weekly photo
+              </Chip>
+            ) : (
+              <Chip tone="green">
+                <Sparkles className="w-3 h-3 mr-1 inline" aria-hidden="true" />
+                Progress photo · {daysUntilNextWeekly}d to weekly
+              </Chip>
+            )}
           </div>
 
           {cameraOpen ? (
@@ -679,7 +656,7 @@ export function BwProgressPage() {
                     className="w-full min-h-[44px] px-3 py-2 rounded-[12px] border border-[var(--border)] bg-[var(--card)] text-sm"
                   />
                   <Button type="button" onClick={() => void handleSave()}>
-                    Save {captureKind === 'snap' ? 'in-between snap' : 'weekly check-in'}
+                    Save {captureKind === 'snap' ? 'progress photo' : 'weekly check-in'}
                   </Button>
                 </>
               )}
