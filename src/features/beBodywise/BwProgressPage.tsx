@@ -26,6 +26,7 @@ import { computeStreak } from '@/domain/streak/streakEngine';
 import type { SamePersonStatus } from '@/domain/types';
 import { CaptureCoach } from '@/features/checkup/face/CaptureCoach';
 import { EnrolFlow } from '@/features/checkup/face/EnrolFlow';
+import { FaceAlignedCompare } from '@/features/checkup/face/FaceAlignedCompare';
 import { ProfileAvatar } from '@/features/checkup/face/ProfileAvatar';
 import { UploadCheck } from '@/features/checkup/face/UploadCheck';
 import { processPhotoOnDevice, type ProcessedPhoto } from '@/lib/image/processPhoto';
@@ -73,7 +74,6 @@ export function BwProgressPage() {
   const [note, setNote] = useState('');
   const [error, setError] = useState<string | null>(null);
   const [cameraOpen, setCameraOpen] = useState(false);
-  const [sliderPos, setSliderPos] = useState(50);
   const [urls, setUrls] = useState<Record<string, string>>({});
 
   const videoRef = useRef<HTMLVideoElement | null>(null);
@@ -631,34 +631,7 @@ export function BwProgressPage() {
         <Card className="space-y-3">
           <h2 className="text-lg font-extrabold m-0">Compare Week 0 vs. Latest</h2>
           {firstUrl && lastUrl && verifiedCheckups.length >= 2 ? (
-            <>
-              <div className="relative w-full aspect-[4/3] rounded-[14px] overflow-hidden border border-[var(--border)] bg-black">
-                <img
-                  src={firstUrl}
-                  alt="Week 0"
-                  className="absolute inset-0 w-full h-full object-cover"
-                />
-                <div
-                  className="absolute inset-0 overflow-hidden"
-                  style={{ clipPath: `inset(0 0 0 ${sliderPos}%)` }}
-                >
-                  <img
-                    src={lastUrl}
-                    alt="Latest"
-                    className="absolute inset-0 w-full h-full object-cover"
-                  />
-                </div>
-              </div>
-              <input
-                type="range"
-                min={0}
-                max={100}
-                value={sliderPos}
-                onChange={(e) => setSliderPos(Number(e.target.value))}
-                aria-label="Weekly before and after slider"
-                className="w-full min-h-[44px]"
-              />
-            </>
+            <FaceAlignedCompare firstUrl={firstUrl} lastUrl={lastUrl} />
           ) : (
             <Notice>
               Save at least 2 verified photos (weekly or in-between) to unlock the comparison
