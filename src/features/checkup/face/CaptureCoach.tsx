@@ -264,12 +264,12 @@ export function CaptureCoach({
               autoPlay
               playsInline
               muted
-              className="w-full h-full object-cover"
+              className="w-full h-full object-cover scale-x-[-1]"
             />
             <canvas
               ref={overlayRef}
               aria-hidden="true"
-              className="absolute inset-0 w-full h-full pointer-events-none"
+              className="absolute inset-0 w-full h-full pointer-events-none scale-x-[-1]"
             />
             {countdown !== null && (
               <div className="absolute inset-0 flex items-center justify-center pointer-events-none">

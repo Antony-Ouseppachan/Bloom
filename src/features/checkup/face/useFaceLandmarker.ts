@@ -100,6 +100,7 @@ export function useFaceLandmarker(enabled: boolean) {
   const [modelFallback, setModelFallback] = useState(false);
   const landmarkerRef = useRef<LandmarkerLike | null>(null);
   const runningModeRef = useRef<'IMAGE' | 'VIDEO'>('VIDEO');
+  const lastVideoTsRef = useRef(0);
   const workerRef = useRef<Worker | null>(null);
   const reqIdRef = useRef(0);
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
@@ -128,6 +129,22 @@ export function useFaceLandmarker(enabled: boolean) {
             setReady(true);
           }
           return;
+        }
+        // Prevent MediaPipe Tasks Vision from sending telemetry to odml.pa.googleapis.com
+        if (
+          typeof window !== 'undefined' &&
+          !(window as unknown as { __bwFetchGuarded?: boolean }).__bwFetchGuarded
+        ) {
+          const origFetch = window.fetch.bind(window);
+          window.fetch = (input: RequestInfo | URL, init?: RequestInit) => {
+            const url =
+              typeof input === 'string' ? input : input instanceof URL ? input.href : input.url;
+            if (url.startsWith('https://odml.pa.googleapis.com')) {
+              return Promise.resolve(new Response(null, { status: 204 }));
+            }
+            return origFetch(input, init);
+          };
+          (window as unknown as { __bwFetchGuarded?: boolean }).__bwFetchGuarded = true;
         }
         const vision = await import('@mediapipe/tasks-vision');
         const fileset = await vision.FilesetResolver.forVisionTasks('/models/mediapipe/wasm');
@@ -200,10 +217,14 @@ export function useFaceLandmarker(enabled: boolean) {
           await lm.setOptions({ runningMode: opts.mode, numFaces: 2 });
           runningModeRef.current = opts.mode;
         }
-        const res =
-          opts.mode === 'VIDEO' && lm.detectForVideo
-            ? lm.detectForVideo(canvas, performance.now())
-            : lm.detect?.(canvas);
+        let res: { faceLandmarks?: LandmarkPoint[][] } | undefined;
+        if (opts.mode === 'VIDEO' && lm.detectForVideo) {
+          const ts = Math.max(lastVideoTsRef.current + 1, Math.round(performance.now()));
+          lastVideoTsRef.current = ts;
+          res = lm.detectForVideo(canvas, ts);
+        } else {
+          res = lm.detect?.(canvas);
+        }
         landmarks = (res?.faceLandmarks ?? []) as LandmarkPoint[][];
       } else {
         landmarks = inferFallbackLandmarks(imageData.data, w, h);
